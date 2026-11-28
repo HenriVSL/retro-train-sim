@@ -416,5 +416,11 @@ if the data has it, else derived by a documented rule) used when the consist til
   variety, VTRK/LANE/traffic like the other routes, plots; check the raw Infra speed classes for tilting-train limits.
 - [~] **T22 Core**: Sm3 stock + tilting speed class/rule (research Finnish practice), dual control mode, JKV KR%
   tilting supervision, autopilot for Sm3 at 220 km/h, tests, runs.
-- [~] **A7 Art**: Sm3 Pendolino cab desk (x1 + x2) from real photos.
+- [x] **A7 Art**: Sm3 Pendolino cab desk (x1 + x2) from real photos. Done 2026-11-28: **real desk = separate controls**
+  (left hand power / e-brake lever VETO-0-SÄHKÖJARRU + reverser + speed selector; right hand automatic brake valve +
+  emergency mushroom) -> `RT_CTRL_DUAL` confirmed. `art/gen_sm3.py` -> `panel_sm3.bmp` (EKE TDR JKV, Parizzi screen as
+  yellow info box, lever deck, kN + kV dials, EKE speedo 0-260 Sr2 geometry, MR/BP + orange BC gauges, 16 lamps incl.
+  EP/JKV/KALL./K.VIKA, brake valve slot) + `sm3.bmp`; names `ART_PANEL_SM3_*`, `ART_DIAL_*_SM3`, `ART_SM3_*`,
+  `ART_LAMP_SM3_*` (appended; older sheets/header lines unchanged). Docs + photo sources: ART_NOTES "Sm3 desk";
+  previews `art/preview/mockup_sm3.png`, `panel_sm3.png`, `sm3.png`.
 - [ ] **T23 Front end** (after wave 1): Sm3 cab, tilt camera roll in curves, multi-route service list, Help page.

@@ -2684,4 +2684,142 @@ static const ArtPoint ART_MENU_GALLERY_STAGE_C = { 320, 352 };  /* turntable cen
 #define ART_MENU_GALLERY_STAGE_RY                62
 #define ART_MENU_GALLERY_HORIZON_Y               262  /* floor meets the back wall */
 
+/* ====================================================================================================
+   panel_sm3.bmp  (800x200, opaque, no key) - Sm3 Pendolino cab desk (task A7), screen (0, 400)
+   Same use as panel.bmp / panel_sm5.bmp: faces, JKV unit, off-lamps, scales, gates and the TFT frame are BAKED;
+   the code draws needles + hubs, LED dots, lit lamps, 7-seg + dot-matrix cells, lever handles, the brake knob and text.
+   Real desk (ART_NOTES "Sm3 desk"): left hand = power / electric-brake lever (VETO / 0 / SAHKOJARRU), right hand =
+   separate automatic brake valve, red emergency mushroom; reverser and speed selector next to the power lever.
+   Re-use: speedometer = Sr2 geometry (ART_GAUGES_SPEEDO_NEEDLE/_HUB, ART_GAUGES_LED_*, ART_SPEEDO_LED_STEP_KMH, ART_JKV_SEG_AMBER),
+   kV / MR-BP / BC gauges take ART_GAUGES_NEEDLE_WHITE/_RED + _HUB_SMALL, the kN dial ART_SM3_NEEDLE_FORCE + ART_SM3_HUB,
+   JKV unit = Sr2/Sm5 grid offsets. Sprites from sm3.bmp (ART_SM3_*). All ART_PANEL_SM3_* values are panel pixels. x2: 1600x400.
+   ==================================================================================================== */
+#define ART_PANEL_SM3_W                          800
+#define ART_PANEL_SM3_H                          200
+
+/* ---- speedometer 0-260 km/h (EKE; Sr2 geometry: needle, hub, LED rings, step, digital window cells). Red mark at 220. */
+static const ArtDial  ART_DIAL_SPEEDO_SM3 = { 512, 100, 0.0f, 260.0f, -135.0f, 135.0f };  /* centre on panel, v0, v1, a0, a1 */
+#define ART_SPEEDO_SM3_LED_R_RED                 78  /* = ART_SPEEDO_LED_R_RED (permitted, inner) */
+#define ART_SPEEDO_SM3_LED_R_YELLOW              86  /* = ART_SPEEDO_LED_R_YELLOW (target, outer) */
+static const ArtRect ART_PANEL_SM3_SPEEDO_FACE            = {  416,    4,  192,  192 };
+static const ArtRect ART_PANEL_SM3_SPEEDO_DIGI            = {  487,  114,   50,   30 };  /* amber 7-seg window, 3 cells */
+static const ArtPoint ART_PANEL_SM3_SPEEDO_DIGI_CELL0 = { 488, 115 };  /* first ART_JKV_SEG_AMBER cell, pitch ART_SEG_PITCH */
+
+/* ---- force dial (kN): + = traction (right), - = electric brake (left), 0 straight up. Needle ART_SM3_NEEDLE_FORCE,
+   hub ART_SM3_HUB. Suggested value: achieved tractive effort (+) / electric brake force (-) of the whole unit. */
+static const ArtDial  ART_DIAL_FORCE_SM3 = { 354, 60, -400.0f, 400.0f, -135.0f, 135.0f };  /* kN */
+/* ---- line voltage dial 15-35 kV (25 kV straight up; red zones < 17.5 and > 29): ART_GAUGES_NEEDLE_WHITE + _HUB_SMALL;
+   0 kV (pantograph down / neutral section) pins the needle at the 15 kV stop. */
+static const ArtDial  ART_DIAL_KV_SM3 = { 339, 156, 15.0f, 35.0f, -135.0f, 135.0f };  /* kV */
+/* ---- pressure gauges: MR/BP 0-12 bar (red needle PS = main reservoir, white JJ = brake pipe), BC 0-10 bar (white, orange face) */
+static const ArtDial  ART_DIAL_MRBP_SM3 = { 658, 48, 0.0f, 12.0f, -135.0f, 135.0f };  /* bar */
+static const ArtDial  ART_DIAL_BC_SM3 = { 750, 48, 0.0f, 10.0f, -135.0f, 135.0f };  /* bar */
+
+/* ---- TFT (Parizzi, yellow on dark blue): the screen is the info box. ART_FONT_UI tinted ART_SM3_INFO_TINT (delay colours
+   as on the Sr2), up to ART_SM3_INFO_LINES lines at ART_INFO_LINE_PITCH from ART_PANEL_SM3_INFO_TEXT. */
+static const ArtRect ART_PANEL_SM3_TFT                    = {  137,    4,  156,  108 };  /* whole unit incl. keys */
+static const ArtRect ART_PANEL_SM3_INFO                   = {  141,   15,  148,   81 };
+static const ArtPoint ART_PANEL_SM3_INFO_TEXT = { 145, 18 };
+#define ART_SM3_INFO_LINES                       5  /* pitch ART_INFO_LINE_PITCH */
+#define ART_SM3_INFO_TINT                        0xFFFFD84A  /* yellow like the real Parizzi screen */
+
+/* ---- lever deck (black plate, green gates; levers move fore-aft = up/down on screen). Draw the handle centred at (x, y).
+   AJO = power / electric-brake lever (ART_SM3_HANDLE_AJO, black T-handle), lever -1..+1:
+       y = ART_SM3_AJO_Y_ZERO - lever * (ART_SM3_AJO_Y_ZERO - ART_SM3_AJO_Y_P100)   (+1 VETO top, -1 SAHKOJARRU bottom)
+       RT_CTRL_DUAL uses only 0..+1 (traction handle): the VETO half has 8 notch ticks = RT_DUAL_TRAC_NOTCHES;
+       the SJ half (the real lever's electric brake) has 3 dim ticks and stays unused in the dual mode.
+   SUUNTA = reverser (ART_SM3_HANDLE, grey): y = ART_SM3_SUUNTA_Y_E / _0 / _T (forward / neutral / reverse).
+   NOPEUS = speed selector (cruise set speed on the real desk): decor, its grey handle is BAKED at 0. */
+static const ArtRect ART_PANEL_SM3_LEVERS                 = {  137,  116,  156,   80 };
+#define ART_PANEL_SM3_LEVER_X_AJO                242
+#define ART_SM3_AJO_Y_P100                       126  /* lever +1 (full traction, VETO) */
+#define ART_SM3_AJO_Y_ZERO                       154
+#define ART_SM3_AJO_Y_M100                       182  /* lever -1 (full electric brake, SJ) */
+#define ART_PANEL_SM3_LEVER_X_SUUNTA             152
+#define ART_SM3_SUUNTA_Y_E                       128  /* forward (eteen) */
+#define ART_SM3_SUUNTA_Y_0                       154
+#define ART_SM3_SUUNTA_Y_T                       180  /* reverse (taakse) */
+#define ART_PANEL_SM3_LEVER_X_NOPEUS             197  /* decor (handle baked at ART_SM3_NOPEUS_Y_0) */
+#define ART_SM3_NOPEUS_Y_0                       128
+#define ART_SM3_NOPEUS_Y_MAX                     182
+
+/* ---- automatic brake valve (right hand; horizontal slot, ball knob ART_SM3_KNOB drawn centred at (x, ART_PANEL_SM3_BRAKE_Y)).
+   brake 0..1 (0 = released / running, 1 = full service): x = ART_SM3_BRAKE_X0 + brake * (ART_SM3_BRAKE_X_FULL - ART_SM3_BRAKE_X0);
+   emergency: x = ART_SM3_BRAKE_X_EMERG. Baked marks: 0, 6 step ticks (7 steps = RT_DUAL_BRAKE_STEPS), T (full service), H (red). */
+#define ART_PANEL_SM3_BRAKE_Y                    181
+#define ART_SM3_BRAKE_X0                         630  /* released / running */
+#define ART_SM3_BRAKE_X_FULL                     714  /* full service (T) */
+#define ART_SM3_BRAKE_X_EMERG                    744  /* emergency (H) */
+static const ArtPoint ART_PANEL_SM3_ESTOP_C = { 779, 178 };  /* baked red emergency mushroom (decor), radius 13 */
+
+/* ---- lamps (round, off state + green legends baked). Indices 0..11 = enum ArtLampId (Sr2 meanings, shared lamp code),
+   12 EP and 13 JKV as on the Sm5, 14 KALL. = tilt active (green), 15 K.VIKA = tilt fault / tilt not available (amber).
+   The door column is the real V A L O lamp row: V = OVI_V, A = OVET (doors open, red), L = LAHTO (green), O = OVI_O.
+   Draw ART_SM3_LAMP_ON[i] at ART_PANEL_SM3_LAMP_AT[i] (top-left). */
+enum ArtLampSm3 {
+    ART_LAMP_SM3_EP         = 12,  /* orange EP brake active */
+    ART_LAMP_SM3_JKV        = 13,  /* red    JKV intervention / fault */
+    ART_LAMP_SM3_TILT       = 14,  /* green  KALL. tilt active (tilt speeds allowed) */
+    ART_LAMP_SM3_TILT_FAULT = 15,  /* amber  K.VIKA tilt fault / off: normal speeds */
+    ART_LAMP_SM3_COUNT = 16
+};
+static const ArtPoint ART_PANEL_SM3_LAMP_AT[16] = {  /* top-left, 18x18 */
+    { 622, 97 }, { 651, 97 }, { 680, 97 }, { 709, 97 }, { 738, 97 }, { 767, 97 }, { 622, 126 }, { 651, 126 }, { 388, 139 }, { 388, 119 }, { 388, 179 }, { 388, 159 }, { 680, 126 }, { 709, 126 }, { 738, 126 }, { 767, 126 }
+};
+#define ART_SM3_LAMP_W                           18
+#define ART_SM3_LAMP_H                           18
+
+/* ---- JKV unit (EKE TDR, same face as the Sm5; grid + 7-seg offsets identical to ART_PANEL_JKV*) */
+static const ArtRect ART_PANEL_SM3_JKV                    = {    5,    4,  128,  192 };
+static const ArtRect ART_PANEL_SM3_JKV_TEXT               = {   21,   24,   96,   96 };
+static const ArtRect ART_PANEL_SM3_JKV_SEG                = {   27,  126,   84,   30 };
+static const ArtPoint ART_PANEL_SM3_JKV_SEG_CELL0 = { 29, 127 };
+
+/* ====================================================================================================
+   sm3.bmp  (256x256, keyed) - Sm3 desk sprites (task A7)
+   Round lamps 18x18 (index = ArtLampId, then ART_LAMP_SM3_*), lever handles (draw centred), brake-valve ball knob
+   (centred), the kN dial needle (points up, pivot inside) and its hub (centred on the dial centre after the needle).
+   ==================================================================================================== */
+static const ArtRect ART_SM3_LAMP_OFF[16] = {  /* index as ART_PANEL_SM3_LAMP_AT */
+    {    4,    4,   18,   18 },
+    {   28,    4,   18,   18 },
+    {   52,    4,   18,   18 },
+    {   76,    4,   18,   18 },
+    {  100,    4,   18,   18 },
+    {    4,   28,   18,   18 },
+    {   28,   28,   18,   18 },
+    {   52,   28,   18,   18 },
+    {   76,   28,   18,   18 },
+    {  100,   28,   18,   18 },
+    {    4,   52,   18,   18 },
+    {   28,   52,   18,   18 },
+    {   52,   52,   18,   18 },
+    {   76,   52,   18,   18 },
+    {  100,   52,   18,   18 },
+    {    4,   76,   18,   18 },
+};
+static const ArtRect ART_SM3_LAMP_ON[16] = {  /* index as ART_PANEL_SM3_LAMP_AT */
+    {  132,    4,   18,   18 },
+    {  156,    4,   18,   18 },
+    {  180,    4,   18,   18 },
+    {  204,    4,   18,   18 },
+    {  228,    4,   18,   18 },
+    {  132,   28,   18,   18 },
+    {  156,   28,   18,   18 },
+    {  180,   28,   18,   18 },
+    {  204,   28,   18,   18 },
+    {  228,   28,   18,   18 },
+    {  132,   52,   18,   18 },
+    {  156,   52,   18,   18 },
+    {  180,   52,   18,   18 },
+    {  204,   52,   18,   18 },
+    {  228,   52,   18,   18 },
+    {  132,   76,   18,   18 },
+};
+static const ArtRect ART_SM3_HANDLE                       = {    4,  132,   24,   10 };  /* grey lever handle (reverser), centred */
+static const ArtRect ART_SM3_HANDLE_AJO                   = {    4,  146,   24,   10 };  /* black T-handle (power / e-brake lever), centred */
+static const ArtRect ART_SM3_KNOB                         = {   32,  132,   16,   16 };  /* brake valve ball knob, centred */
+static const ArtRect ART_SM3_HUB                          = {   52,  132,   14,   14 };  /* kN dial hub, centred */
+static const ArtNeedle ART_SM3_NEEDLE_FORCE = { { 72, 132, 8, 56 }, 4, 46 };  /* kN dial needle */
+
 #endif /* ART_RECTS_H */

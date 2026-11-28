@@ -1,4 +1,4 @@
-# Rata art (A1, A2, A4): notes
+# Rata art (A1, A2, A4, A7): notes
 
 Owner of `art/` and the generated `win98/art_rects.h`: the art tasks (A1 sheets, A2 x2 sheets + help pictures). Code
 reads the header; never edit it by hand.
@@ -28,13 +28,14 @@ cd ~/Documents/86box/Shared/dev/rata
 | `gen_help.py` | `help.bmp` (help page pictures, A2) + previews `help*.png`, `x1_vs_x2_speedo.png` |
 | `gen_mockup.py` | `preview/mockup.png`, `preview/signs_composed.png` (built only from the sheets + header numbers) |
 | `gen_sm5.py` (A4) | `panel_sm5.bmp` (Sm5 desk), `sm5.bmp` (Sm5 lamps, pointer, bar fills); `preview/mockup_sm5.png`, `panel_sm5.png`, `sm5.png` |
+| `gen_sm3.py` (A7) | `panel_sm3.bmp` (Sm3 Pendolino desk), `sm3.bmp` (round lamps, lever handles, brake knob, kN needle + hub); `preview/mockup_sm3.png`, `panel_sm3.png`, `sm3.png` |
 | `gen_menu.py` (A4) | `menu_service.bmp`, `menu_gallery.bmp` (menu backdrops); `preview/menus.png`, `menus_mock.png` |
 | `common.py` | BMP writer, supersampled drawing (`SS`, scale-aware), 1-bit text, x2 glyphs (`glyph_scaled`), scaled pixel drawing (`PD`), 5x7 dot font, 128-cell packer, header writer |
 
 ## Where the files go (what the front end loads)
 
 - **`data/art/<sheet>.bmp`**: `panel`, `gauges`, `jkv`, `font`, `signs`, `signals`, `world`, `help`, and (A4)
-  `panel_sm5`, `sm5`, `menu_service`, `menu_gallery` (copies of `art/out/`). A4 added sheets and header names only:
+  `panel_sm5`, `sm5`, `menu_service`, `menu_gallery`, (A7) `panel_sm3`, `sm3` (copies of `art/out/`). A4 added sheets and header names only:
   every older sheet is byte-identical and every older header line is unchanged (new sections are appended).
 - **`data/art/x2/<sheet>.bmp`** (A2): the same sheets drawn natively at 2x (see "x2 sheets" below).
   `sheet_load(&s, "art/gauges.bmp", IMG_KEYED)`; the panel has no key pixels (opaque).
@@ -309,3 +310,87 @@ bilinear stretch well. No text baked (only the scenic "Tikkurila" board).
   centre marked), `art/preview/menus_mock.png` (stretched to 800x600 with a sample list / caption in the UI fonts).
 - Style: stylised flat shapes + light noise and vignette; the platform layout (canopy, tactile strip, name board) is
   generic Finnish, not a survey of the real Tikkurila.
+
+## Sm3 desk (A7, `panel_sm3.bmp` + `sm3.bmp`)
+
+### CONTROL LAYOUT (for T22 / T23): separate traction and brake handles
+
+**The real Sm3 desk has SEPARATE traction and brake controls, not one combined controller** (both photos below,
+[SEEN]):
+- **Left hand, lever deck left of the writing table:** a **power / electric-brake lever** (black T-handle) whose green
+  gate reads **VETO** (forward = traction) - **0** (middle notch) - **SÄHKÖJARRU** (back = electric brake). Next to it
+  a grey **speed selector** lever (gate "NOPEUS", notches 0 ... ; cruise set speed) and the grey **reverser**
+  (ETEEN / 0 / TAAKSE).
+- **Right hand:** a separate **automatic brake valve** (black ball knob on a chrome stem in a slot under the right-hand
+  lamp panel) and the **red emergency mushroom** at the far right.
+- So `RT_CTRL_DUAL` (A/Z traction handle, K/M brake handle, Backspace emergency) is right. The real power lever also
+  gives the electric brake when pulled back; the dual mode's blended brake handle (e-brake first, EP fills in) is a
+  fair simplification of "SÄHKÖJARRU + brake valve". The art draws the power lever over its full gate
+  (+1 VETO .. 0 .. -1 SJ); the dual mode uses only 0..+1 (8 notch ticks = `RT_DUAL_TRAC_NOTCHES`), the brake valve
+  0..1 (7 steps = `RT_DUAL_BRAKE_STEPS`) + emergency.
+
+### Research (2026-11-28)
+Photos looked at (copies in the A7 scratchpad `sm3ref/`, not kept in the project):
+1. Commons `File:Sm3 cockpit.jpg` (SignalPAD via Flickr, 2009-05-22, 2048x1536; night shot): close view of the left
+   half: EKE TDR, the Parizzi screen with a fault page ("PÄÄKATKAISIJA"), the lever deck (gates readable), switch rows.
+   https://commons.wikimedia.org/wiki/File:Sm3_cockpit.jpg
+2. Commons `File:Sm3 cockpit2.jpg` (SignalPAD, 2009-05-22, 3072x2304; depot, lit): THE key photo: whole desk from
+   the left, seat, levers, all instruments, the right panel with brake valve and emergency button.
+   https://commons.wikimedia.org/wiki/File:Sm3_cockpit2.jpg
+No other usable Sm3 cab photo was found (web searches: Sm3 ohjaamo, Pendolino cab, ETR 460 cabina). Fine labels are
+mostly not resolvable; colours and layout are.
+
+Labels: **[SEEN]** visible in those photos, **[GUESS]** ours.
+- **[SEEN]** Desk: mid-grey plastic, instruments on **black panels**; the driver's seat stands in front of the
+  writing table (centre-right of the cab), traction levers at the left hand, brake valve at the right hand. Exact seat
+  position against the cab centre line **[GUESS]** (photo from the left).
+- **[SEEN]** Left to right on the upper desk: **EKE TDR** JKV unit (same unit as the Sm5: red LED text, red keys both
+  sides) -> **Parizzi** monochrome screen (yellow text and train diagram on blue-grey, yellow keys above, right and
+  F1-F10 below; header "Sm3 PENDOLINO") -> black panel: small "V" dial (0-200, battery?), **big kN dial** (0 at the
+  top with an orange mark, 100-300 to the left, 100-400 to the right), red lamp, **kV dial** (~20/25/29 legible, red
+  zones, pantograph symbol), a row of four round lamps **V (yellow) A (red) L (yellow) O (yellow)**, small 7-seg
+  windows -> **EKE speedometer** in a square bezel -> red 7-seg display with 4 arrow keys -> right panel.
+- **[SEEN]** Speedometer: dark face, white ticks, numbers every 20 from 20 to 260 (**0-260 km/h**, same range as the
+  Sr2/Sm5 dials, so the Sr2 geometry is kept), "km/h", a red LED at 0 and **red + yellow legends** at the lower right,
+  i.e. the dial has the JKV permitted / target LED rings. Legend texts unreadable; ours "SALL." / "TAV." **[GUESS]**.
+  The amber digital window inside the dial and the red 220 km/h mark are **[ours]**.
+- **[SEEN]** Right panel: MR/BP gauge **0-12 bar, two needles (red + white)**, BC gauge with an **orange-brown face,
+  0-10 bar**, one needle; below them a 2x6 grid of round lamps (mostly red, some amber) with green legends, three
+  yellow lamps and a rotary switch at the right, the ball brake valve, a small panel and the red mushroom.
+- **[GUESS]** Lamp meanings: legends are unreadable, so our grid uses the shared set: PK, VIRR., EROTUS, HÄTÄ,
+  LUISTO, LIUKU / HIEKKA, TURVA, EP, JKV, **KALL.** (tilt active, green), **K.VIKA** (tilt fault / tilt off, amber).
+  The real V A L O row is read as door lamps: V = left doors (OVI_V), A = doors open (OVET, "auki"), L = LÄHTÖ
+  (we made it green; real yellow, maybe "lukittu"), O = right doors (OVI_O).
+- **[SEEN]** Lever deck: black plate, **green gate graphics** with tabs per notch; labels ETEEN/TAAKSE, NOPEUS, VETO,
+  0, SÄHKÖJARRU legible. NOPEUS notch numbers (0, 2, ...?) not legible: ours 0 .. M with 3 blank ticks **[GUESS]**.
+- **[GUESS]** Brake valve positions: the real slot runs roughly parallel to the desk edge (drawn horizontal); marks
+  0 (released / running), 6 step ticks, T (full service), H (emergency, red) are ours.
+- Not on our panel: lower switch rows (MERKKIVALOJEN KOESTUS, TUULILASIN LÄMMITYS, PEILIT ..., white rocker
+  switches), the radio handset, VIRTA-AVAIN key, PÄÄKATKAISIJA red button + VIRROITIN ALAS/YLÖS switches (left deck),
+  the small V dial, the red 7-seg display, the right switch strip.
+
+### Panel map (800x200, at screen y 400)
+
+| x | Module | Live parts drawn by the code |
+|---|---|---|
+| 5-133 | JKV unit (EKE TDR face of the Sm5, `ART_PANEL_SM3_JKV`) | dot cells from `ART_PANEL_SM3_JKV_TEXT`, red 7-seg from `ART_PANEL_SM3_JKV_SEG_CELL0` |
+| 137-293 top | Parizzi screen = info box (`ART_PANEL_SM3_INFO`, 148x81, dark blue) | yellow `ART_FONT_UI` text (`ART_SM3_INFO_TINT`), 5 lines from `ART_PANEL_SM3_INFO_TEXT` |
+| 137-293 bottom | lever deck: SUUNTA (x 152), NOPEUS (x 197, decor, handle baked at 0), AJO (x 242) | `ART_SM3_HANDLE` at (`ART_PANEL_SM3_LEVER_X_SUUNTA`, `ART_SM3_SUUNTA_Y_E/_0/_T`); `ART_SM3_HANDLE_AJO` at (`ART_PANEL_SM3_LEVER_X_AJO`, y = `ART_SM3_AJO_Y_ZERO - lever * (ART_SM3_AJO_Y_ZERO - ART_SM3_AJO_Y_P100)`) |
+| 298-410 top | kN dial -400..+400 (`ART_DIAL_FORCE_SM3`, 0 up, traction right, e-brake left) | `ART_SM3_NEEDLE_FORCE` + `ART_SM3_HUB` |
+| 299-379 bottom | kV dial 15-35 (`ART_DIAL_KV_SM3`, 25 up) | `ART_GAUGES_NEEDLE_WHITE` + `_HUB_SMALL` |
+| 388-406 | lamps V A L O (OVI_V, OVET, LAHTO, OVI_O) | `ART_SM3_LAMP_ON[i]` at `ART_PANEL_SM3_LAMP_AT[i]` |
+| 416-608 | speedometer 0-260 (`ART_DIAL_SPEEDO_SM3`, Sr2 geometry, LED radii 78/86, 5 km/h step) | Sr2 needle + hub, red/yellow LEDs, 3 amber 7-seg cells at `ART_PANEL_SM3_SPEEDO_DIGI_CELL0` |
+| 614-702 top | MR/BP 0-12 bar (`ART_DIAL_MRBP_SM3`) | red needle PS, white needle JJ, small hub |
+| 706-794 top | BC 0-10 bar, orange face (`ART_DIAL_BC_SM3`) | white needle, small hub |
+| 622-786 | lamp grid 2x6 with green legends | lit lamps |
+| 618-754 bottom | brake valve slot (y `ART_PANEL_SM3_BRAKE_Y`) | `ART_SM3_KNOB` at x = `ART_SM3_BRAKE_X0 + b * (ART_SM3_BRAKE_X_FULL - ART_SM3_BRAKE_X0)`, emergency `ART_SM3_BRAKE_X_EMERG` |
+| 766-792 | red emergency mushroom (decor, `ART_PANEL_SM3_ESTOP_C`) | - |
+
+Lamp index: 0-11 = `enum ArtLampId` (shared lamp-state code), 12 = `ART_LAMP_SM3_EP` and 13 = `ART_LAMP_SM3_JKV`
+(same values as the Sm5's), 14 = `ART_LAMP_SM3_TILT` (KALL., green: tilting active, tilt speeds allowed),
+15 = `ART_LAMP_SM3_TILT_FAULT` (K.VIKA, amber: tilt fault / switched off, normal speeds); `ART_LAMP_SM3_COUNT` 16.
+Lamps are round, 18x18 (`ART_SM3_LAMP_W/_H`); legends are baked on the panel, door lamps carry their letter.
+x2: `data/art/x2/panel_sm3.bmp` 1600x400 (14 tiles, load one desk at a time), `sm3.bmp` 256x256 (x2 512x512, every
+sprite inside one 128 cell). Mock-up: `art/preview/mockup_sm3.png` (Pendolino to Lahti at 200 km/h, permitted 220,
+target 160 "NOP.RAJ." in 1850 m, power lever +0.35, 112 kN, 25.6 kV, MR 9.4 / BP 5.0, BC 0, brake valve released,
+reverser E, VIRR. + KALL. lit).
