@@ -19,7 +19,7 @@ extern int   g_uiH;                   /* virtual height (width is always 800) */
 extern float g_uiK;                   /* screen px per virtual unit */
 extern int   g_viewPxH;               /* 3D view height in screen px */
 extern int   g_quality;               /* rata.ini [video] quality: 0 low (VM budget), 1 high (T10 hook for models) */
-#define RATA_VERSION "1.0"      /* T17: credits page (placeholder until the release) */
+#define RATA_VERSION "1.0"      /* T18: release 1.0 (credits page, main menu footer) */
 #define SCR_W    800
 #define SCR_H    g_uiH
 #define PANEL_H  200

@@ -1,0 +1,33 @@
+Rata - railway data licence
+===========================
+
+Source: Fintraffic / digitraffic.fi, license CC 4.0 BY
+
+The route and service files in data/services/ (*.rrp, *.svc) are built from
+Fintraffic's open data service Digitraffic:
+
+- Digitraffic Infra-API (infra.digitraffic.fi), version 0.8, revision 16606:
+  track centrelines and heights, gradients, speed limits, signals, balises,
+  switches, stations, platforms, tunnels, bridges, level crossings, km posts.
+- Digitraffic rail API (rata.digitraffic.fi): the timetables, train
+  compositions and running trains of 24 November 2026, and station metadata.
+
+The data was modified: track geometry was smoothed and given curves and
+vertical curves, objects were joined to the driven tracks and combined with
+signs generated after the Finnish rules (speed signs, advance signs, stop
+marks), timetables were reduced to the services and other trains on the route,
+and everything was baked into Rata's binary and text formats (docs/FORMAT.md,
+docs/BAKE_NOTES.md).
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt this data, also commercially, as long as you give the
+attribution above, link to the licence and say that it was modified.
+
+OpenStreetMap was used only as a lookup for which aspects some signals can
+show (the bits replace rule defaults); no OpenStreetMap data (geometry, tags,
+names) is included in Rata.
+
+Rata is not affiliated with or endorsed by Fintraffic.
