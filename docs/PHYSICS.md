@@ -152,7 +152,8 @@ cd simcli && make -f Makefile.mac test          # Mac: tests + replay hashes
 ```
 Script lines fire in order when their conditions hold: `t=S`, `v>=K`, `v<=K`, `s>=M`, `d>=M`, `after=S`, `stop`;
 actions `lever=`, `brake=release|running|lap|service:R|full|emergency`, `loco=`, `panto=`, `mb=`, `rev=F|N|R`,
-`sand=`, `horn=off|high|low`, `atp=`, `vigil=`, `doors=`, `mark=NAME`, `end`. Scripts: `scripts/accel.txt`,
+`sand=`, `horn=off|high|low`, `atp=`, `vigil=`, `doors=`, `mark=NAME`, `end`; T22: `bh=` (dual brake handle 0..1),
+`tilt=0|1` (tilt failure / back). Scripts: `scripts/accel.txt`,
 `emerg.txt`, `service.txt` (use `-v0 200`), `cold.txt` (`-cold`), `replay.txt`, `replay2.txt`, `route_short.txt`.
 The summary prints marks with deltas (stopping distances), max speed, BP/MR range and the hash. `-trace` writes the
 hashed state bits every step: diff two builds' traces to find the first divergent step.
@@ -181,6 +182,7 @@ brackets: after T5, then before T5:
 | the same with `-jkv helpful` (T13 JKV preview; T9 in brackets): ic93 / ic183 / ic142 | `af539f35` / `c837dc2b` / `05b9d786` (`010f7d84` / `102863f3` / `ccc0025c`) | **same on VC6** (checked 2026-11-28 by the main session, all three) |
 | T16 (2026-11-28, re-baked services by T15; realistic JKV display lead, new autopilot): `-svc <id>.svc -autopilot -hash` ic93 / ic183 / ic142 / ic151 / ic80 / ic86 / k9065 / k9128 / k9289 | `b08e2b6c` / `1c55d0ab` / `f5080808` / `3b24fef7` / `ef0f095b` / `3e6bc64d` / `17786a19` / `71145e8c` / `14a76df5`; `-jkv helpful`: `3b2ce50f` / `a176a7ff` / `094c7b72` / `59975207` / `5a26aac4` / `fd8b4fac` / `85e26b14` / `6bc43370` / `eb018de2`; `sig_ic93.txt` `b1af1b86`; replays `07b443a6` / `4fa8e18b` unchanged | not checked (VM A locked during T16) |
 | T19 (2026-11-28: K services re-baked without long-distance ghosts; 8 km route window; door commands): ic93 / ic183 / ic142 / ic151 / ic80 / ic86 unchanged (realistic and helpful), `sig_ic93.txt` `b1af1b86`, replays unchanged; k9065 / k9128 / k9289 | `b46c5a7a` / `3f91c351` / `b46c5a7a`; `-jkv helpful`: `36a5828f` / `7c9633ee` / `36a5828f` (k9065 and k9289 now run identically: same path and the same K ghosts relative to their timetable) | VC6 not checked (VM A held by T17) |
+| T22 (2026-11-28, Sm3 + tilting + dual control): every row above unchanged (Mac); new: `simcli -path test:level -consist ../data/stock/sm3x1.txt -script scripts/accel.txt -hash`; `-svc <id>.svc -autopilot -hash` on T21's Pendolino bakes s9 / s64 / s72 / s115 (and its IC ic5 / ic8) | `91f84852`; `34cb3413` / `f1e9f1d0` / `3c29b2dc` / `5f9504e5` (`fb77fc0b` / `44681862`); `-jkv helpful`: `c4b8c4bf` / `b6f44555` / `9f22edbe` / `4e96189a` | `91f84852`; before the final autopilot comfort tuning s9 / s64 / s72 / s115 `346915f4` / `7d3c0f3c` / `3f4816ab` / `aab3cb64` = VC6, and the whole `rt_tests` output (454 checks, all printed numbers) identical on VC6 |
 | `rt_tests` full output (all numbers, det hash `aab4d510`, T3 smoke hash `1655584b`) | 343 passed (90 T2; T8: +21; T9: +10 JKV mode checks; T13: +29 aid / preview / early departure; T16: +63 test_t16.cpp; T3 smoke hash now `8ff929e1`); T19: 375 (+1 T3 window check, +31 test_t19.cpp), det hash and T3 smoke hash unchanged | not re-checked after T13 (VM A held); 251 identical after T9 |
 
 VC6: `~/Documents/86box/samba/w98 build 'rata\simcli'` (no warnings at /W3), then
@@ -235,3 +237,64 @@ emergency), `n_units`, `fixed_unit`; `energy_kwh` / `regen_kwh` (traction at the
 - Speed hold (nopeusohje) reserved in RtControls; push-pull (Edo cab car) and multiple powered vehicles' panto/MB
   are not modelled (traction already sums all powered vehicles).
 - Line receptivity for regen, wire-end signs (T-121), sand consumption, brake fade with temperature, wind.
+
+## 9. Sm3 Pendolino: dual control, the tilting speed class (T22, 2026-11-28)
+
+**Stock** `data/stock/sm3.txt` = one whole 6-car tilting unit (158.9 m, 328 t + 25 t payload x load, 24 axles of
+which 8 driven, 309 seats; consists `sm3x1.txt` / `sm3x2.txt` (= `sm3 sm3`, 317.8 m), class `emu`). Sources:
+ROLLING_STOCK.md Sm3 column [S2] (4.0 MW, 220 km/h, 0-100 57 s, 0-200 193 s, 140-0 39 s, 200-0 59 s, tilt 8 deg),
+RULES.md B5 (KR%), RATO 2 (2010) Liite 1 (tilting). New stock keys: `control = dual` (RT_CTRL_DUAL), `tilting = 1`
+(`rt_consist_tilting(c)` = every vehicle tilts). Values: TE 190 kN to 4.0 MW at the rail (knee 76 km/h), adh_mass_frac
+0.33, e-brake 150 kN / 4 MW, EP brake 360 kN at 3.8 bar (full service 3.4 bar), Davis 12 / 0.25, CdA 9.0 (+1.5 per
+coupled unit), fixed unit, JKV stored deceleration 0.75 m/s2, brake weight 500 t (148 %), holding brake 0.3 [E].
+
+**Dual control** (`RT_CTRL_DUAL`, rt_controls.h): `lever` 0..1 = traction handle, `brake_handle` 0..1 = brake handle
+(the blended demand of section 7: 1 = full service; > 0 cuts traction; a negative lever is 0). Front-end notches:
+`RT_DUAL_TRAC_NOTCHES` 8 (keys A / Z), `RT_DUAL_BRAKE_STEPS` 7 (keys K / M); the core takes any value. Backspace =
+`RT_BV_EMERGENCY` as on the Sm5; holding brake at a standstill without traction; ATP / vigilance service = full
+service. State: `ctrl_mode` 2, `brake_handle`, `brake_demand`, `bc_avg_bar`, `holding`. The physics are the combined
+mode's (e-brake first, EP fills in at once); the autopilot drives both handles (`RtAutopilot.dual`).
+
+**Measured** (`rt_tests` T22, level, dry, load 0.4: 338.0 t; identical on VC6):
+| measurement | value | expectation (S2) |
+|---|---|---|
+| 0-100 km/h, 1 unit / 2 units / wet rail | **56.9 s** / 57.5 s / 62.4 s | 57 s |
+| 0-160 / 0-200 km/h | 118.8 s / **187.3 s** | 193 s |
+| top speed, level | 220.2 km/h (overspeed fade at vmax) | 220 |
+| full service (brake handle 1) 200-0 | **60.2 s, 1662 m, mean 0.92 m/s2** (2 units: same) | 59 s |
+| full service 140-0 | 42.7 s, 832 m | 39 s |
+| emergency 200-0 / 140-0 | 54.0 s, 1514 m, 1.03 m/s2 / **38.5 s**, 764 m | (magnetic track brake folded into the EP force) |
+| driving aid planning deceleration | 0.764 m/s2, build-up 1.5 s + margin 3.5 s (all EP) | |
+
+**The tilting speed class.** The Infra data have no tilting class (DATA.md). RATO 2 (2010, `lo_2010-03`, Liite 1
+"Kallistuvakorisen kaluston Sm3 ja Sm6 nopeus"): the tilt acts above 70 km/h in canted curves only; curve speed
+V = sqrt(R (D + I) / 12.5) with cant deficiency I <= 293 mm for the Sm3 / Sm6 (conventional passenger trains: 130 mm
+above 120 km/h, else 105; 2.6.3.1), cant D <= 150 mm (2.6.3), 8 deg body tilt at 1.706 m/s2; with the tilt off
+the speed is the conventional stock's; and "the JKV cannot give different train-type speeds for tilting stock, so
+their maximum speed is always set with the Sm3's values". The rule (`rt_pathx.h`, `rt_path_tilt_speeds`, integer
+maths, table `rt_tilt_rule`), per speed segment of the train's class (limit Vc):
+1. straight (no |R| <= 20 km), Vc <= 70, or a diverging switch on the path in the segment: Vc;
+2. R = the tightest radius; normal cant Dn = min(8 Vc^2 / R, 150) (RATO 2.6:6; < 20 mm = uncanted: Vc);
+   Vconv = sqrt(R (Dn + I_conv) / 12.5). Vconv > Vc + 10: the curve doesn't set Vc: Vc. Vconv < Vc - 10: Vc is
+   already beyond a conventional train = the EMU class already holds the tilting speed: Vc with the tilt, and with
+   the tilt off Vconv floored to 5 km/h (at least the loco-hauled class);
+3. else the curve sets Vc: D = 12.5 Vc^2 / R - I_conv (20..150), Vt = sqrt(R (D + 293) / 12.5) floored to 5 km/h,
+   capped at the line's design max (the highest Vc within 2 km either side), 220 and vmax.
+**Finding:** on our routes the EMU class (`moo`) above 160 km/h already IS the tilting speed (only Sm3 / Sm6 run
+EMU speeds above 160): e.g. Kerava-Lahti oikorata 210 (loco-hauled 160) in R 1400, where a conventional train may
+run at most 177; HKI-RI km 28-36 200 (loco-hauled 170) in R 1500. So the rule raises nothing on HKI-RI / HKI-LH
+(none of their curves sets a conventional limit) and lowers 4-7 segments per route when the tilt is off (s9:
+210 -> 175, 220 -> 195 / 205, 200 -> 180 / 160 / 150, 150 -> 125). On a synthetic curvy line it raises 160 -> 200 in
+R 1200 and 140 -> 175 in R 900 (+25 %). A baked tilting class would win (hook `baked_tilt_kmh` in rt_path.cpp; the
+rt_path.h contract has none yet).
+
+**In the sim:** a tilting train gets `sim->path = &path_tilt` (a copy of the host's path whose speed array switches
+between the tilting and the tilt-off arrays; same segmentation). Every module (speed limit over the train, JKV,
+aid, autopilot via `sim_path`, scoring) uses it. Tilting limits apply while `tilt_ok` and the JKV train data say
+KR% 50 (default for a tilting train; `sim_jkv_set_train_data` with KR% 0 switches back). `sim_set_tilt(sim, 0)` =
+tilt failure: the tilt-off limits at once (`RT_EV_TILT` arg 0); at 170 km/h in a 175 / 140 curve the JKV gives an
+emergency (170 > 140 + 15). Lineside signs show the conventional speeds; speeds above 70 km/h and tilting speeds are JKV-only (RULES T-101).
+State: `tilt_train`, `tilt_ok`, `tilt_on`, `limit_conv_kmh` (tilt-off limit over the train), `cant_mm` (display cant
+at the front for every train: max(normal cant, assumed cant), signed like `radius_m`), `tilt_deg` (body tilt, Sm3:
+4.67 x aq up to 8 deg, aq = V^2 / (12.96 R) - D / 163, above 70 km/h while the tilt works, 5 deg/s; + = rolls left;
+display only, never hashed). Non-tilting trains: unchanged (every earlier hash is the same).

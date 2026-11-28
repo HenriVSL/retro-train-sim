@@ -134,6 +134,7 @@ static void default_train_data(const RtSim *sim, RtJkvTrainData *td)
         td->jl = RT_JKV_JL_FIXED;
         td->pit_m = units;
         td->snj_kmh = (s32)sim->st.vmax_kmh;
+        td->kr_pct = sim->tilt_train ? 50 : 0;      /* T22: tilting unit (Sm3), tilt active */
         return;
     }
     for (i = 0; i < c->n; i++) if (c->veh[i].brake_type > jl) jl = c->veh[i].brake_type;
@@ -146,7 +147,7 @@ static void default_train_data(const RtSim *sim, RtJkvTrainData *td)
     f = sim->st.length_m + 0.999f;
     td->pit_m = (s32)f;
     td->jl = jl;
-    td->kr_pct = 0;
+    td->kr_pct = sim->tilt_train ? 50 : 0;          /* T22 */
     vmax = sim->st.vmax_kmh;
     snj = (int)vmax;
     lam = sim->st.brake_pct;
@@ -684,6 +685,7 @@ void sim_jkv_set_train_data(RtSim *sim, const RtJkvTrainData *td)
     if (sim->jkv.td.snj_kmh <= 0) sim->jkv.td.snj_kmh = 50;
     if (sim->jkv.td.pit_m < 0) sim->jkv.td.pit_m = 0;
     apply_td(&sim->jkv);
+    rt_sim_tilt_update(sim, 0);                     /* T22: KR% 50 / 0 switches the tilting speed class */
 }
 
 void sim_jkv_permit_seis(RtSim *sim)

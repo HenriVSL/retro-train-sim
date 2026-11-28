@@ -1,0 +1,29 @@
+# S 72 2026-11-24, grade A, score 885 of 935 (94 %), penalties 0 (0 points), hash 3c29b2dc
+kind,stop,code,sched_arr,actual_arr,arr_delta_s,stop_error_m,sched_dep,actual_dep,pts_acc,pts_time,pts_comfort,pts_total,max_decel,max_jerk,final_decel
+pass,Hakosilta,HLT,19:55:00,19:54:51,-8.3,,,,,,,,,,
+pass,Henna,HNN,20:00:00,19:59:52,-7.1,,,,,,,,,,
+pass,Sipilä,SIP,20:03:30,20:03:26,-3.7,,,,,,,,,,
+pass,Mäntsälä,MLÄ,20:07:00,20:06:53,-6.7,,,,,,,,,,
+pass,Korvensuo,KSU,20:10:00,20:09:56,-3.6,,,,,,,,,,
+pass,Haarajoki,HAA,20:14:00,20:13:53,-6.2,,,,,,,,,,
+pass,Kytömaa,KYT,20:17:30,20:17:34,4.1,,,,,,,,,,
+pass,Kerava,KE,20:19:00,20:18:56,-3.8,,,,,,,,,,
+pass,Savio,SAV,20:20:23,20:20:18,-4.4,,,,,,,,,,
+pass,Korso,KRS,20:22:18,20:22:11,-6.0,,,,,,,,,,
+pass,Hanala,HNA,20:23:00,20:22:55,-4.6,,,,,,,,,,
+pass,Rekola,RKL,20:23:25,20:23:20,-4.6,,,,,,,,,,
+pass,Koivukylä,KVY,20:24:03,20:23:58,-4.2,,,,,,,,,,
+pass,Havukoski,HVK,20:25:00,20:25:06,6.7,,,,,,,,,,
+pass,Hiekkaharju,HKH,20:25:40,20:25:38,-1.9,,,,,,,,,,
+stop,Tikkurila,TKL,20:27:00,20:26:53,-6.6,-0.03,20:28:00,20:28:00,150,50,40,240,0.723,0.625,0.251
+pass,Puistola,PLA,20:29:17,20:29:39,22.2,,,,,,,,,,
+pass,Tapanila,TNA,20:30:18,20:30:26,8.5,,,,,,,,,,
+pass,Malmi,ML,20:31:30,20:31:24,-5.3,,,,,,,,,,
+pass,Pukinmäki,PMK,20:32:20,20:32:14,-5.4,,,,,,,,,,
+pass,Helsinki Veräjälaakso,VRJ,20:33:14,20:33:10,-3.4,,,,,,,,,,
+pass,Oulunkylä,OLK,20:33:30,20:33:28,-1.6,,,,,,,,,,
+pass,Käpylä,KÄP,20:34:30,20:34:37,7.2,,,,,,,,,,
+pass,Helsinki Louhenpuisto,LOP,20:35:54,20:35:33,-20.3,,,,,,,,,,
+stop,Pasila,PSL,20:37:00,20:36:47,-12.6,-0.03,20:38:00,20:38:00,150,50,50,250,0.718,0.497,0.250
+stop,Helsinki,HKI,20:44:00,20:43:45,-14.1,0.01,--:--:--,--:--:--,150,50,40,240,0.735,0.593,0.309
+kind,clock,km,points,reason

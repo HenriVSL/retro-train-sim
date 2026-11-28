@@ -1,6 +1,7 @@
 /* rt_stock.cpp - vehicle / consist text parsers and the exact number parser (see rt_stock.h). (T2) */
 #include "rt_stock.h"
 #include "rt_path.h"
+#include "rt_controls.h"
 #include <string.h>
 #include <stddef.h>
 
@@ -151,7 +152,10 @@ int rt_vehicle_parse(const char *text, u32 len, RtVehicleDef *out)
         else if (rt_stricmp(key, "axles") == 0) { if (rt_parse_float(val, &f)) out->axles = (s32)f; }
         else if (rt_stricmp(key, "seats") == 0) { if (rt_parse_float(val, &f)) out->seats = (s32)f; }
         else if (rt_stricmp(key, "double_deck") == 0) { if (rt_parse_float(val, &f)) out->double_deck = (u8)(f != 0.0f); }
-        else if (rt_stricmp(key, "control") == 0) out->ctrl_mode = (u8)(rt_stricmp(val, "combined") == 0 ? 1 : 0);  /* T16 */
+        else if (rt_stricmp(key, "control") == 0)                                   /* T16, T22 dual */
+            out->ctrl_mode = (u8)(rt_stricmp(val, "combined") == 0 ? RT_CTRL_COMBINED :
+                                  rt_stricmp(val, "dual") == 0 ? RT_CTRL_DUAL : RT_CTRL_LOCO);
+        else if (rt_stricmp(key, "tilting") == 0) { if (rt_parse_float(val, &f)) out->tilting = (u8)(f != 0.0f); }  /* T22 */
         else if (rt_stricmp(key, "ep_brake") == 0) { if (rt_parse_float(val, &f)) out->ep_brake = (u8)(f != 0.0f); }
         else if (rt_stricmp(key, "fixed_unit") == 0) { if (rt_parse_float(val, &f)) out->fixed_unit = (u8)(f != 0.0f); }
         else out->unknown_keys++;
@@ -229,6 +233,14 @@ float rt_consist_brake_pct(const RtConsistDef *c)
 void rt_consist_set_class(RtConsistDef *c)
 {
     if (c->n > 0) c->speed_class = c->veh[0].type == RT_VEH_EMU ? RT_SPD_EMU : RT_SPD_LOCO;
+}
+
+int rt_consist_tilting(const RtConsistDef *c)
+{
+    int i;
+    if (c->n <= 0) return 0;
+    for (i = 0; i < c->n; i++) if (!c->veh[i].tilting) return 0;
+    return 1;
 }
 
 int rt_consist_units(const RtConsistDef *c)

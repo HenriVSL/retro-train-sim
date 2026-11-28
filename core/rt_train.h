@@ -134,7 +134,8 @@ typedef struct RtTrain {
     /* T16: combined control (EMU) */
     u8     combined;                /* RT_CTRL_COMBINED: one power/brake controller, blended EP + e-brake */
     u8     holding;                 /* holding brake applied (standstill, no traction) */
-    u8     pad16[2];
+    u8     dual;                    /* T22 RT_CTRL_DUAL: separate traction / brake handles (combined is also 1) */
+    u8     pad16;
     float  brake_dem;               /* effective blended brake demand 0..1 (driver / ATP / vigilance / holding) */
     float  svc_force_n;             /* full-service friction force of the whole train (b = 1) */
     float  ep_force_n;              /* friction force of the EP vehicles at bc_max (fill scale) */

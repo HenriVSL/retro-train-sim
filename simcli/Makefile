@@ -14,13 +14,13 @@ all: obj simcli.exe rt_tests.exe
 simcli.exe: obj $(CORE) $(T1CORE) obj\test_paths.obj obj\simcli.obj
 	link /nologo /subsystem:console /out:simcli.exe obj\simcli.obj obj\test_paths.obj $(CORE) $(T1CORE)
 
-rt_tests.exe: obj $(CORE) $(T1CORE) obj\test_paths.obj obj\test_main.obj obj\test_signal.obj obj\test_service.obj obj\test_aid.obj obj\test_t16.obj obj\test_t19.obj
-	link /nologo /subsystem:console /out:rt_tests.exe obj\test_main.obj obj\test_paths.obj obj\test_signal.obj obj\test_service.obj obj\test_aid.obj obj\test_t16.obj obj\test_t19.obj $(CORE) $(T1CORE)
+rt_tests.exe: obj $(CORE) $(T1CORE) obj\test_paths.obj obj\test_main.obj obj\test_signal.obj obj\test_service.obj obj\test_aid.obj obj\test_t16.obj obj\test_t19.obj obj\test_t22.obj
+	link /nologo /subsystem:console /out:rt_tests.exe obj\test_main.obj obj\test_paths.obj obj\test_signal.obj obj\test_service.obj obj\test_aid.obj obj\test_t16.obj obj\test_t19.obj obj\test_t22.obj $(CORE) $(T1CORE)
 
 obj:
 	-mkdir obj
 
-$(CORE) $(T1CORE) obj\test_paths.obj obj\test_main.obj obj\test_signal.obj obj\test_service.obj obj\test_aid.obj obj\test_t16.obj obj\test_t19.obj obj\simcli.obj: $(HDRS)
+$(CORE) $(T1CORE) obj\test_paths.obj obj\test_main.obj obj\test_signal.obj obj\test_service.obj obj\test_aid.obj obj\test_t16.obj obj\test_t19.obj obj\test_t22.obj obj\simcli.obj: $(HDRS)
 
 {..\core}.cpp{obj}.obj:
 	cl $(CFLAGS) /c /Fo$@ $<

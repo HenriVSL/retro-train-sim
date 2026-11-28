@@ -17,7 +17,9 @@
    wherever coasting from here still makes every timing point and the stop on time. Both use a running-time
    estimate (T16: a forward simulation over a 100 m grid of the line's speed ceiling, braking curves, gradients,
    tractive effort and resistance), recomputed every 5 s. T16 combined control (EMU, Sm5): one controller, the
-   brake side as a blended brake demand. All tunables: RtApConfig (docs/SERVICE.md).
+   brake side as a blended brake demand. T22 dual control (Sm3): the same, the brake demand on ctl->brake_handle and
+   the traction on ctl->lever; the speed profile is the sim's (sim_path: a tilting train's tilting limits, followed
+   when the tilt is switched off). All tunables: RtApConfig (docs/SERVICE.md).
    Float rules of rt_math.h apply (its output feeds the sim, so it must be bit-identical on every platform). */
 #ifndef RT_AUTOPILOT_H
 #define RT_AUTOPILOT_H
@@ -78,6 +80,9 @@ typedef struct RtApConfig {
     float emu_cruise_margin_kmh; /* 1.5 */
     float ff_ramp_s;           /* 1.5: combined: braking feed-forward eased in over this time */
     float emu_lever_rate;      /* 1.0 per s (blended brake jerk ~1 m/s3) */
+    /* T22 dual control (Sm3): the combined set, with */
+    float dual_stop_decel_hi;  /* 0.68 m/s2 (clamp 0.71: the comfort limit 0.75 is not overshot) */
+    float dual_lever_rate;     /* 0.7 per s (jerk ~0.6 m/s3 on the blended brake) */
 } RtApConfig;
 
 /* why the target speed is what it is (debug / CSV) */
@@ -118,6 +123,8 @@ typedef struct RtAutopilot {
     u8    coast;               /* coasting allowed by the timetable (recomputed every 5 s) */
     u8    coasting;            /* coasting this step (debug) */
     u8    coast_prev;          /* coasting last step (hysteresis) */
+    u8    dual;                /* T22: RT_CTRL_DUAL (Sm3): output on the traction handle + brake handle */
+    u8    pad22[3];
     u32   ff_steps;            /* combined: steps a braking feed-forward has been active */
     float m_kg;                /* mass without rotating parts (gradient force) */
     float res_a, res_b, res_c; /* resistance N = a + b v + c v^2 (Davis + aero) */

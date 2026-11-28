@@ -1,0 +1,5 @@
+# VR Sm3 Pendolino, two units in multiple (317.8 m). [E] load 40 %.
+name = Sm3 x2
+class = emu
+load = 0.4
+vehicle = sm3 2

@@ -1,0 +1,49 @@
+service S 9: Helsinki -> Lahti, lead Sm3, consist sm3 sm3 (max 220 km/h)
+consist: S 9, 2 vehicles, 676.0 t, 317.8 m, vmax 220 km/h, brake weight 148 %
+path: s9_20261124.rrp (104.6 km), rail 0
+end: t=2737.75 s, s=104439.1 m, odo=104109.1 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 217.52 km/h, min BP 5.00 bar, MR 7.53..10.00 bar, events 428
+service: clock 16:59:37, result 1, delay -405.2 s, score 722, penalties 0
+
+REPORT CARD  S 9  Helsinki -> Lahti  (2026-11-24)
+Result: service complete
+Departure 16:14:00, arrival 16:59:14 (timetable 17:06:00), running time 45:14
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Pasila             16:19:00   16:18:36   -23.3 s    -0.01 m     16:20:00    150  50   50    250
+      comfort: max decel 0.74 m/s2, jerk 0.42 m/s3, at standstill 0.26 m/s2
+  Tikkurila          16:29:00   16:27:25   -95.0 s    -0.01 m     16:31:00    150  10   50    210
+      comfort: max decel 0.73 m/s2, jerk 0.43 m/s3, at standstill 0.26 m/s2
+  Lahti              17:06:00   16:59:14   -405.3 s   -0.02 m     --:--:--    150  0    50    200
+      comfort: max decel 0.73 m/s2, jerk 0.45 m/s3, at standstill 0.25 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 5/23 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +42
+  Pukinmäki          16:24:09   16:23:38   -30.3 s    early                   +3
+  Malmi              16:25:00   16:24:12   -47.7 s    early                   +3
+  Tapanila           16:26:22   16:24:51   -90.6 s    early                   +0
+  Puistola           16:27:31   16:25:24   -126.8 s   early                   +0
+  Havukoski          16:33:00   16:32:28   -31.9 s    early                   +3
+  Koivukylä          16:33:56   16:33:12   -43.9 s    early                   +3
+  Rekola             16:34:34   16:33:37   -56.6 s    early                   +3
+  Hanala             16:35:00   16:33:52   -67.1 s    early                   +1
+  Korso              16:35:37   16:34:18   -78.4 s    early                   +1
+  Savio              16:37:17   16:35:22   -114.0 s   early                   +0
+  Kerava             16:38:30   16:36:10   -139.6 s   early                   +0
+  Kytömaa            16:40:00   16:37:06   -173.5 s   early                   +0
+  Haarajoki          16:43:30   16:39:56   -213.7 s   early                   +0
+  Korvensuo          16:47:00   16:42:57   -242.8 s   early                   +0
+  Mäntsälä           16:50:00   16:45:21   -278.7 s   early                   +0
+  Sipilä             16:53:00   16:47:58   -301.7 s   early                   +0
+  Henna              16:56:30   16:50:54   -335.1 s   early                   +0
+  Hakosilta          17:01:00   16:54:54   -365.7 s   early                   +0
+
+Energy: used 1678.1 kWh = 147 % of the reference 1136.4 kWh -> +20
+  used = 1998.2 kWh traction at the wheels - 80 % of 400.0 kWh fed back by the electric brake; coasted 0.0 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 722 - penalties 0 = 722 of 935 (77 %)  Grade B
+
+hash 1238422f

@@ -161,6 +161,19 @@ typedef struct RtSimState {
     float energy_kwh;        /* traction energy at the rail since the start (kWh) */
     float regen_kwh;         /* energy returned by the electric brake at the rail (kWh, >= 0) */
 
+    /* T22: Sm3 Pendolino - tilting speed class, body tilt, dual controller (docs/PHYSICS.md 9) */
+    u8    tilt_train;        /* the train tilts (stock tilting = 1): JKV KR% 50 by default */
+    u8    tilt_ok;           /* tilt system working (sim_set_tilt) */
+    u8    tilt_on;           /* tilting speed class in use (tilt_ok and KR% = 50): limit_kmh / next_limit / JKV /
+                                aid are the tilting limits. Lineside signs show the conventional ones (JKV only) */
+    u8    pad_t22;
+    s32   limit_conv_kmh;    /* conventional limit over the train for its class (= limit_kmh unless tilt_on) */
+    s32   cant_mm;           /* track cant at the front, assumed from the conventional limit and the radius (display:
+                                camera roll for every train); sign as radius_m (+ = left curve, right rail higher) */
+    float tilt_deg;          /* tilting trains: body tilt relative to the track, 0..8 deg, + = rolls left (into a left
+                                curve); above 70 km/h in canted curves while the tilt works, 5 deg/s max (display) */
+    float brake_handle;      /* RT_CTRL_DUAL: the brake handle as applied (0..1), else 0 */
+
     u32   hash;              /* running FNV-1a hash of the physics state (replay / cross-platform check) */
 } RtSimState;
 
@@ -186,6 +199,10 @@ void  sim_set_doors(RtSim *sim, int open);
    the interlocking's stops/ghosts (T3). The service must outlive the sim. svc = 0 switches it off. */
 struct RtService;
 void  sim_set_service(RtSim *sim, const struct RtService *svc);
+
+/* T22: tilt system of a tilting train: ok = 1 working (default), 0 = failed. A failure switches to the conventional
+   limits at once (RT_EV_TILT; the JKV may brake if the train is now too fast). No effect on other trains. */
+void  sim_set_tilt(RtSim *sim, int ok);
 
 /* ---- T13: driving aid (read-only query; model and tunables: core/rt_aid.h, docs/SIGNALS_JKV.md 7) ---------- */
 #define RT_AID_VERSION 1

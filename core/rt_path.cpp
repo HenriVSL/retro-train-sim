@@ -212,3 +212,160 @@ void rt_path_geo(const RtPath *p, s32 s, float *x, float *y, float *z, float *he
     py = py + u;
     *heading = (px == 0.0f && py == 0.0f) ? 0.0f : (float)atan2((double)py, (double)px);
 }
+
+/* ==== T22: tilting-train speed class (rule in rt_pathx.h, docs/PHYSICS.md 9). Integer maths only. ==== */
+const RtTiltRule rt_tilt_rule = {
+    293, 130, 105, 120,     /* I Sm3, I conventional > 120 km/h / below, the 120 km/h step */
+    20, 150,                /* cant min / max */
+    70, 220, 5,             /* tilt works above 70; Sm3 max 220; 5 km/h steps */
+    2000000,                /* design max window: 2 km each side */
+    20000,                  /* straight above R 20 km */
+    8,                      /* normal cant 8 V^2 / R */
+    10                      /* curve-limited when the conventional curve speed is within 10 km/h of the limit */
+};
+#define TR rt_tilt_rule
+
+static s32 isqrt_s32(s32 x)
+{
+    u32 v = (u32)x, r = 0u, b = 1u << 30;
+    if (x <= 0) return 0;
+    while (b > v) b >>= 2;
+    while (b) {
+        if (v >= r + b) { v -= r + b; r = (r >> 1) + b; }
+        else r >>= 1;
+        b >>= 2;
+    }
+    return (s32)r;
+}
+
+static s32 abs_r(s32 r_m)
+{
+    s32 r = r_m < 0 ? -r_m : r_m;
+    if (r > TR.r_straight_m) r = 0;
+    return r;
+}
+
+int rt_tilt_cant_mm(int vc_kmh, s32 r_m)
+{
+    s32 r = abs_r(r_m), e, d;
+    if (r == 0 || vc_kmh <= 0) return 0;
+    e = (25 * vc_kmh * vc_kmh) / (2 * r);          /* 12.5 V^2 / R = cant + deficiency the limit uses */
+    d = e - (vc_kmh > TR.conv_hi_kmh ? TR.i_conv_hi_mm : TR.i_conv_lo_mm);
+    if (d < TR.d_min_mm) return 0;
+    if (d > TR.d_max_mm) d = TR.d_max_mm;
+    return (int)d;
+}
+
+int rt_tilt_curve_limited(int vc_kmh, s32 r_m)
+{
+    s32 r = abs_r(r_m), dn, vconv;
+    if (r == 0 || vc_kmh <= 0) return 0;
+    dn = (TR.normal_k * vc_kmh * vc_kmh) / r;       /* normal cant for the line speed, 8 V^2 / R */
+    if (dn > TR.d_max_mm) dn = TR.d_max_mm;
+    if (dn < TR.d_min_mm) return 0;                  /* (practically) no cant: the tilt does not act */
+    vconv = isqrt_s32((2 * r * (dn + (vc_kmh > TR.conv_hi_kmh ? TR.i_conv_hi_mm : TR.i_conv_lo_mm))) / 25);
+    if (vconv > vc_kmh + TR.band_kmh) return 0;      /* the curve allows more: the limit has other reasons */
+    if (vconv < vc_kmh - TR.band_kmh) return -1;     /* beyond a conventional train: already a tilting limit */
+    return 1;
+}
+
+int rt_tilt_curve_kmh(int vc_kmh, s32 r_m, int cap_kmh)
+{
+    s32 r = abs_r(r_m), d, v;
+    if (vc_kmh <= TR.v_min_kmh || r == 0) return vc_kmh;
+    if (rt_tilt_curve_limited(vc_kmh, r) != 1) return vc_kmh;
+    d = rt_tilt_cant_mm(vc_kmh, r);
+    if (d <= 0) return vc_kmh;
+    v = isqrt_s32((2 * r * (d + TR.i_tilt_mm)) / 25);   /* sqrt(R (D + I) / 12.5) */
+    v = v - v % TR.step_kmh;
+    if (v > cap_kmh) v = cap_kmh;
+    if (v > TR.v_max_kmh) v = TR.v_max_kmh;
+    if (v < vc_kmh) v = vc_kmh;
+    return (int)v;
+}
+
+int rt_path_cant_mm(int vc_kmh, s32 r_m)
+{
+    s32 r = abs_r(r_m), n, d;
+    if (r == 0 || vc_kmh <= 0) return 0;
+    n = (TR.normal_k * vc_kmh * vc_kmh) / r;
+    d = rt_tilt_cant_mm(vc_kmh, r);
+    if (d > n) n = d;
+    if (n > TR.d_max_mm) n = TR.d_max_mm;
+    return (int)n;
+}
+
+/* a baked tilting-train limit for the segment (0 = none): the Infra data have none; when rt_path.h gets a tilting
+   class (T21 / main session), return seg->kmh[that class] here */
+static int baked_tilt_kmh(const RtSpeedSeg *seg)
+{
+    (void)seg;
+    return 0;
+}
+
+/* step 2 "-1": what a conventional train may run there: Vconv (normal cant) floored to 5 km/h, at least the
+   loco-hauled class, never above vc */
+static int conv_fallback_kmh(const RtSpeedSeg *sg, int vc, s32 r)
+{
+    s32 dn = (TR.normal_k * vc * vc) / r, v;
+    int l = sg->kmh[RT_SPD_LOCO];
+    if (dn > TR.d_max_mm) dn = TR.d_max_mm;
+    v = isqrt_s32((2 * r * (dn + (vc > TR.conv_hi_kmh ? TR.i_conv_hi_mm : TR.i_conv_lo_mm))) / 25);
+    v = v - v % TR.step_kmh;
+    if (l > v) v = l;
+    if (v > vc) v = vc;
+    return (int)v;
+}
+
+int rt_path_tilt_speeds(const RtPath *p, int cls, int vmax_kmh, RtSpeedSeg *out, RtSpeedSeg *conv, int *n_lowered)
+{
+    u32 i, k;
+    int n_raised = 0, n_low = 0;
+    if (cls < 0 || cls >= RT_SPD_NCLASS) cls = RT_SPD_EMU;
+    if (vmax_kmh <= 0 || vmax_kmh > TR.v_max_kmh) vmax_kmh = TR.v_max_kmh;
+    for (i = 0; i < p->n_speed; i++) {
+        const RtSpeedSeg *sg = &p->speed[i];
+        s32 s0 = sg->s, s1 = i + 1 < p->n_speed ? p->speed[i + 1].s : p->length_mm, rmin = 0, w0, w1;
+        int vc = rt_path_seg_kmh(sg, cls), cap = 0, v, j, div = 0, b = baked_tilt_kmh(sg);
+        u32 o;
+        out[i] = *sg;
+        if (conv) conv[i] = *sg;
+        if (b > 0) {                                /* baked data win */
+            if (b > vmax_kmh) b = vmax_kmh;
+            if (b > vc) { out[i].kmh[cls] = (u8)b; n_raised++; }
+            continue;
+        }
+        if (vc <= TR.v_min_kmh) continue;
+        /* tightest curve in [s0, s1) */
+        j = rt_path_curve_index(p, s0);
+        for (; j >= 0 && j < (int)p->n_curve; j++) {
+            s32 r;
+            if (p->curve[j].s >= s1) break;
+            if (j + 1 < (int)p->n_curve && p->curve[j + 1].s <= s0) continue;
+            r = abs_r(p->curve[j].radius_m);
+            if (r > 0 && (rmin == 0 || r < rmin)) rmin = r;
+        }
+        if (rmin == 0) continue;
+        /* a diverging switch on the path within the segment: switch speeds stay (no tilt in diverging tracks) */
+        for (o = rt_path_first_obj(p, s0); o < p->n_obj && p->obj[o].s < s1; o++)
+            if (p->obj[o].type == RT_OBJ_SWITCH && (p->obj[o].flags & RT_OBJF_DIVERGING)) { div = 1; break; }
+        if (div) continue;
+        /* the line's design max: the highest conventional limit within the window */
+        w0 = s0 - TR.window_mm;
+        w1 = s1 + TR.window_mm;
+        for (k = (u32)rt_path_speed_index(p, w0); k < p->n_speed && p->speed[k].s < w1; k++) {
+            int l = rt_path_seg_kmh(&p->speed[k], cls);
+            if (l > cap) cap = l;
+        }
+        if (cap > vmax_kmh) cap = vmax_kmh;
+        if (rt_tilt_curve_limited(vc, rmin) < 0) {          /* already a tilting limit: lower the conventional one */
+            v = conv_fallback_kmh(sg, vc, rmin);
+            if (conv && v < vc) { conv[i].kmh[cls] = (u8)v; n_low++; }
+            continue;
+        }
+        v = rt_tilt_curve_kmh(vc, rmin, cap);
+        if (v > vc) { out[i].kmh[cls] = (u8)v; n_raised++; }
+    }
+    if (n_lowered) *n_lowered = n_low;
+    return n_raised;
+}

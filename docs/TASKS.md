@@ -399,10 +399,13 @@ real desk has it), keys A/Z = controller, K/M also step the brake side.
 Git: repo initialised 2026-11-28, baseline commit tagged `v1.0-rc1`. **1.0 packaging happens in a separate worktree**
 `Shared/dev/rata_rel` (= `M:\dev\rata_rel`) checked out at the tag, so 1.1 work in `dev/rata` can't leak into it.
 
-- [~] **T18 Release 1.0** (worktree rata_rel): README, LICENSE (MIT code; data CC BY 4.0 Fintraffic attribution),
+- [x] **T18 Release 1.0** (worktree rata_rel): README, LICENSE (MIT code; data CC BY 4.0 Fintraffic attribution),
   credits/version 1.0, rata.ini shipped defaults (800x600 low; quality high suggested in README for strong PCs),
   Setup98 installer + portable zip (`dev/setup98/AGENTS.md`), smoke test of the installed game on VM A, release
   notes. Publishing (GitHub repo + release) is done by the main session only after the user's OK.
+  **Done 2026-11-28:** worktree `rata_rel`, branch `release-1.0`, local tag `v1.0` (not pushed). `dist/package.sh` ->
+  `rata_rel/dist/out/rata-1.0-setup.exe` (14.3 MB) + `rata-1.0.zip` (14.7 MB); smoke-tested on VM A (install, IC 93
+  autopilot run, uninstall, zip via play.bat). Details in rata_rel `docs/TASKS.md` (M3 list, T18).
 
 ### 1.1: Pendolino (Sm3) + Kerava–Lahti oikorata
 **Contracts:** routes become several (`data/services/` gets Lahti services; the service list groups by line);
@@ -424,8 +427,10 @@ if the data has it, else derived by a documented rule) used when the consist til
     oncoming, 7-9 parked, 9-17 ghosts. test_pathload all ok (15 services), rt_tests 375 ok; autopilot IC 5 A (+143 s at
     Lahti = the real arrival: 160 km/h IC vs the 52 min timetable), IC 8 A, S 9/115/64/72 A on time (T22's WIP sm3).
     Docs BAKE_NOTES "Helsinki - Lahti (T21)", FORMAT 1.3/2; plots incl. `_tracks_kyt/_lh`. No C++ changed (no VC6 run).
-- [~] **T22 Core**: Sm3 stock + tilting speed class/rule (research Finnish practice), dual control mode, JKV KR%
-  tilting supervision, autopilot for Sm3 at 220 km/h, tests, runs.
+- [x] **T22 Core**: Sm3 stock + tilting speed class/rule (research Finnish practice), dual control mode, JKV KR%
+  tilting supervision, autopilot for Sm3 at 220 km/h, tests, runs. Done 2026-11-28: docs/PHYSICS.md 9 (RATO 2 Liite 1
+  rule; finding: the EMU class above 160 already holds the tilting speeds, tilt off lowers them), SIGNALS_JKV.md
+  (KR%), SERVICE.md (dual autopilot), `test_t22.cpp`.
 - [x] **A7 Art**: Sm3 Pendolino cab desk (x1 + x2) from real photos. Done 2026-11-28: **real desk = separate controls**
   (left hand power / e-brake lever VETO-0-SÄHKÖJARRU + reverser + speed selector; right hand automatic brake valve +
   emergency mushroom) -> `RT_CTRL_DUAL` confirmed. `art/gen_sm3.py` -> `panel_sm3.bmp` (EKE TDR JKV, Parizzi screen as

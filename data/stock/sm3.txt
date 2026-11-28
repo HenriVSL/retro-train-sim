@@ -1,0 +1,51 @@
+# VR Sm3 "Pendolino" (Fiat Ferroviaria ETR 460 family, 18 units 1995-2006): 6-car tilting fixed unit. One vehicle
+# file = one whole unit (158.9 m); a double unit is "sm3 sm3". Sources: docs/research/ROLLING_STOCK.md (Sm3 column),
+# RULES.md B5/C1, RATO 2 (2010) Liite 1 (tilting). Tags: [S] document, [S2] Wikipedia/secondary, [E] estimate/tuned.
+# Measured numbers: docs/PHYSICS.md 9 (T22, 2026-11-28).
+name = Sm3
+type = emu
+control = dual           # separate traction and brake handles (RT_CTRL_DUAL, rt_controls.h)
+tilting = 1              # tilting body, 8 deg [S2]: JKV KR% 50 -> tilting speed class (docs/PHYSICS.md 9)
+fixed_unit = 1           # JKV: fixed unit, braking data pre-programmed (RULES B5)
+jkv_decel_ms2 = 0.75     # [E] the JKV's stored braking deceleration (full service ~0.93 m/s2, kept below it)
+mass_t = 328             # [S2] fi/en.wiki, 6 cars
+payload_t = 25           # [E] 309 seats x 80 kg (load factor scales it)
+length_m = 158.9         # [S2]
+axles = 24               # 6 cars x 2 bogies [S2]
+vmax_kmh = 220           # [S2]
+seats = 309              # [S2]
+
+# traction: 4.0 MW [S2] (8 x 500 kW motors, 4 motor cars), start TE ~200 kN [E]; tuned: 0-100 ~57 s, 0-200 ~190 s [S2]
+te_start_kn = 190        # [E] plausible start TE (~0.55 m/s2 on 345 t effective)
+power_kw = 4000          # [S2] 4.0 MW, taken at the rail
+te_ramp_kn_s = 120       # [E]
+adh_scale = 1.0          # [E] 1990s GTO drive
+adh_util = 0.9           # [E]
+adh_util_brake = 0.85    # [E]
+adh_mass_frac = 0.33     # [E] 8 driven axles of 24 (1A-A1 motor bogies)
+
+# regenerative brake, blended with the EP brake [E]
+eb_max_kn = 150          # [E]
+eb_power_kw = 4000       # [E] power limited above ~96 km/h
+eb_full_kmh = 8          # [E]
+eb_zero_kmh = 3          # [E]
+
+# resistance: streamlined 159 m unit (F1 style; aero ~17 kN at 200 km/h, total ~27 kN) [E]
+davis_a_n_t = 12         # [E]
+davis_b_n_t_ms = 0.25    # [E]
+cda_head_m2 = 9.0        # [E] whole unit leading (nose, 6 cars' skin, bogies, pantograph)
+cda_tail_m2 = 1.5        # [E] a second unit coupled behind
+k_rot = 0.05             # [E]
+
+# brakes: EP direct brake (service) + automatic brake pipe as the emergency loop; tuned 200-0 ~59 s [S2]
+brake_type = R           # [E] (not used by the JKV: fixed unit)
+ep_brake = 1
+brake_kn = 360           # [E] friction force at bc_max (discs; emergency also magnetic track brakes, folded in)
+bc_max_bar = 3.8         # [E] emergency
+bc_service_bar = 3.4     # [E] full service (~0.93 m/s2)
+bc_contact_bar = 0.3     # [E]
+brake_weight_t = 500     # [E] ~148 % (>= 135 % for 220 km/h, RULES B5; shown only for a fixed unit)
+hold_brake = 0.3         # [E] holding brake at standstill (30 % of full service), released by traction
+ar_l = 600               # [E] the 6 cars' reservoirs
+mr_l = 800               # [E]
+compressor_barl_s = 45   # [E]

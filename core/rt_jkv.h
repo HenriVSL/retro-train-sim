@@ -75,7 +75,8 @@ typedef struct RtJkvTrainData {
     s32 pit_m;       /* length (m); JL fixed: the number of units */
     s32 pai_t;       /* mass (0 for a fixed unit) */
     s32 jp_t;        /* brake weight (0 for a fixed unit) */
-    s32 kr_pct;      /* 50 = tilting active, else 0 (stored, not used: no tilting curves) */
+    s32 kr_pct;      /* 50 = tilting active (T22: default for a tilting train): the JKV supervises the tilting
+                        speed class (rt_pathx.h) while the tilt works; 0 = conventional limits */
 } RtJkvTrainData;
 
 typedef struct RtJkvInfoPt {

@@ -1,0 +1,32 @@
+service S 9: Helsinki -> Lahti, lead Sm3, consist sm3 sm3 (max 220 km/h)
+consist: S 9, 2 vehicles, 676.0 t, 317.8 m, vmax 220 km/h, brake weight 148 %
+path: s9_20261124.rrp (104.6 km), rail 0
+end: t=3130.10 s, s=104439.1 m, odo=104109.1 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 193.25 km/h, min BP 5.00 bar, MR 7.56..10.00 bar, events 428
+service: clock 17:06:10, result 1, delay -12.9 s, score 883, penalties 0
+
+REPORT CARD  S 9  Helsinki -> Lahti  (2026-11-24)
+Result: service complete
+Departure 16:14:00, arrival 17:05:47 (timetable 17:06:00), running time 51:47
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Pasila             16:19:00   16:18:52   -7.9 s     -0.02 m     16:20:00    150  50   40    240
+      comfort: max decel 0.74 m/s2, jerk 0.50 m/s3, at standstill 0.26 m/s2
+  Tikkurila          16:29:00   16:29:09   +9.9 s     -0.02 m     16:31:00    150  50   40    240
+      comfort: max decel 0.73 m/s2, jerk 0.51 m/s3, at standstill 0.26 m/s2
+  Lahti              17:06:00   17:05:47   -12.9 s    -0.02 m     --:--:--    150  50   50    250
+      comfort: max decel 0.73 m/s2, jerk 0.33 m/s3, at standstill 0.25 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 22/23 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +113
+  Puistola           16:27:31   16:26:42   -48.3 s    early                   +3
+
+Energy: used 1242.2 kWh = 109 % of the reference 1136.4 kWh -> +40
+  used = 1654.0 kWh traction at the wheels - 80 % of 514.7 kWh fed back by the electric brake; coasted 21.8 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 883 - penalties 0 = 883 of 935 (94 %)  Grade A
+
+hash c4b8c4bf

@@ -158,7 +158,9 @@ int rt_train_init(RtTrain *t, const RtPath *p, const RtConsistDef *c, s32 front_
             t->eb_max_sum_n = t->eb_max_sum_n + f;
         }
     }
-    t->combined = (u8)(t->loco >= 0 && c->veh[t->loco].ctrl_mode == RT_CTRL_COMBINED);
+    t->combined = (u8)(t->loco >= 0 && (c->veh[t->loco].ctrl_mode == RT_CTRL_COMBINED ||
+                                         c->veh[t->loco].ctrl_mode == RT_CTRL_DUAL));   /* T22: dual = blended too */
+    t->dual = (u8)(t->loco >= 0 && c->veh[t->loco].ctrl_mode == RT_CTRL_DUAL);
     t->len_mm = off;
     len_m = (float)off;                             /* < 2^24 mm */
     len_m = len_m * 0.001f;
@@ -420,6 +422,13 @@ void rt_train_step(RtTrain *t, const RtControls *ctl, RtEventQueue *q)
     vkmh = vabs * RT_MS2KMH;
     vdiv = rt_maxf(vabs, 0.5f);                     /* P / v without the division blowing up at rest */
     lever = rt_clampf(ctl->lever, -1.0f, 1.0f);
+    if (t->dual) {
+        /* T22 RT_CTRL_DUAL: the brake handle (0..1) is the blended brake demand and cuts traction; else the traction
+           handle (0..1). From here on the same as the combined controller (lever < 0 = brake demand). */
+        f = rt_clampf(ctl->brake_handle, 0.0f, 1.0f);
+        if (f > 0.0f) lever = -f;
+        else if (lever < 0.0f) lever = 0.0f;
+    }
     mu_ck = rt_adhesion_ck(vkmh);
 
     /* 1. reverser (only at standstill with the lever at or below zero) */

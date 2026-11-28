@@ -19,7 +19,7 @@ enum RtBrakeValve {
 };
 
 /* T16: the train's control mode, from the lead powered vehicle's stock file (`control = loco | combined`;
-   RtSimState.ctrl_mode). The same RtControls are used in both:
+   RtSimState.ctrl_mode). The same RtControls are used in all modes:
    RT_CTRL_LOCO      Sr2 desk: lever = traction / e-brake, train brake by the driver's brake valve (brake pipe),
                      independent loco brake.
    RT_CTRL_COMBINED  EMU desk (Sm5): ONE power/brake controller. lever > 0 = traction (fraction of TE(v)); lever < 0
@@ -28,8 +28,19 @@ enum RtBrakeValve {
                      only for RT_BV_EMERGENCY (the controller's emergency position / the emergency button); other
                      positions, brake_reduction_bar and loco_brake are ignored. At a standstill with lever <= 0 a
                      holding brake applies (hold_brake), released by traction. ATP / vigilance service demands =
-                     full service demand. */
-enum RtCtrlMode { RT_CTRL_LOCO = 0, RT_CTRL_COMBINED = 1 };
+                     full service demand.
+   T22 (Sm3 Pendolino; stock `control = dual`):
+   RT_CTRL_DUAL      SEPARATE traction and brake handles. lever 0..+1 = the traction handle (fraction of TE(v); negative
+                     values are read as 0), brake_handle 0..1 = the brake handle (blended brake demand as in COMBINED:
+                     1 = full service, ~0.93 m/s2 on the Sm3). A brake handle above 0 cuts traction (lever ignored;
+                     traction needs the lever back at 0 after a demand, as everywhere). Everything else as COMBINED:
+                     e-brake (regenerative) first, EP fills in, brake_valve only for RT_BV_EMERGENCY, holding brake at
+                     a standstill without traction, ATP / vigilance service demand = full service.
+                     The front end steps the handles in notches: RT_DUAL_TRAC_NOTCHES / RT_DUAL_BRAKE_STEPS (the core
+                     accepts any value in 0..1; the autopilot drives them continuously). */
+enum RtCtrlMode { RT_CTRL_LOCO = 0, RT_CTRL_COMBINED = 1, RT_CTRL_DUAL = 2 };
+#define RT_DUAL_TRAC_NOTCHES 8    /* traction handle: 0, 1/8 .. 8/8 (contract keys A / Z) */
+#define RT_DUAL_BRAKE_STEPS  7    /* brake handle: 0 = released, EP steps 1/7 .. 7/7 = full service (keys K / M) */
 
 /* T19: door commands (RtControls.doors). The host sends one for ONE step (a key press), then NONE; the core acts on
    every command it gets (rt_service): LEFT / RIGHT = release the doors on that side if allowed (standing still, doors
@@ -61,6 +72,7 @@ typedef struct RtControls {
     u8    doors;               /* T19: RtDoorCmd for this step (one-step command, then RT_DOORCMD_NONE) */
     u8    pad;
     float speed_hold_kmh;      /* nopeusohje (speed hold), 0 = off. Not implemented yet (reserved). */
+    float brake_handle;        /* T22 RT_CTRL_DUAL only: brake handle 0..1 (1 = full service); ignored otherwise */
 } RtControls;
 
 /* Neutral, safe defaults: lever 0, valve RUNNING, reverser F, pantograph up, main breaker closed. */

@@ -130,13 +130,83 @@ static void update_state(RtSim *sim)
     st->vigil_demand = t->demand[RT_DSRC_VIGIL];
     st->doors_open = t->doors_open;
     st->adh_limited = t->adh_lim;
-    st->ctrl_mode = t->combined;                 /* T16 */
+    st->ctrl_mode = t->dual ? (u8)RT_CTRL_DUAL : t->combined;   /* T16, T22 */
     st->holding = t->holding;
     st->brake_demand = t->brake_dem;
     st->bc_avg_bar = rt_train_bc_avg(t);
+    /* T22 */
+    st->tilt_train = sim->tilt_train;
+    st->tilt_ok = sim->tilt_ok;
+    st->tilt_on = sim->tilt_on;
+    st->limit_conv_kmh = lim;
+    if (sim->tilt_train) {
+        st->limit_conv_kmh = rt_path_speed_min_kmh(&sim->path_conv, rear, t->s_front, cls);
+        if (sim->double_deck) {
+            lim_dd = rt_path_speed_min_kmh(&sim->path_conv, rear, t->s_front, RT_SPD_TS9);
+            if (lim_dd > 0 && (st->limit_conv_kmh == 0 || lim_dd < st->limit_conv_kmh)) st->limit_conv_kmh = lim_dd;
+        }
+    }
+    st->tilt_deg = sim->tilt_deg;
+    st->brake_handle = t->dual ? rt_clampf(sim->ctl.brake_handle, 0.0f, 1.0f) : 0.0f;
+    {
+        int vc = rt_path_speed_kmh(sim->path_in, t->s_front, cls), d;
+        d = rt_path_cant_mm(vc, st->radius_m);
+        st->cant_mm = st->radius_m < 0 ? -d : d;
+    }
     st->hash = sim->hash;
     rt_signal_fill_state(sim);     /* T3 */
     rt_jkv_fill_state(sim);        /* T3 */
+}
+
+/* ---- T22: tilting ----------------------------------------------------------------------------------- */
+void rt_sim_tilt_update(RtSim *sim, int quiet)
+{
+    u8 on;
+    if (!sim->tilt_train) return;
+    on = (u8)(sim->tilt_ok && sim->jkv.td.kr_pct == 50);
+    sim->path_tilt.speed = on ? sim->spd_tilt : sim->spd_conv;
+    if (on != sim->tilt_on) {
+        sim->tilt_on = on;
+        if (!quiet) rt_evq_push(&sim->evq, RT_EV_TILT, on);
+    }
+}
+
+void sim_set_tilt(RtSim *sim, int ok)
+{
+    if (!sim->tilt_train) return;
+    sim->tilt_ok = (u8)(ok != 0);
+    rt_sim_tilt_update(sim, 0);
+}
+
+/* body tilt for the display (not hashed, never read by the sim): Sm3 RATO 2 Liite 1: a = 4.67 x aq (8 deg from aq
+   1.706 m/s2), aq = V^2 / (12.96 R) - D / 163 (uncompensated lateral acceleration in the track plane), above 70 km/h
+   in canted curves, at most 5 deg/s */
+static void tilt_display(RtSim *sim)
+{
+    const RtTrain *t = &sim->train;
+    s32 r = rt_path_radius(sim->path_in, t->s_front), ra;
+    float target = 0.0f, v, aq, f, g;
+    int d;
+    if (!sim->tilt_train) return;
+    ra = r < 0 ? -r : r;
+    if (sim->tilt_ok && ra > 0) {
+        d = rt_path_cant_mm(rt_path_speed_kmh(sim->path_in, t->s_front, sim->consist.speed_class), r);
+        v = rt_absf(t->v);
+        v = v * RT_MS2KMH;
+        if (d > 0 && v > 70.0f) {
+            aq = v * v;
+            f = (float)ra;
+            f = f * 12.96f;
+            aq = aq / f;
+            g = (float)d;
+            g = g / 163.0f;
+            aq = aq - g;
+            target = aq * 4.67f;
+            target = rt_clampf(target, 0.0f, 8.0f);
+            if (r < 0) target = -target;
+        }
+    }
+    sim->tilt_deg = rt_ramp(sim->tilt_deg, target, 5.0f, RT_DT);
 }
 
 RtSim *sim_create(RtArena *arena, const RtPath *path, const RtConsistDef *consist, const RtSimOptions *opt)
@@ -151,7 +221,25 @@ RtSim *sim_create(RtArena *arena, const RtPath *path, const RtConsistDef *consis
     sim = (RtSim *)rt_alloc(arena, sizeof(RtSim));
     if (!sim) return 0;
     sim->path = path;
+    sim->path_in = path;
     sim->consist = *consist;
+    if (rt_consist_tilting(consist) && path->n_speed > 0) {     /* T22: tilting speed class */
+        int low = 0;
+        sim->spd_tilt = (RtSpeedSeg *)rt_alloc(arena, path->n_speed * (u32)sizeof(RtSpeedSeg));
+        sim->spd_conv = (RtSpeedSeg *)rt_alloc(arena, path->n_speed * (u32)sizeof(RtSpeedSeg));
+        if (!sim->spd_tilt || !sim->spd_conv) return 0;
+        f = rt_consist_vmax_kmh(consist);
+        sim->tilt_raised = rt_path_tilt_speeds(path, consist->speed_class, (int)f, sim->spd_tilt, sim->spd_conv, &low);
+        sim->tilt_lowered = low;
+        sim->path_tilt = *path;
+        sim->path_conv = *path;
+        sim->path_conv.speed = sim->spd_conv;
+        sim->path_tilt.speed = sim->spd_tilt;
+        sim->path = &sim->path_tilt;
+        sim->tilt_train = 1;
+        sim->tilt_ok = 1;
+        sim->tilt_on = 1;
+    }
     sim->opt = *opt;
     for (i = 0; i < consist->n; i++) if (consist->veh[i].double_deck) sim->double_deck = 1;
     rt_controls_default(&sim->ctl);
@@ -165,7 +253,7 @@ RtSim *sim_create(RtArena *arena, const RtPath *path, const RtConsistDef *consis
         front = (s32)f;
     }
     v0 = opt->start_speed_kmh * RT_KMH2MS;
-    if (!rt_train_init(&sim->train, path, &sim->consist, front, v0, opt->rail, opt->ready))
+    if (!rt_train_init(&sim->train, sim->path, &sim->consist, front, v0, opt->rail, opt->ready))
         return 0;
     if (opt->air_density > 0.0f) sim->train.rho = opt->air_density;
 
@@ -181,6 +269,7 @@ RtSim *sim_create(RtArena *arena, const RtPath *path, const RtConsistDef *consis
     sim->st.n_units = (u8)rt_consist_units(consist);    /* T16 */
     sim->st.fixed_unit = (u8)(sim->st.n_units > 0);
     if (!rt_signal_init(sim, arena) || !rt_jkv_init(sim, arena)) return 0;   /* T3 */
+    rt_sim_tilt_update(sim, 1);    /* T22: KR% from the JKV train data (50 for a tilting unit) */
     update_state(sim);
     sim->limit_prev = sim->st.limit_kmh;
     rt_service_init(sim, 0);       /* T4: defaults, no service (vigilance off) */
@@ -228,6 +317,7 @@ void sim_step(RtSim *sim, int nsteps)
             if (e >= 0.0f) sim->st.energy_kwh = sim->st.energy_kwh + e;
             else sim->st.regen_kwh = sim->st.regen_kwh - e;
         }
+        tilt_display(sim);         /* T22: display only */
         if (sim->sig.n_block || sim->jkv.equipped) {      /* T3 (not on signal-less test paths: T2 hashes stay) */
             sim->hash = rt_signal_hash(sim, sim->hash);
             sim->hash = rt_jkv_hash(sim, sim->hash);

@@ -23,7 +23,8 @@
    d>=M (distance travelled m), after=S (S seconds after the previous line fired), stop (standstill after
    moving). Actions: lever=X (-1..1), brake=release|running|
    lap|service:R|full|emergency, loco=X (0..1), panto=0|1, mb=0|1, rev=F|N|R, sand=0|1, horn=off|high|low,
-   atp=none|service|emergency, vigil=none|service|emergency, doors=0|1, mark=NAME, end.
+   atp=none|service|emergency, vigil=none|service|emergency, doors=0|1, mark=NAME, end;
+   T22: bh=X (dual control brake handle 0..1), tilt=0|1 (tilt system failure / back).
    Example:  t=0 lever=1
              v>=100 mark=v100
              v>=160 mark=v160 lever=0 brake=emergency
@@ -162,6 +163,8 @@ static int apply_actions(const Line *L, RtControls *c, RtSim *sim)
         *eq = 0; val = eq + 1;
         rt_parse_float(val, &f);
         if (strcmp(tok, "lever") == 0) c->lever = f;
+        else if (strcmp(tok, "bh") == 0) c->brake_handle = f;          /* T22: dual control brake handle 0..1 */
+        else if (strcmp(tok, "tilt") == 0) sim_set_tilt(sim, f != 0.0f);   /* T22: tilt=0 = tilt failure */
         else if (strcmp(tok, "loco") == 0) c->loco_brake = f;
         else if (strcmp(tok, "panto") == 0) c->panto_up = (u8)(f != 0.0f);
         else if (strcmp(tok, "mb") == 0) c->main_breaker = (u8)(f != 0.0f);

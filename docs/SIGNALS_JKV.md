@@ -141,6 +141,13 @@ KR% = 0. `sim_jkv_get_train_data` / `sim_jkv_set_train_data` (the entry screen; 
 PIT = the number of units (the ceiling uses PIT x unit length), PAI = JP = 0, SNJ = vmax (160), and the deceleration is
 the unit's stored value (Sm5 0.8 m/s2 [E], clamped 0.2..1.2; gradient correction as before). `sim_jkv_decel(sim)`
 returns the deceleration in use. The entry screen should show JL as the unit (e.g. "Sm5") and PIT as units.
+**Tilting (T22, Sm3):** a tilting train (stock `tilting = 1`) defaults to KR% = 50: while its tilt works the JKV
+supervises the tilting speed class (docs/PHYSICS.md 9: the path's EMU limits, raised by the RATO 2 rule where a
+curve sets a conventional limit). KR% 0 (entered with `sim_jkv_set_train_data`) or a tilt failure
+(`sim_set_tilt(sim, 0)`) switches the whole sim to the tilt-off limits at once (`RT_EV_TILT` arg 0): the ceiling
+drops, so a train at the tilting speed gets a warning / intervention / emergency by the usual margins (test: 170 km/h
+in a 175 / 140 curve -> emergency). The Sm3's stored deceleration is 0.75 m/s2 (full service ~0.92); SNJ 220.
+Tilting speeds are not on lineside signs: the JKV display (and the aid) are the driver's source, as in reality.
 
 ### The tunable table (top of `core/rt_jkv.cpp`, struct `JkvTune T`)
 | value | default | meaning |

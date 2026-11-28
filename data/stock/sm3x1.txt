@@ -1,0 +1,5 @@
+# VR Sm3 Pendolino, one 6-car tilting unit (158.9 m). [E] load 40 %.
+name = Sm3 x1
+class = emu              # Infra "moo" (EMU) limits; tilting limits derived (docs/PHYSICS.md 9)
+load = 0.4
+vehicle = sm3

@@ -39,6 +39,8 @@ enum RtEventCode {
     RT_EV_REVERSER,            /* reverser changed: arg = new RtReverser */
     RT_EV_PATH_END,            /* the train front passed the end of the path */
     RT_EV_ATP_BRAKE,           /* ATP/vigilance brake demand changed: arg = source * 16 + level */
+    RT_EV_TILT,                /* T22: tilting speed class switched: arg 1 = on (tilt OK, JKV KR% 50), 0 = off (tilt
+                                  failure or KR% 0: conventional limits, JKV and the speed limit drop at once) */
     RT_EV_TRAIN_LAST = 99
     /* 100..199 signal/interlocking (T3), 200..299 JKV (T3), 300..399 service/doors/vigilance/scoring (T4) */
 };

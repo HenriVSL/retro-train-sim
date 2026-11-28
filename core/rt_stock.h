@@ -26,6 +26,10 @@
      fixed_unit (0/1): a fixed unit with pre-programmed JKV braking data (JL = fixed unit, PIT = number of units)
      jkv_decel_ms2: those braking data (JKV curve deceleration on level track)
      hold_brake: holding brake at standstill in combined mode, fraction of the full service brake (0 = none)
+   T22 (Sm3 Pendolino):
+     control = dual: separate traction and brake handles (RT_CTRL_DUAL, rt_controls.h), blended brake as combined
+     tilting (0/1): tilting-body vehicle (kallistuvakorinen). A train of tilting vehicles only gets the tilting speed
+       class (rt_pathx.h rt_path_tilt_speeds, docs/PHYSICS.md 9) while the tilt works and the JKV's KR% is 50
 
    Consist file keys:
      name = IC Sr2 + 7 coaches
@@ -90,10 +94,10 @@ typedef struct RtVehicleDef {
     float compressor_barl_s; /* compressor delivery, bar*litre per second (locos) */
 
     /* T16: EMU / fixed units (see the key list above) */
-    u8    ctrl_mode;       /* RtCtrlMode (rt_controls.h): RT_CTRL_LOCO 0 / RT_CTRL_COMBINED 1 */
+    u8    ctrl_mode;       /* RtCtrlMode (rt_controls.h): RT_CTRL_LOCO 0 / RT_CTRL_COMBINED 1 / RT_CTRL_DUAL 2 (T22) */
     u8    ep_brake;        /* electro-pneumatic direct service brake */
     u8    fixed_unit;      /* fixed unit for the JKV (JL fixed, PIT = units) */
-    u8    pad2;
+    u8    tilting;         /* T22: tilting body (Sm3) */
     float adh_mass_frac;   /* share of the mass on driven axles (1 = all) */
     float jkv_decel_ms2;   /* fixed unit: the JKV's stored braking deceleration (0 = none) */
     float hold_brake;      /* combined mode: holding brake at standstill, fraction of full service (0 = none) */
@@ -135,6 +139,8 @@ float rt_consist_brake_pct(const RtConsistDef *c);   /* brake weight / mass x 10
 /* T16: speed-limit class from the stock: RT_SPD_EMU when the lead vehicle is an EMU (type = emu), else
    RT_SPD_LOCO. Hosts that build a consist from a .svc composition call this (a consist file's "class" wins). */
 void  rt_consist_set_class(RtConsistDef *c);
+/* T22: 1 = every vehicle tilts (tilting = 1): the train may use the tilting speed class (KR% 50) */
+int   rt_consist_tilting(const RtConsistDef *c);
 /* T16: number of fixed units in the consist (vehicles with fixed_unit = 1), 0 = none */
 int   rt_consist_units(const RtConsistDef *c);
 

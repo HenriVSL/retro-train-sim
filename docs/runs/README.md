@@ -5,6 +5,18 @@ Made with `cd simcli && sh scripts/t4_runs.sh` (Mac clang build): for every `dat
 (`<id>_helpful_*`) and (T16) `-apflat` (`<id>_flat_report.txt`: the autopilot ignores the timetable and runs at the
 limits, to show what arriving minutes early scores now). Dry rail, defaults of every tunable table.
 
+## T22 (2026-11-28): Sm3 Pendolino on HKI-Lahti (T21's first bakes)
+New services from T21 (Kerava-Lahti oikorata): S 9 / S 115 HKI-LH (S 9 = 2 units), S 64 / S 72 LH-HKI, IC 5 / IC 8.
+Every earlier run and hash is unchanged. Sm3 autopilot (dual handles; docs/SERVICE.md 5):
+| service | grade | score | arrivals vs timetable | energy | coasted | hash realistic / helpful | flat out |
+|---|---|---|---|---|---|---|---|
+| s9 HKI-LH Sm3 x2 | A / A | 883 / 883 | PSL -7.9, TKL +11.8, LH -12.9 s | 109 % | 22 % | `34cb3413` / `c4b8c4bf` | 722 B, 217.5 km/h |
+| s115 HKI-LH Sm3 | A / A | 883 / 883 | PSL -6.4, TKL +11.1, LH -12.6 s | 109 % | 22 % | `5f9504e5` / `4e96189a` | 674 B |
+| s64 LH-HKI Sm3 | A / A | 875 / 875 | TKL -6.6, PSL +9.8, HKI -8.2 s | 119 % | 26 % | `f1e9f1d0` / `b6f44555` | 631 C |
+| s72 LH-HKI Sm3 | A / A | 885 / 885 | TKL -6.6, PSL -12.6, HKI -14.1 s | 115 % | 26 % | `3c29b2dc` / `9f22edbe` | 601 C |
+| ic5 / ic8 (Sr2) | A / A | 844 / 877 | | | | `fb77fc0b` / `44681862` | |
+These depend on T21's current bakes (re-run the script after a re-bake).
+
 ## T19 (2026-11-28): K services without phantom long-distance ghosts, 8 km route window, door commands
 The K services were re-baked without the R / Z / IC ghosts on the city track (docs/SIGNALS_JKV.md 8): k9065 / k9128 /
 k9289 hashes `b46c5a7a` / `3f91c351` / `b46c5a7a`, helpful `36a5828f` / `7c9633ee` / `36a5828f` (were `17786a19` /

@@ -195,6 +195,16 @@ consist). Output: `RtControls` only.
   no brake valve, holding brake at stops (lever 0), EMU stop profile 0.72 / 0.60 / 0.28 m/s2, limit braking 0.65,
   acceleration up to 1.0 m/s2, cruise 1.5 km/h under the limit, lever 1.0/s (no doubling) and the braking
   feed-forward eased in over 1.5 s (comfort), a_cmd >= -(0.72 + 0.03).
+- **Dual control (T22, Sm3):** the same as combined; the output goes to the two handles (brake demand on
+  `brake_handle`, traction on `lever`, never both). The speed profile is `sim_path(sim)` every step (a tilting
+  train's tilting limits; after a tilt failure the tilt-off ones). A Seis signal (or JKV zero target) just past the
+  next stop mark: it stops at the mark (at least 5 m before the signal) instead of 30 m before the signal (S 9 at
+  Pasila track 4: was 4.35 m short). Sm3 tunables: `dual_stop_decel_hi` 0.68 m/s2 (stop profile above 45 km/h; the
+  clamp 0.71 keeps the 0.75 comfort limit), `dual_lever_rate` 0.7/s, and the integrator takes only steady errors
+  (|a_cmd - a| <= 0.15 m/s2: no wind-up on the brake build-up after a traction -> stop-braking step; was 0.81 m/s2 in
+  the last 200 m). Runs (`docs/runs/s*_report.txt`, 2026-11-28 bakes of T21): S 9 / S 115 HKI-LH, S 64 / S 72 LH-HKI
+  complete within -14..+12 s, 93-94 % grade A, energy 109-119 %, coasting 22-26 %, comfort 40-50 per stop, no
+  penalties or JKV interventions; `-apflat` reaches 217.5 km/h (220 - 2.5 JKV margin).
 
 Tunables: `RtApConfig` (`rt_autopilot_defaults`), listed in `core/rt_autopilot.h` (T16: `time_slack_s` 5,
 `stop_slack_s` 5, `coast_late_s` 10, `coast_early_s` 20, `coast_early_stop_s` 10, `coast_floor_frac` 0.65,

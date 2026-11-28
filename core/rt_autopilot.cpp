@@ -51,6 +51,8 @@ void rt_autopilot_defaults(RtApConfig *c)
     c->emu_cruise_margin_kmh = 1.5f;
     c->emu_lever_rate = 1.0f;
     c->ff_ramp_s = 1.5f;
+    c->dual_stop_decel_hi = 0.68f;    /* T22 */
+    c->dual_lever_rate = 0.7f;
 }
 
 /* deterministic square root: bit-trick start + Newton steps, one op per statement */
@@ -143,7 +145,10 @@ void rt_autopilot_init(RtAutopilot *ap, const RtPath *path, const RtService *svc
             g = g * fr;
             ap->svc_force = ap->svc_force + g;
         }
-        if (d->te_start_kn > 0.0f && ap->combined == 0 && d->ctrl_mode == RT_CTRL_COMBINED) ap->combined = 1;
+        if (d->te_start_kn > 0.0f && ap->combined == 0 && (d->ctrl_mode == RT_CTRL_COMBINED || d->ctrl_mode == RT_CTRL_DUAL)) {
+            ap->combined = 1;
+            ap->dual = (u8)(d->ctrl_mode == RT_CTRL_DUAL);   /* T22: separate handles, same blended brake */
+        }
     }
     ap->res_c = ap->res_c * 0.6f;                       /* 0.5 rho CdA, rho 1.2 */
     if (ap->combined) {                                 /* the blended brake: EMU stop profile */
@@ -154,6 +159,10 @@ void rt_autopilot_init(RtAutopilot *ap, const RtPath *path, const RtService *svc
         ap->cfg.accel_max = ap->cfg.emu_accel_max;
         ap->cfg.cruise_margin_kmh = ap->cfg.emu_cruise_margin_kmh;
         ap->cfg.lever_rate = ap->cfg.emu_lever_rate;
+        if (ap->dual) {                                 /* T22 Sm3: gentler (long-distance comfort, 2 x 338 t) */
+            ap->cfg.stop_decel_hi = ap->cfg.dual_stop_decel_hi;
+            ap->cfg.lever_rate = ap->cfg.dual_lever_rate;
+        }
     }
     ap->lever_lim = 1.0f;
     ap->k_brake = 1.0f;
@@ -529,6 +538,22 @@ static void update_cap(RtAutopilot *ap, const RtSim *sim, const RtSimState *st)
 }
 
 /* the targets ahead: speed limits, stop, signals, JKV */
+/* T22: stop this far (m) before a Seis signal / JKV zero target dist_mm ahead: signal_stop_m, but when the next
+   scheduled stop mark lies before it and closer than that (an exit signal just past the mark, e.g. Pasila track 4
+   for a 320 m Sm3 pair), at the mark (at least 5 m before the signal) - the stop profile decides */
+static float seis_margin(const RtApConfig *c, const struct RtSimState *st, s32 dist_mm, int use_stop)
+{
+    s32 gap;
+    float g;
+    if (!use_stop || !st->svc_active || st->next_stop_idx < 0 || st->next_stop_dist_mm <= 0) return c->signal_stop_m;
+    gap = dist_mm - st->next_stop_dist_mm;
+    if (gap < 5000) return c->signal_stop_m;
+    g = (float)(gap / 10);                          /* cm, exact */
+    g = g * 0.01f;
+    if (g >= c->signal_stop_m) return c->signal_stop_m;
+    return g;
+}
+
 static Target plan(RtAutopilot *ap, const RtSimState *st, const RtT3View *vw, int use_stop)
 {
     const RtApConfig *c = &ap->cfg;
@@ -582,7 +607,8 @@ static Target plan(RtAutopilot *ap, const RtSimState *st, const RtT3View *vw, in
         d = (float)(vw->sig_dist_mm / 10);
         d = d * 0.01f;
         if (vw->sig_aspect == RT_VA_SEIS) {
-            d = d - c->signal_stop_m;
+            g = seis_margin(c, st, vw->sig_dist_mm, use_stop);
+            d = d - g;
             f = stop_profile(ap, d, &b);
             g = -b;
             take(&t, f, g, RT_APB_SIGNAL);
@@ -617,7 +643,8 @@ static Target plan(RtAutopilot *ap, const RtSimState *st, const RtT3View *vw, in
                        st->next_stop_dist_mm <= vw->jkv_target_dist_mm) {
                 /* a zero target behind our stop mark (buffer stop, end of the route): the stop profile covers it */
             } else if (L <= 0.0f) {
-                d = d - c->signal_stop_m;
+                g = seis_margin(c, st, vw->jkv_target_dist_mm, use_stop);
+                d = d - g;
                 f = stop_profile(ap, d, &b);
                 g = -b;
                 take(&t, f, g, RT_APB_JKV_TARGET);
@@ -641,7 +668,19 @@ static float rate_to(float x, float target, float rate)
     return y;
 }
 
+static void ap_step(RtAutopilot *ap, const RtSim *sim, RtControls *ctl);
+
 void rt_autopilot_step(RtAutopilot *ap, const RtSim *sim, RtControls *ctl)
+{
+    ap->path = sim_path(sim);       /* T22: the sim's speed profile (a tilting train's tilting limits) */
+    ap_step(ap, sim, ctl);
+    if (ap->dual) {                 /* T22 RT_CTRL_DUAL: the same demand on the two handles */
+        if (ctl->lever < 0.0f) { ctl->brake_handle = -ctl->lever; ctl->lever = 0.0f; }
+        else ctl->brake_handle = 0.0f;
+    }
+}
+
+static void ap_step(RtAutopilot *ap, const RtSim *sim, RtControls *ctl)
 {
     const RtSimState *st = sim_state(sim);
     const RtApConfig *c = &ap->cfg;
@@ -805,6 +844,10 @@ void rt_autopilot_step(RtAutopilot *ap, const RtSim *sim, RtControls *ctl)
     if (ap->coasting) {
     } else if (!standing) {
         f = a_cmd - st->accel_ms2;
+        /* T22 dual (Sm3): integrate steady errors only - during a step of the demand (traction -> stop braking) the
+           error is the brake / drive build-up lag, and winding the integrator up on it overshoots the comfort limit
+           once the brake has caught up (0.81 m/s2 in the last 200 m before a stop) */
+        if (ap->dual && (f > 0.15f || f < -0.15f)) f = 0.0f;
         f = f * c->k_int;
         f = f * RT_DT;
         f = f * ap->m_eff;

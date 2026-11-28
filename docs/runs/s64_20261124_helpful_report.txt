@@ -1,0 +1,31 @@
+service S 64: Lahti -> Helsinki, lead Sm3, consist sm3 (max 220 km/h)
+consist: S 64, 1 vehicles, 338.0 t, 158.9 m, vmax 220 km/h, brake weight 148 %
+path: s64_20261124.rrp (104.5 km), rail 0
+end: t=3254.90 s, s=104503.6 m, odo=104164.8 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 183.76 km/h, min BP 5.00 bar, MR 7.92..10.00 bar, events 433
+service: clock 12:44:14, result 1, delay -8.1 s, score 875, penalties 0
+
+REPORT CARD  S 64  Lahti -> Helsinki  (2026-11-24)
+Result: service complete
+Departure 11:50:00, arrival 12:43:51 (timetable 12:44:00), running time 53:51
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Tikkurila          12:27:00   12:26:53   -6.6 s     -0.03 m     12:28:00    150  50   40    240
+      comfort: max decel 0.72 m/s2, jerk 0.63 m/s3, at standstill 0.24 m/s2
+  Pasila             12:37:00   12:37:09   +9.8 s     -0.03 m     12:38:00    150  50   40    240
+      comfort: max decel 0.73 m/s2, jerk 0.66 m/s3, at standstill 0.24 m/s2
+  Helsinki           12:44:00   12:43:51   -8.1 s     +0.00 m     --:--:--    150  50   40    240
+      comfort: max decel 0.73 m/s2, jerk 0.59 m/s3, at standstill 0.30 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 23/23 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +115
+
+Energy: used 536.7 kWh = 119 % of the reference 450.1 kWh -> +40
+  used = 753.2 kWh traction at the wheels - 80 % of 270.6 kWh fed back by the electric brake; coasted 25.9 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 875 - penalties 0 = 875 of 935 (93 %)  Grade A
+
+hash b6f44555
