@@ -100,7 +100,15 @@ int game_list_services(SvcInfo *out, int max)
                 si->dep = s.stop[0].dep >= 0 ? s.stop[0].dep : s.start_time;
                 si->arr = s.stop[s.n_stop - 1].arr;
                 si->len_m = s.len_m;
-                si->commuter = s.line[0] != 0 || !e_stricmp(s.lead, "Sm5") || !strncmp(s.consist, "sm5", 3);
+                /* T23 (was: any non-empty line = commuter): group by line / route. Pendolino = line / kind S or an Sm3
+                   lead; commuter = an Sm5 (or a commuter line letter other than S); the route from the stop codes */
+                si->pendolino = !e_stricmp(s.lead, "Sm3") || !strncmp(s.consist, "sm3", 3) || !strcmp(s.line, "S") ||
+                                !strcmp(s.kind, "S");
+                si->commuter = !si->pendolino && (!e_stricmp(s.lead, "Sm5") || !strncmp(s.consist, "sm5", 3) ||
+                                                  (s.line[0] != 0 && strcmp(s.line, "S") != 0));
+                si->lahti = 0;
+                for (i = 0; i < (int)s.n_stop; i++) if (!strcmp(s.stop[i].code, "LH")) si->lahti = 1;
+                si->group = si->pendolino ? SVG_S : (si->commuter ? SVG_K : (si->lahti ? SVG_IC_LH : SVG_IC_RI));
                 si->n_stops = 0;
                 si->n_list = 0;
                 for (i = 0; i < (int)s.n_stop; i++) {
@@ -125,10 +133,10 @@ int game_list_services(SvcInfo *out, int max)
         int i, j;
         for (i = 0; i < n; i++)
             for (j = i + 1; j < n; j++)
-                if (out[j].commuter < out[i].commuter ||
-                    (out[j].commuter == out[i].commuter && (out[j].dep < out[i].dep ||
+                if (out[j].group < out[i].group ||
+                    (out[j].group == out[i].group && (out[j].dep < out[i].dep ||
                      (out[j].dep == out[i].dep && strcmp(out[j].file, out[i].file) < 0)))) {
-                    SvcInfo t = out[i]; out[i] = out[j]; out[j] = t;     /* T17: IC first, then commuter, by time */
+                    SvcInfo t = out[i]; out[i] = out[j]; out[j] = t;     /* T23: by group (SVG_*), then by time */
                 }
     }
     return n;
@@ -218,10 +226,11 @@ int game_load(Game *g, const char *svcFile, const char *freePath)
     g->drv.mb = 1;
     /* T17: Sm5 (combined controller): no brake valve; the holding brake keeps the train at the platform */
     g->comb = sim_state(g->sim)->ctrl_mode == RT_CTRL_COMBINED;
+    g->dual = sim_state(g->sim)->ctrl_mode == RT_CTRL_DUAL;      /* T23: Sm3 (traction handle + brake handle) */
     g->n_units = rt_consist_units(&g->consist);
     g->te_max_kn = 0.0f;
     for (i = 0; i < nv; i++) g->te_max_kn += g->consist.veh[i].te_start_kn;
-    if (g->have_svc && !g->comb) {
+    if (g->have_svc && !g->comb && !g->dual) {
         /* stand at the departure station with the train brake applied (like the autopilot's hold) */
         g->drv.valve = BV_POS_SRV1 + 1;
     }
@@ -234,9 +243,9 @@ int game_load(Game *g, const char *svcFile, const char *freePath)
         else e_snprintf(g->title, (int)sizeof(g->title), "Free run  %s - %s", from, to);
     }
     log_printf(LOG_INFO, "game: load svc=%s free=%d path=%s len_m=%.0f objs=%u geo=%u consist=%d mass_t=%.1f len_m=%.1f "
-               "arena_used=%u comb=%d units=%d te_max=%.0f", svcFile, freePath ? 1 : 0, freePath ? freePath : g->svc.path,
+               "arena_used=%u comb=%d dual=%d tilt_train=%d units=%d te_max=%.0f", svcFile, freePath ? 1 : 0, freePath ? freePath : g->svc.path,
                (double)g->path.length_mm * 0.001, g->path.n_obj, g->path.n_geo, nv, (double)sim_state(g->sim)->mass_t,
-               (double)sim_state(g->sim)->length_m, g->arena.used, g->comb,
+               (double)sim_state(g->sim)->length_m, g->arena.used, g->comb, g->dual, (int)sim_state(g->sim)->tilt_train,
                g->n_units, (double)g->te_max_kn);
     g->ok = 1;
     return 1;
@@ -296,9 +305,14 @@ static const char *tb_text(const Game *g, int bits)
                    controls_key(GA_MAIN_BREAKER));
         return b;
     }
-    if (g->comb && (bits & RT_TB_EMERGENCY)) {    /* T17: Sm5 */
+    if ((g->comb || g->dual) && (bits & RT_TB_EMERGENCY)) {    /* T17: Sm5, T23: Sm3 */
         e_snprintf(b, (int)sizeof(b), "emergency brake on - stop, then %s (or %s) releases it", controls_key(GA_BRAKE_LESS),
                    controls_key(GA_BRAKE_RUNNING));
+        return b;
+    }
+    if (g->dual && (bits & RT_TB_BRAKE)) {          /* T23: Sm3 brake handle applied */
+        e_snprintf(b, (int)sizeof(b), "the brake handle is on - release it (%s / %s), then power up (%s)", controls_key(GA_BRAKE_LESS),
+                   controls_key(GA_BRAKE_RUNNING), controls_key(GA_LEVER_UP));
         return b;
     }
     if (g->comb && (bits & RT_TB_BRAKE)) {
@@ -385,20 +399,27 @@ static void on_event(Game *g, const RtEvent *e)
     case RT_EV_EMERGENCY:
         if (e->arg == RT_DSRC_ATP) game_msg(g, C_BAD, "EMERGENCY BRAKE by the JKV (see the JKV message)");
         else if (e->arg == RT_DSRC_VIGIL) game_msg(g, C_BAD, "EMERGENCY BRAKE by the vigilance device (see below)");
-        else if (g->comb)
+        else if (g->comb || g->dual)
             game_msg(g, C_BAD, "EMERGENCY BRAKE: after the stop press %s (or %s) to release it", controls_key(GA_BRAKE_LESS),
                      controls_key(GA_BRAKE_RUNNING));
         else game_msg(g, C_BAD, "EMERGENCY BRAKE (brake valve): after the stop press %s to release (RUNNING)", controls_key(GA_BRAKE_RUNNING));
         accel_drop(g, "emergency brake");
         break;
     case RT_EV_PATH_END: game_msg(g, C_BAD, "End of the route: stop now!"); break;
+    case RT_EV_TILT:                                /* T23: Sm3 tilting speed class on / off */
+        if (e->arg) game_msg(g, C_GOOD, "Tilting on (KALL. lamp): the JKV allows the tilting speeds (red LED) - above the signs");
+        else if (!st->tilt_ok)
+            game_msg(g, C_BAD, "TILT FAULT (K.VIKA lamp): normal train speeds now - the red LED drops. Slow down to it at once!");
+        else game_msg(g, C_WARN, "Tilting speeds off (KR%% 0): the JKV supervises normal train speeds (as the signs)");
+        if (!e->arg) accel_drop(g, "tilt fault");
+        break;
     case RT_EV_SPAD:
         game_msg(g, C_BAD, "SPAD: you passed a red signal (Seis) without permission! Emergency brake, the run ends");
         accel_drop(g, "red signal passed");
         break;
     case RT_EV_SIG_PASSED_PERMITTED: game_msg(g, C_WARN, "Passed the red signal with permission: max 50 km/h until the next green signal"); break;
     case RT_EV_DEPARTURE_CLEARED:
-        if (g->comb) game_msg(g, C_GOOD, "Exit signal is green: leave at the departure time (power up: %s)", controls_key(GA_LEVER_UP));
+        if (g->comb || g->dual) game_msg(g, C_GOOD, "Exit signal is green: leave at the departure time (power up: %s)", controls_key(GA_LEVER_UP));
         else game_msg(g, C_GOOD, "Exit signal is green: leave at the departure time (release the brake, power up)");
         break;
     case RT_EV_JKV_WARNING:
@@ -422,7 +443,7 @@ static void on_event(Game *g, const RtEvent *e)
         accel_drop(g, "JKV emergency");
         break;
     case RT_EV_JKV_EMERG_RELEASE:
-        if (g->comb) { game_msg(g, C_INFO, "JKV emergency released: press %s (or %s), then go on", controls_key(GA_BRAKE_LESS),
+        if (g->comb || g->dual) { game_msg(g, C_INFO, "JKV emergency released: press %s (or %s), then go on", controls_key(GA_BRAKE_LESS),
                                 controls_key(GA_BRAKE_RUNNING)); break; }
         game_msg(g, C_INFO, "JKV emergency released: brake valve to RUNNING (%s), then go on", controls_key(GA_BRAKE_RUNNING));
         break;
@@ -442,7 +463,7 @@ static void on_event(Game *g, const RtEvent *e)
         accel_drop(g, "vigilance brake");
         break;
     case RT_EV_VIGIL_RELEASE:
-        if (g->comb) { game_msg(g, C_INFO, "Vigilance brake released: press %s (or %s) and go on", controls_key(GA_BRAKE_LESS),
+        if (g->comb || g->dual) { game_msg(g, C_INFO, "Vigilance brake released: press %s (or %s) and go on", controls_key(GA_BRAKE_LESS),
                                 controls_key(GA_BRAKE_RUNNING)); break; }
         game_msg(g, C_INFO, "Vigilance brake released: brake valve to RUNNING (%s) and go on", controls_key(GA_BRAKE_RUNNING));
         break;
@@ -459,7 +480,7 @@ static void on_event(Game *g, const RtEvent *e)
         game_msg(g, C_WARN, e->arg == RT_DREF_MOVING ? "Doors: stop the train first" : "Doors: busy, wait a moment");
         break;
     case RT_EV_SVC_DEPART_READY:
-        if (g->comb) game_msg(g, C_GOOD, "Doors locked (LAHTO lamp). Go when the signal is green and it is time: %s (the holding brake lets go)",
+        if (g->comb || g->dual) game_msg(g, C_GOOD, "Doors locked (LAHTO lamp). Go when the signal is green and it is time: %s (the holding brake lets go)",
                               controls_key(GA_LEVER_UP));
         else game_msg(g, C_GOOD, "Conductor: ready to depart (LAHTO lamp). Go when the signal is green and it is time");
         break;
@@ -621,7 +642,7 @@ static void weak_brake_check(Game *g, const RtSimState *st)
 {
     GameAid a;
     int leverOnly, due;
-    if (g->weak_brake_hint || g->autopilot || g->comb || st->speed_kmh < 60.0f) return;   /* T17: Sm5 blends itself */
+    if (g->weak_brake_hint || g->autopilot || g->comb || g->dual || st->speed_kmh < 60.0f) return;   /* T17/T23: EMUs blend */
     leverOnly = g->drv.lever_step < 0 && g->drv.valve != BV_POS_EMERG && valve_reduction(g->drv.valve) <= 0.0f;
     if (!leverOnly) return;
     due = st->jkv_level >= RT_JKV_WARNING || (game_aid(g, &a) && a.brake_now);
@@ -676,10 +697,11 @@ void game_update(Game *g, float dt)
         g->last_log_t = st->t_s;
         fmt_clock(clk, (int)sizeof(clk), (s32)st->clock_s);
         log_printf(LOG_INFO, "drive: t=%.0f clock=%s s=%.1f v=%.1f limit=%d jkv_perm=%.0f jkv_tgt=%.0f cause=%d lever=%.2f "
-                   "valve=%d red=%.2f bp=%.2f bc=%.2f ap=%d accel=%d score=%d", (double)st->t_s, clk,
+                   "valve=%d red=%.2f bh=%.2f bp=%.2f bc=%.2f tilt=%d/%.1f cant=%d ap=%d accel=%d score=%d", (double)st->t_s, clk,
                    (double)st->s_front_mm * 0.001, (double)st->speed_kmh, (int)st->limit_kmh,
                    (double)st->jkv_permitted_kmh, (double)st->jkv_target_kmh, (int)st->jkv_cause, (double)g->ctl.lever,
-                   (int)g->ctl.brake_valve, (double)g->ctl.brake_reduction_bar, (double)st->bp_bar,
-                   (double)st->bc_train_bar, g->autopilot, g->accel, (int)st->score_total);
+                   (int)g->ctl.brake_valve, (double)g->ctl.brake_reduction_bar, (double)g->ctl.brake_handle, (double)st->bp_bar,
+                   (double)(g->dual ? st->bc_avg_bar : st->bc_train_bar), (int)st->tilt_on, (double)st->tilt_deg, (int)st->cant_mm,
+                   g->autopilot, g->accel, (int)st->score_total);
     }
 }

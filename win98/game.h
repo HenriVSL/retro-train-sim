@@ -26,18 +26,26 @@ typedef struct SvcInfo {
     char comp[96];          /* composition (Latin-1) */
     s32  dep, arr;          /* departure from the first stop, arrival at the last (s of day) */
     s32  len_m;
-    int  commuter;          /* 1 = commuter line (Sm5 desk), 0 = InterCity (Sr2 desk) */
+    int  commuter;          /* 1 = commuter line (Sm5 desk), 0 = InterCity (Sr2 desk) or Pendolino */
+    int  pendolino;         /* T23: Sm3 Pendolino (line S, Sm3 desk) */
+    int  group;             /* T23: SVG_* (service list groups by line / route) */
+    int  lahti;             /* T23: runs to / from Lahti (the Kerava - Lahti oikorata) */
     int  n_stops;           /* commercial / technical stops after the departure station (incl. the terminus) */
     int  n_list;            /* stop names for the details panel: all C/T stops incl. the first */
     char stop[SVC_MAX_LIST][24];
     s32  stop_t[SVC_MAX_LIST];   /* arrival (departure for the first) */
 } SvcInfo;
 
+/* T23: service list groups (line / route), in list order */
+enum { SVG_IC_RI = 0, SVG_K = 1, SVG_S = 2, SVG_IC_LH = 3, SVG_COUNT };
+
 /* the driver's controls as positions (keyboard model, controls.cpp) */
 enum { BV_POS_RELEASE = 0, BV_POS_RUNNING, BV_POS_LAP, BV_POS_SRV1, BV_POS_SRV_LAST = BV_POS_SRV1 + 5,
        BV_POS_EMERG, BV_POS_COUNT };
 typedef struct Driver {
-    int   lever_step;       /* -10..+10: lever = step / 10 */
+    int   lever_step;       /* -10..+10: lever = step / 10 (T23 dual / Sm3: traction handle 0..RT_DUAL_TRAC_NOTCHES) */
+    int   brake_step;       /* T23 dual / Sm3: brake handle 0..RT_DUAL_BRAKE_STEPS (EP steps) */
+    int   lever_hint;       /* T23 dual: "Z only reduces power" hint shown */
     int   valve;            /* BV_POS_* */
     float loco;             /* 0..1 */
     int   reverser;         /* RtReverser */
@@ -80,6 +88,8 @@ typedef struct Game {
     int   comb;                        /* T17: combined controller (Sm5 desk: RtSimState.ctrl_mode == RT_CTRL_COMBINED) */
     float te_max_kn;                   /* T17: starting tractive effort of all powered vehicles (TFT bar scale) */
     int   n_units;                     /* T17: fixed units (Sm5 x1 / x2), 0 = loco-hauled */
+    int   dual;                        /* T23: separate traction + brake handles (Sm3 desk: ctrl_mode == RT_CTRL_DUAL) */
+    int   tilt_fail;                   /* T23: practice tilt failure set at the start (sim_set_tilt(sim, 0)) */
 } Game;
 
 extern Game g_game;
@@ -115,7 +125,7 @@ void  controls_setup(void);                          /* actions + default bindin
 void  controls_from_keys(Game *g, float dtSec);      /* once per frame: keys -> g->drv (+ one-shot actions) */
 void  controls_apply(Game *g);                       /* g->drv -> g->ctl */
 void  controls_take_over(Game *g);                   /* autopilot -> driver: copy the current controls */
-int   controls_help_lines(const char **lines, int max, int comb);   /* T17: comb = the Sm5 key list */
+int   controls_help_lines(const char **lines, int max, int mode);   /* T17/T23: mode = RtCtrlMode (Sm5 / Sm3 lists) */
 void  controls_bind_defaults(void);                  /* T17: the default key map (Settings > Reset) */
 const char *controls_action_label(int action);       /* T17: "Power lever up" (key binding page) */
 const char *controls_key(int action);                /* current key name of an action ("A") */

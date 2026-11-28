@@ -173,7 +173,11 @@ static Spr   s_spNeedleSpeedo, s_spNeedleWhite, s_spNeedleRed, s_spHub, s_spHubS
 /* T17: A4's Sm5 desk (panel_sm5.bmp + sm5.bmp); only one desk background is loaded at a time (s_bg) */
 static Sheet s_shSm5;
 static Spr   s_spSm5On[ART_LAMP_SM5_COUNT], s_spPointer, s_spFillT, s_spFillB;
-static int   s_desk = -1;                         /* DESK_SR2 / DESK_SM5 in s_bg, -1 none */
+/* T23: A7's Sm3 desk (panel_sm3.bmp + sm3.bmp) */
+static Sheet s_shSm3;
+static Spr   s_spSm3On[ART_LAMP_SM3_COUNT], s_spAjo, s_spRev, s_spKnob, s_spHubF, s_spNeedleF;
+static int   s_desk = -1;                         /* DESK_SR2 / DESK_SM5 / DESK_SM3 in s_bg, -1 none */
+static u32   s_infoTint = 0xFFFFB040;             /* T23: info text colour of the desk being drawn (Sm3: yellow) */
 static float s_jkvTx, s_jkvTy;                    /* JKV dot-matrix origin of the desk being drawn */
 static float s_infoX, s_infoY, s_infoR;           /* info text origin + right edge */
 
@@ -188,8 +192,17 @@ static int desk_load(int desk)
     int i;
     tiles_free(&s_bg);
     sheet_free(&s_shSm5);
+    sheet_free(&s_shSm3);
     s_desk = -1;
     memset(&bg, 0, sizeof(bg));
+    if (desk == DESK_SM3) {                         /* T23 */
+        if (!sheet_load_ui(&bg, "art\\panel_sm3.bmp", 0) || !sheet_load_ui(&s_shSm3, "art\\sm3.bmp", IMG_KEYED)) {
+            log_printf(LOG_WARN, "panel: Sm3 desk art missing, using the Sm5 desk");
+            sheet_free(&bg);
+            sheet_free(&s_shSm3);
+            desk = DESK_SM5;
+        }
+    }
     if (desk == DESK_SM5) {
         if (!sheet_load_ui(&bg, "art\\panel_sm5.bmp", 0) || !sheet_load_ui(&s_shSm5, "art\\sm5.bmp", IMG_KEYED)) {
             log_printf(LOG_WARN, "panel: Sm5 desk art missing, using the Sr2 desk");
@@ -202,6 +215,14 @@ static int desk_load(int desk)
     s_bg = bg.ts;                                   /* keep the tiles, drop the CPU image */
     memset(&bg.ts, 0, sizeof(bg.ts));
     sheet_free(&bg);
+    if (desk == DESK_SM3) {
+        for (i = 0; i < ART_LAMP_SM3_COUNT; i++) mk(&s_spSm3On[i], &s_shSm3, &ART_SM3_LAMP_ON[i]);
+        mk(&s_spAjo, &s_shSm3, &ART_SM3_HANDLE_AJO);
+        mk(&s_spRev, &s_shSm3, &ART_SM3_HANDLE);
+        mk(&s_spKnob, &s_shSm3, &ART_SM3_KNOB);
+        mk(&s_spHubF, &s_shSm3, &ART_SM3_HUB);
+        mkr(&s_spNeedleF, &s_shSm3, &ART_SM3_NEEDLE_FORCE.r);
+    }
     if (desk == DESK_SM5) {
         for (i = 0; i < ART_LAMP_SM5_COUNT; i++) mk(&s_spSm5On[i], &s_shSm5, &ART_SM5_LAMP_ON[i]);
         mk(&s_spPointer, &s_shSm5, &ART_SM5_POINTER);
@@ -209,7 +230,7 @@ static int desk_load(int desk)
         mk(&s_spFillB, &s_shSm5, &ART_SM5_FILL_BRAKE);
     }
     s_desk = desk;
-    log_printf(LOG_INFO, "panel: desk %s (x%d, %d tiles)", desk == DESK_SM5 ? "Sm5" : "Sr2", s_bg.k, s_bg.n);
+    log_printf(LOG_INFO, "panel: desk %s (x%d, %d tiles)", desk == DESK_SM3 ? "Sm3" : (desk == DESK_SM5 ? "Sm5" : "Sr2"), s_bg.k, s_bg.n);
     return 1;
 }
 
@@ -312,8 +333,8 @@ static void speedo_draw(const ArtDial *d, int rRed, int rYel, ArtPoint digi, con
     spr_draw_centered(&s_spHub, (float)d->cx, (float)d->cy + s_py, 0xFFFFFFFF);
 }
 
-/* lamp states, index = ArtLampId (+ ART_LAMP_SM5_EP / _JKV) */
-static void lamp_states(const RtSimState *st, int flash, int on[ART_LAMP_SM5_COUNT])
+/* lamp states, index = ArtLampId (+ ART_LAMP_SM5_EP / _JKV, T23: + ART_LAMP_SM3_TILT / _TILT_FAULT) */
+static void lamp_states(const RtSimState *st, int flash, int on[ART_LAMP_SM3_COUNT])
 {
     on[ART_LAMP_PK] = !st->main_breaker;
     on[ART_LAMP_VIRR] = st->panto == RT_PANTO_UP || ((st->panto == RT_PANTO_RISING || st->panto == RT_PANTO_LOWERING) && flash);
@@ -329,6 +350,8 @@ static void lamp_states(const RtSimState *st, int flash, int on[ART_LAMP_SM5_COU
     on[ART_LAMP_LAHTO] = st->depart_ready && st->svc_active && st->speed_kmh < 1.0f;
     on[ART_LAMP_SM5_EP] = !st->emergency && st->bc_avg_bar > 0.15f;          /* EP friction brake working */
     on[ART_LAMP_SM5_JKV] = st->jkv_on && (st->jkv_level >= RT_JKV_SERVICE || (st->jkv_level >= RT_JKV_WARNING && flash));
+    on[ART_LAMP_SM3_TILT] = st->tilt_train && st->tilt_on;                       /* KALL.: tilting speeds in use */
+    on[ART_LAMP_SM3_TILT_FAULT] = st->tilt_train && !st->tilt_on;                /* K.VIKA: fault (or KR% 0) */
 }
 
 /* JKV unit: dot-matrix text (origin s_jkvTx/Ty) + red distance cells */
@@ -364,7 +387,7 @@ static void jkv_unit_draw(const RtSimState *st, int flash, ArtPoint segCell0)
 static int info_stop_lines(const Game *g, const RtSimState *st, int base, int scoreLine)
 {
     char t[64];
-    u32 am = 0xFFFFB040;
+    u32 am = s_infoTint;
     int d = e_ftoi(st->delay_s), ad = d < 0 ? -d : d, line = base;
     fmt_clock(t, (int)sizeof(t), (s32)st->clock_s);
     a1_info(line, t, am, 0);
@@ -412,6 +435,7 @@ static void a1_draw(const Game *g, const RtSimState *st, float blink)
     s_jkvTx = (float)ART_PANEL_JKV_TEXT.x; s_jkvTy = (float)ART_PANEL_JKV_TEXT.y;
     s_infoX = (float)ART_PANEL_INFO_TEXT.x; s_infoY = (float)ART_PANEL_INFO_TEXT.y;
     s_infoR = (float)(ART_PANEL_INFO.x + ART_PANEL_INFO.w - 4);
+    s_infoTint = 0xFFFFB040;
     tiles_draw(&s_bg, 0.0f, py, 0xFFFFFFFF);
     /* speedometer: LEDs rounded to the printed sockets, needle, hub, digital speed */
     speedo_draw(&ART_DIAL_SPEEDO, ART_SPEEDO_LED_R_RED, ART_SPEEDO_LED_R_YELLOW, ART_PANEL_SPEEDO_DIGI_CELL0, st);
@@ -431,7 +455,7 @@ static void a1_draw(const Game *g, const RtSimState *st, float blink)
         a1_led(&s_spLedG, &ART_DIAL_VOLT, (float)ART_VOLT_R, v);
     /* lamps */
     {
-        int on[ART_LAMP_SM5_COUNT];
+        int on[ART_LAMP_SM3_COUNT];
         lamp_states(st, flash, on);
         for (i = 0; i < 12; i++)
             if (on[i]) spr_draw(&s_spLampOn[i], (float)ART_PANEL_LAMP_AT[i].x, (float)ART_PANEL_LAMP_AT[i].y + py, 0xFFFFFFFF);
@@ -489,6 +513,7 @@ static void sm5_draw(const Game *g, const RtSimState *st, float blink)
     s_jkvTx = (float)ART_PANEL_SM5_JKV_TEXT.x; s_jkvTy = (float)ART_PANEL_SM5_JKV_TEXT.y;
     s_infoX = (float)ART_PANEL_SM5_INFO_TEXT.x; s_infoY = (float)ART_PANEL_SM5_INFO_TEXT.y;
     s_infoR = (float)(ART_PANEL_SM5_INFO.x + ART_PANEL_SM5_INFO.w - 4);
+    s_infoTint = am;
     tiles_draw(&s_bg, 0.0f, py, 0xFFFFFFFF);
     speedo_draw(&ART_DIAL_SPEEDO_SM5, ART_SPEEDO_SM5_LED_R_RED, ART_SPEEDO_SM5_LED_R_YELLOW, ART_PANEL_SM5_SPEEDO_DIGI_CELL0, st);
     /* BC (average cylinder pressure), MR (red) + BP (white) */
@@ -518,7 +543,7 @@ static void sm5_draw(const Game *g, const RtSimState *st, float blink)
     }
     /* lamps 0..13 */
     {
-        int on[ART_LAMP_SM5_COUNT];
+        int on[ART_LAMP_SM3_COUNT];
         lamp_states(st, flash, on);
         for (i = 0; i < ART_LAMP_SM5_COUNT; i++)
             if (on[i]) spr_draw(&s_spSm5On[i], (float)ART_PANEL_SM5_LAMP_AT[i].x, (float)ART_PANEL_SM5_LAMP_AT[i].y + py, 0xFFFFFFFF);
@@ -558,6 +583,84 @@ static void sm5_draw(const Game *g, const RtSimState *st, float blink)
     }
 }
 
+/* T23: A7's Sm3 Pendolino desk: JKV unit left, Parizzi info screen (5 yellow lines), lever deck (reverser, power lever),
+   kN + kV dials, door lamps V A L O, speedometer, MR/BP + BC gauges, lamp grid incl. KALL. / K.VIKA, brake valve knob */
+static void sm3_draw(const Game *g, const RtSimState *st, float blink)
+{
+    int flash = ((int)(blink * 3.0f)) & 1, i;
+    char t[64];
+    float py = s_py, x, y, p;
+    u32 am = ART_SM3_INFO_TINT;
+    s_jkvTx = (float)ART_PANEL_SM3_JKV_TEXT.x; s_jkvTy = (float)ART_PANEL_SM3_JKV_TEXT.y;
+    s_infoX = (float)ART_PANEL_SM3_INFO_TEXT.x; s_infoY = (float)ART_PANEL_SM3_INFO_TEXT.y;
+    s_infoR = (float)(ART_PANEL_SM3_INFO.x + ART_PANEL_SM3_INFO.w - 4);
+    s_infoTint = am;
+    tiles_draw(&s_bg, 0.0f, py, 0xFFFFFFFF);
+    speedo_draw(&ART_DIAL_SPEEDO_SM3, ART_SPEEDO_SM3_LED_R_RED, ART_SPEEDO_SM3_LED_R_YELLOW, ART_PANEL_SM3_SPEEDO_DIGI_CELL0, st);
+    /* kN dial: + traction (right), - electric brake (left): the force indicator te - eb of the unit(s) */
+    a1_needle(&ART_SM3_NEEDLE_FORCE, &s_spNeedleF, &ART_DIAL_FORCE_SM3, st->force_kn);
+    spr_draw_centered(&s_spHubF, (float)ART_DIAL_FORCE_SM3.cx, (float)ART_DIAL_FORCE_SM3.cy + py, 0xFFFFFFFF);
+    /* kV dial 15-35 (0 kV pins the needle at the 15 stop) */
+    a1_needle(&ART_GAUGES_NEEDLE_WHITE, &s_spNeedleWhite, &ART_DIAL_KV_SM3, st->line_kv);
+    spr_draw_centered(&s_spHubSmall, (float)ART_DIAL_KV_SM3.cx, (float)ART_DIAL_KV_SM3.cy + py, 0xFFFFFFFF);
+    /* MR (red) + BP (white); BC (average cylinder pressure, orange face) */
+    a1_needle(&ART_GAUGES_NEEDLE_RED, &s_spNeedleRed, &ART_DIAL_MRBP_SM3, st->mr_bar);
+    a1_needle(&ART_GAUGES_NEEDLE_WHITE, &s_spNeedleWhite, &ART_DIAL_MRBP_SM3, st->bp_bar);
+    spr_draw_centered(&s_spHubSmall, (float)ART_DIAL_MRBP_SM3.cx, (float)ART_DIAL_MRBP_SM3.cy + py, 0xFFFFFFFF);
+    a1_needle(&ART_GAUGES_NEEDLE_WHITE, &s_spNeedleWhite, &ART_DIAL_BC_SM3, st->bc_avg_bar);
+    spr_draw_centered(&s_spHubSmall, (float)ART_DIAL_BC_SM3.cx, (float)ART_DIAL_BC_SM3.cy + py, 0xFFFFFFFF);
+    /* lamps 0..15 */
+    {
+        int on[ART_LAMP_SM3_COUNT];
+        lamp_states(st, flash, on);
+        for (i = 0; i < ART_LAMP_SM3_COUNT; i++)
+            if (on[i]) spr_draw(&s_spSm3On[i], (float)ART_PANEL_SM3_LAMP_AT[i].x, (float)ART_PANEL_SM3_LAMP_AT[i].y + py, 0xFFFFFFFF);
+    }
+    /* lever deck: reverser (SUUNTA) and the power lever (AJO, traction handle 0..+1 = the VETO half) */
+    y = (float)(st->reverser > 0 ? ART_SM3_SUUNTA_Y_E : (st->reverser < 0 ? ART_SM3_SUUNTA_Y_T : ART_SM3_SUUNTA_Y_0));
+    spr_draw_centered(&s_spRev, (float)ART_PANEL_SM3_LEVER_X_SUUNTA, y + py, 0xFFFFFFFF);
+    p = E_CLAMP(g->ctl.lever, 0.0f, 1.0f);
+    y = (float)ART_SM3_AJO_Y_ZERO - p * (float)(ART_SM3_AJO_Y_ZERO - ART_SM3_AJO_Y_P100);
+    spr_draw_centered(&s_spAjo, (float)ART_PANEL_SM3_LEVER_X_AJO, y + py, 0xFFFFFFFF);
+    /* automatic brake valve knob: 0 released .. 1 full service (T), emergency H */
+    p = E_CLAMP(g->ctl.brake_handle, 0.0f, 1.0f);
+    x = (float)ART_SM3_BRAKE_X0 + p * (float)(ART_SM3_BRAKE_X_FULL - ART_SM3_BRAKE_X0);
+    if (g->ctl.brake_valve == RT_BV_EMERGENCY) x = (float)ART_SM3_BRAKE_X_EMERG;
+    spr_draw_centered(&s_spKnob, x, (float)ART_PANEL_SM3_BRAKE_Y + py, 0xFFFFFFFF);
+    jkv_unit_draw(st, flash, ART_PANEL_SM3_JKV_SEG_CELL0);
+    /* Parizzi screen, 5 lines: clock/delay, stop, distance/side, time/score, handles or the next restriction */
+    if (st->svc_active) info_stop_lines(g, st, 0, 3);
+    else {
+        a1_info(0, "VAPAA AJO", am, 0);
+        e_snprintf(t, (int)sizeof(t), "%.1f km", (double)st->s_front_mm * 0.000001);
+        a1_info(1, t, am, 0);
+        if (st->tilt_train) a1_info(2, st->tilt_on ? "KALLISTUS" : "EI KALL.", am, 0);
+    }
+    {
+        GameAid a;
+        int shown = 0;
+        if (st->emergency) { a1_info(4, "H\xC4T\xC4JARRU", flash ? 0xFFFF6040 : am, 0); shown = 1; }
+        else if (st->brake_demand > 0.005f && g->ctl.brake_handle > 0.005f) {
+            e_snprintf(t, (int)sizeof(t), "JARRU %d/%d", e_ftoi(g->ctl.brake_handle * (float)RT_DUAL_BRAKE_STEPS), RT_DUAL_BRAKE_STEPS);
+            a1_info(4, t, am, 0);
+            shown = 1;
+        } else if (st->holding && st->speed_kmh < 1.0f) { a1_info(4, "PID\xC4TYSJARRU", am, 0); shown = 1; }
+        if (!shown && g_aids && game_aid(g, &a) && a.next_dist_mm > 0) {
+            if (a.next_dist_mm > 999000) e_snprintf(t, (int)sizeof(t), "%d km/h %.1f km", (int)a.next_kmh, (double)a.next_dist_mm * 0.000001);
+            else e_snprintf(t, (int)sizeof(t), "%d km/h %d m", (int)a.next_kmh, (int)(a.next_dist_mm / 1000));
+            a1_info(4, t, a.brake_now ? 0xFFFF6040 : am, 0);
+            shown = 1;
+        }
+        if (!shown && g->ctl.lever > 0.005f) {
+            e_snprintf(t, (int)sizeof(t), "VETO %d/%d", e_ftoi(g->ctl.lever * (float)RT_DUAL_TRAC_NOTCHES), RT_DUAL_TRAC_NOTCHES);
+            a1_info(4, t, am, 0);
+        }
+        if (g->autopilot) a1_info(4, "AUTO", 0xFF80C0FF, 1);
+        else if (g->accel > 1) { e_snprintf(t, (int)sizeof(t), "x%d", g->accel); a1_info(4, t, am, 1); }
+        else if (st->reverser <= 0) a1_info(4, st->reverser < 0 ? "TAAKSE" : "N", am, 1);
+    }
+}
+
 int panel_init(void)
 {
     layout_defaults(&s_L);
@@ -576,6 +679,7 @@ void panel_free(void)
 {
     tiles_free(&s_bg);
     sheet_free(&s_shSm5);
+    sheet_free(&s_shSm3);
     s_desk = -1;
     sheet_free(&s_shGauges);
     sheet_free(&s_shJkv);
@@ -588,13 +692,13 @@ int  panel_using_a1_art(void) { return s_a1; }
 int panel_set_desk(int desk)
 {
     if (!s_a1) return DESK_SR2;                     /* GDI placeholder desk only */
-    if (desk != DESK_SM5) desk = DESK_SR2;
+    if (desk != DESK_SM5 && desk != DESK_SM3) desk = DESK_SR2;
     if (desk == s_desk) return s_desk;
     if (!desk_load(desk)) { s_a1 = 0; make_placeholder_bg(); return DESK_SR2; }
     return s_desk;
 }
 
-int panel_desk(void) { return s_desk == DESK_SM5 ? DESK_SM5 : DESK_SR2; }
+int panel_desk(void) { return (s_desk == DESK_SM5 || s_desk == DESK_SM3) ? s_desk : DESK_SR2; }
 
 /* ---------------------------------------------------------------- dynamic parts */
 static void needle(const Gauge *g, float v, float len, float w, u32 col)
@@ -630,7 +734,8 @@ void panel_draw(const Game *g, float blink)
     ui_begin(SCR_W, SCR_H);
     s_py = (float)PANEL_Y;
     s_teMax = g->te_max_kn;
-    if (s_a1 && s_desk == DESK_SM5) sm5_draw(g, sim_state(g->sim), blink);
+    if (s_a1 && s_desk == DESK_SM3) sm3_draw(g, sim_state(g->sim), blink);
+    else if (s_a1 && s_desk == DESK_SM5) sm5_draw(g, sim_state(g->sim), blink);
     else if (s_a1) a1_draw(g, sim_state(g->sim), blink);
     else ph_draw(g, sim_state(g->sim), blink);
     ui_end();
@@ -647,7 +752,8 @@ void panel_draw_demo(const Game *g, const RtSimState *st, float x, float y, floa
     if (cw > 0.0f && ch > 0.0f) ui_clip(cx, cy, cw, ch);
     s_py = 0.0f;
     s_teMax = g->te_max_kn;
-    if (s_a1 && s_desk == DESK_SM5) sm5_draw(g, st, blink);
+    if (s_a1 && s_desk == DESK_SM3) sm3_draw(g, st, blink);
+    else if (s_a1 && s_desk == DESK_SM5) sm5_draw(g, st, blink);
     else if (s_a1) a1_draw(g, st, blink);
     else ph_draw(g, st, blink);
     ui_end();

@@ -19,7 +19,7 @@ the default target `all` builds `rata.exe` and then the headless tools through `
 | `scene.cpp/.h` | the 3D view (top, full width; T14: whole screen in outside views) |
 | `scene_mdl.inl`, `scene_trk.inl` | T11 models / neighbouring tracks + tunnel (T14: consists in any direction, flyover bridges) |
 | `scene_trf.inl`, `scene_gal.inl` | T14: oncoming + parked trains, our own train, outside cameras; rolling-stock gallery |
-| `panel.cpp/.h` | the cab desk (800x200 virtual units at the bottom, scaled to the screen width): A1's panel + live parts; GDI-painted placeholder desk if the art is missing |
+| `panel.cpp/.h` | the cab desk (800x200 virtual units at the bottom, scaled to the screen width): A1's panel + live parts; GDI-painted placeholder desk if the art is missing; T17 Sm5 desk, T23 Sm3 desk |
 | `art.cpp/.h` | BMP sheets -> power-of-two tiles (<= 256), sprites, rotated sprites, glyph tables, GDI canvas for placeholders |
 | `snd.cpp/.h` | cab sound (T7, `docs/SOUND.md`): `snd_event(ev, st)` for every core event, `snd_frame(st, dt)` per frame, `snd_pause`; generated WAVs in `data/snd/`, `rata.ini [sound]` |
 | `help.cpp/.h` | T10: Help pages (Ohje) with A2's `help.bmp` pictures and live desk crops (`panel_draw_demo`) |
@@ -353,6 +353,76 @@ timetable (`oncoming` 9046 / 9050 ...) and the parked Sm5 x2 stand next to our c
 scene). Levers if the play-test minds it: `[scene] trafficLod` / `trafficBoxDist` (T14), or `traffic=0`.
 
 
+## T23: Sm3 Pendolino cab, tilt + cant camera roll, multi-route service list (2026-11-29)
+Code: `panel.cpp` (`DESK_SM3`, `sm3_draw`), `controls.cpp` (dual handles, Sm3 F1 list), `game.cpp` (service groups, `Game.dual`,
+`RT_EV_TILT` messages), `scene.cpp` (cab roll, tilted horizon, upright billboards), `scene_mdl.inl` + `scene_trf.inl` (Sm3
+bodies lean in outside views), `menus.cpp` (groups / filters / scrolling), `main.cpp` (desk choice, JKV screen practice
+tilt failure, Sm3 start message), `options.cpp` (camera tilt), `help.cpp` (page 11 "Sm3"). Shots: `docs/shots_t23/`.
+Play-test guide: `playtest/m4/PLAYTEST_1.1.md`.
+- **Sm3 desk:** `Game.dual` = `ctrl_mode == RT_CTRL_DUAL`; `start_session` loads `DESK_SM3` (A7's `panel_sm3.bmp` +
+  `sm3.bmp`, x2 when `g_art2x`; one desk at a time as T17; missing Sm3 art -> the Sm5 desk -> the Sr2 desk). Drawn:
+  speedometer + JKV LEDs + amber cells (Sr2 geometry at `ART_DIAL_SPEEDO_SM3`), JKV unit (`ART_PANEL_SM3_JKV_*`), kN dial
+  (`force_kn` = te - eb, `ART_SM3_NEEDLE_FORCE` + hub), kV dial 15-35 (0 kV pins at 15), MR red / BP white, BC =
+  `bc_avg_bar` (orange face), 16 lamps (`lamp_states` grew to `ART_LAMP_SM3_COUNT`: 14 KALL. = `tilt_train && tilt_on`,
+  15 K.VIKA = `tilt_train && !tilt_on`; the door column V A L O = OVI_V / OVET / LAHTO / OVI_O), reverser handle (SUUNTA
+  E / 0 / T), power lever (AJO, `ctl.lever` 0..1 on the VETO half), brake valve knob (`ctl.brake_handle` 0..1 between
+  `ART_SM3_BRAKE_X0` and `_X_FULL`, `_X_EMERG` while the valve is EMERGENCY), the Parizzi screen in yellow
+  (`ART_SM3_INFO_TINT`; `info_stop_lines` now takes the desk's tint): clock + delay, stop, distance + side, time +
+  score, line 5 = HÄTÄJARRU / JARRU n/7 / PIDÄTYSJARRU / the next restriction (aids) / VETO n/8, right AUTO / xN /
+  reverser. Panel cost 0.62-0.80 ms (Sr2 0.88).
+- **Dual handles** (`controls_from_keys`, `Driver.lever_step` 0..`RT_DUAL_TRAC_NOTCHES`, new `Driver.brake_step`
+  0..`RT_DUAL_BRAKE_STEPS`; `controls_apply`: lever = step / 8, `brake_handle` = step / 7, valve RUNNING / EMERGENCY):
+  A / Z traction notch (A with the brake on releases the brake first, then a short pause before traction repeats; Z
+  never brakes: one hint pop-up "Z only takes power off"), X traction 0, M brake step +1 (and traction to 0: the core
+  needs traction back at 0 after a brake demand), K brake step -1, 1 / 2 brake 0, Backspace emergency (brake 7); K or
+  1 / 2 after it = RUNNING with the handle at full service. `controls_take_over` (autopilot -> driver): nearest traction
+  notch, brake rounded up. Messages: the Sm5 texts for emergency / JKV / vigilance release and departure, own
+  "No traction: the brake handle is on - release it (K / 2), then power up (A)"; the weak-brake hint is off.
+  `RT_EV_TILT`: "Tilting on (KALL.)", "TILT FAULT (K.VIKA): normal train speeds now - slow down", KR% 0 variant (drops
+  time x2/x4). F1 list: `controls_help_lines(.., RT_CTRL_DUAL)`. Checked on VM A with VNC holds (A -> VETO 8/8, M ->
+  traction 0 + JARRU 1/7, EP lamp: `sm3_keys_brake1.png`).
+- **JKV screen:** a tilting train gets a 5th field "Practice: tilt system failed" `[ ]` / `[X]` (Left/Right); Enter calls
+  `sim_set_tilt(sim, 0)` (`Game.tilt_fail`, log line). KR% label "tilting (50 = tilt speeds)". Test switch `-tiltfail`.
+- **Cab roll** (`scene_draw`, cab camera only): roll = `cantRoll` x atan(`cant_mm` / 1500) (every train; eased with a
+  0.8 s time constant from the sim clock: the assumed cant steps at curve ends and jitters with the radius data) +
+  `tilt_deg` for a tilting train; + = rolls left. The track ribbon has no cant, so `cantRoll` 0.5 keeps the cant part
+  subtle (150 mm = 2.9 deg); the tilt is relative to the track, so the flat rails tipping in the view is right for it.
+  Applied as the look-at up vector; the 2D sky band and the 24 px haze band follow the tilted horizon (projected from
+  two far horizontal directions; `draw_sky(hl, hr, yaw)` draws trapezoids); billboards use a horizontal right vector
+  (`s_camRh`) so trees stay upright in the world. S 9 at 100.7 km (R 1200 left, 150 mm, tilt 3 deg at 152 km/h):
+  horizon slope 6.4 deg (`sm3_curve_at.png`; `sm3_curve_before.png` 300 m earlier is level). `rata.ini [camera] tilt`
+  = 2 (cant + Sm3 tilt, default) / 1 (Sm3 tilt only) / 0 (level) = Settings > Camera "Tilt camera with the train"
+  (On / Pendolino only / Off); `[camera] cantRoll` (0..1, 0.5; ini only).
+- **Outside views:** our own consist's car bodies lean by `tilt_deg` (`s_consRoll` -> `xf_roll`: about the long axis
+  through a pivot 1.2 m above the rail [GUESS], sign by the model's direction). Other trains and the cant: not shown
+  (the track ribbon is flat, leaning cars on it would look wrong).
+- **Service list** (T21's 6 services: 15 in all): `SvcInfo.group` (`SVG_IC_RI`, `SVG_K`, `SVG_S`, `SVG_IC_LH`) from
+  the line / lead / consist (Pendolino = Sm3 lead or line / kind S; commuter = Sm5 or another line letter: was "any
+  line = commuter") and the stop codes (LH = Lahti route); sorted by group, then departure. Headers "INTERCITY -
+  Helsinki - Riihimäki", "COMMUTER K - Helsinki - Kerava", "PENDOLINO S - Sm3 tilting train, Helsinki - Lahti
+  (oikorata)", "INTERCITY - Helsinki - Lahti (oikorata)"; filters All / InterCity (both IC groups) / Commuter /
+  Pendolino (`[game] last_filter` 0-3); the list scrolls (it did since T17) with "more above (Up)" / "more below
+  (Down)" marks (15 rows + 4 headers need ~700 units, 464 fit at 4:3); details: "Pendolino", "Cab: Sm3 - power lever +
+  brake handle, tilting", "Sm3 x1/x2". Main menu: "6 InterCity, 3 commuter, 4 Pendolino"; title line "... / Kerava /
+  Lahti"; credits mention the Lahti route and the Sm3 cab. Test switch `-svcsel ID` (with `-svclist`).
+- **Help:** page 11 "Sm3" (`-helppage 10`): A7's desk demo (A7's mock-up state: 200 km/h, NOP.RAJ. 160 in 1850 m,
+  VETO 3/8, KALL.) with 13 callouts, the two handles, EP / blended brake (1.7 km from 200), holding brake, tilting
+  (JKV-only tilting speeds: the signs show the normal speeds, KR% 50, KALL.), tilt failure (K.VIKA, the red LED drops
+  at once, warning / brake / emergency margins, the practice tick), the fixed-unit JKV data. Start and Keys pages
+  mention the Sm3; the layout tests "@10" before "@1".
+
+### T23 bench (VM A, 800x600 low via `-ini obj\t23.ini`, autopilot, VM B running; reports `docs/shots_t23/bench_*.txt`)
+| Where | switches | fps avg | min 1 s | scene ms | panel ms | tris/frame |
+|---|---|---|---|---|---|---|
+| **Sm3** S 9 x2, oikorata at 184 km/h (Kerava - Lahti) | `-svc s9 -skip 1700 -bench 40` | **58.4** | 53.5 | 7.9 | 0.62 | 1253 |
+| **Sm3** S 9, Lahti approach curves (roll + tilt on) | `-svc s9 -skip 2930 -bench 40` | **58.4** | 53.0 | 9.6 | 0.80 | 1525 |
+| **Sm3** S 9, Helsinki platform start 16:14 | `-svc s9 -bench 40` | 40.0 | 39.7 | 17.5 | 0.77 | 2830 |
+| same, without traffic | `+ -notraffic` | 53.3 | 39.7 | 15.1 | | |
+| Sr2 IC 93, Helsinki yard (the T11/T14/T17 reference) | `-svc ic93 -skip 100 -bench 40` | 54.2 | 50.6 | 12.9 | 0.88 | 2185 |
+The Sm3 runs above the 50 fps target on the line (the oikorata has few objects; the roll costs nothing measurable).
+The Helsinki start at 16:14 runs at 40 because of the evening traffic standing next to the platform (as the K 9065
+start in T17: 53 without traffic); levers `[scene] trafficLod` / `trafficBoxDist` / `traffic=0`.
+
 ## T20: gallery models floating (2026-11-28)
 - **Report** (T40, 1400x1050, high, after A5's hi models): "sometimes models float in air at weird angles in the model
   viewer". Reproduced on VM A (`docs/shots_t20/before_sm4_hi.png`: the second Sm4 car above the turntable, stretched).
@@ -452,7 +522,8 @@ whole service in ~40 s on VM A), `-bench N` (autopilot, 2 s warm-up, then N s; r
 `rata_bench.log`; `-benchout FILE`), `-shot S` (back-buffer screenshot `shots\rata_shot.bmp` after S s wall time),
 `-exitafter S`, `-nocap` (no pacing, measurements), `-ini FILE`, `-log N`, `-logfile NAME`, `-flush`; T10: `-res W H`,
 `-art2x 0|1|auto`, `-helppage N`, `-options`; T14: `-camera N`, `-notraffic`, `-testoncoming D`, `-testparked`, `-shotpass`,
-`-gallery N [-galleryq 0|1] [-galleryangle R]`; T20: `-galleryshots [-galleryzooms Z1,Z2,..] [-shotname P]`.
+`-gallery N [-galleryq 0|1] [-galleryangle R]`; T20: `-galleryshots [-galleryzooms Z1,Z2,..] [-shotname P]`; T23: `-tiltfail`
+(practice tilt failure of an Sm3 at the start), `-svcsel ID` (with `-svclist`; `-svcfilter 3` = Pendolino).
 Logs: `rata.log` (boot, art, session, every core event with clock / s / speed, a `drive:` state line every 10 s sim,
 messages, permits, the report card).
 
@@ -491,7 +562,12 @@ Screenshots (`docs/shots_t6/`): `drive_ic93_helsinki.png`, `drive_ic93_pasila.pn
   trains are snapped to the nearest VTRK track within 2.5 m (else they stand at their lateral offset at our height);
   the chase camera can clip into neighbouring structures (no collision); no oncoming trains on single-track or where
   LANE has gaps (by design); sound of the passing train is a boost of the cab's own wind / rolling loops.
-- The Edo cab (IC 80 / 142 / 86 push-pull) uses the Sr2 desk.
+- The Edo cab (IC 80 / 142 / 86 / IC 8 push-pull) uses the Sr2 desk.
+- T23: no cant in the track geometry (only the cab camera and our Sm3 bodies lean; other trains stay level); no
+  mid-run tilt failure (only the practice tick at the start); the Sm3 power lever uses only its traction half (the
+  brake handle blends electric + EP); the S 9 Helsinki start with the 16:14 traffic runs at 40 fps on the VM;
+  `play.bat`'s comment lists only the 1.0 ids (left for the release-1.0 merge); the Sm3 F1 list was not seen on the
+  VM (the VNC F1 tap did not arrive; same code path as the Sm5 list).
 - T17: key capture cannot bind Esc (it cancels; "Reset all keys" restores it on pause) and offers no joystick (input
   is initialised without one); camera / smoothing options apply from the next drive; the K 9065 Helsinki start with
   the morning traffic runs at 40 fps on the VM (see the T17 bench).

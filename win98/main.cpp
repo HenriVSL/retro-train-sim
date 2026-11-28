@@ -38,7 +38,8 @@ static int   s_app = APP_MENU, s_helpBack = APP_MENU, s_restart;
 static SvcInfo s_svc[GAME_MAX_SVC];
 static int   s_nsvc, s_menuSel, s_pauseSel, s_jkvSel, s_help, s_fps, s_shotN;
 static RtJkvTrainData s_td;
-static int   s_jkvFld[6], s_jkvN;                /* T17: JKV entry fields shown (fixed units: JL, SNJ, PIT, KR) */
+static int   s_jkvFld[7], s_jkvN;                /* T17: JKV entry fields shown (fixed units: JL, SNJ, PIT, KR; T23 + tilt) */
+static int   s_tiltFail;                         /* T23: practice "tilt failure" on the JKV screen (tilting trains) */
 static int   s_bench;                    /* seconds, 0 = off */
 static float s_benchT, s_runT, s_shotAt = -1.0f, s_exitAfter = -1.0f;
 static int   s_secSim, s_secScene, s_secPanel, s_secUi, s_secPresent, s_cntTris, s_cntMdl, s_cntVtrk;
@@ -147,7 +148,8 @@ static int start_session(const char *svcFile, const char *freePath)
         return 0;
     }
     menus_free_art();                               /* T17: menu backdrop textures out before the session's art */
-    panel_set_desk(g_game.comb ? DESK_SM5 : DESK_SR2);   /* T17: A4's Sm5 desk for the combined controller */
+    /* T17: A4's Sm5 desk for the combined controller; T23: A7's Sm3 desk for the dual handles (one desk at a time) */
+    panel_set_desk(g_game.dual ? DESK_SM3 : (g_game.comb ? DESK_SM5 : DESK_SR2));
     if (!scene_init(&g_game.path)) { log_printf(LOG_ERR, "err: scene_init"); return 0; }
     scene_traffic_load(&g_game);                    /* T14: oncoming + parked trains */
     scene_set_camera(arg_int("-camera", 0, CAM_CAB));
@@ -158,6 +160,8 @@ static int start_session(const char *svcFile, const char *freePath)
         int k;
         s_jkvN = s_td.jl == RT_JKV_JL_FIXED ? 4 : 6;
         for (k = 0; k < s_jkvN; k++) s_jkvFld[k] = s_jkvN == 4 ? fixedF[k] : all[k];
+        if (sim_state(g_game.sim)->tilt_train) s_jkvFld[s_jkvN++] = 6;   /* T23: practice tilt failure */
+        s_tiltFail = 0;
     }
     s_runT = 0.0f;
     log_printf(LOG_INFO, "session: start %s free=%s jkv jl=%d snj=%d pit=%d pai=%d jp=%d kr=%d", svcFile,
@@ -244,6 +248,7 @@ static void jkv_input(void)
     case 3: v = &s_td.pai_t; step = 10; break;
     case 4: v = &s_td.jp_t; step = 10; break;
     case 5: if (d) s_td.kr_pct = s_td.kr_pct ? 0 : 50; break;
+    case 6: if (d) s_tiltFail = !s_tiltFail; break;          /* T23 */
     }
     if (v && d) { *v += d * step; if (*v < 0) *v = 0; }
     if (fixedUnit && f == 2) s_td.pit_m = E_CLAMP(s_td.pit_m, 1, 3);
@@ -253,7 +258,16 @@ static void jkv_input(void)
         log_printf(LOG_INFO, "session: jkv data confirmed jl=%d snj=%d pit=%d pai=%d jp=%d kr=%d", s_td.jl, s_td.snj_kmh,
                    s_td.pit_m, s_td.pai_t, s_td.jp_t, s_td.kr_pct);
         s_app = APP_DRIVE;
-        if (g_game.comb)
+        if (s_tiltFail && sim_state(g_game.sim)->tilt_train) {    /* T23: practice: the tilt system has failed */
+            sim_set_tilt(g_game.sim, 0);
+            g_game.tilt_fail = 1;
+            log_printf(LOG_INFO, "session: practice tilt failure (sim_set_tilt 0)");
+        }
+        if (g_game.dual)
+            game_msg(&g_game, 0xFFE8E8E8, "%s - F1 keys, Esc pause + help. Traction handle %s / %s, brake handle %s / %s",
+                     g_game.title, controls_key(GA_LEVER_UP), controls_key(GA_LEVER_DOWN), controls_key(GA_BRAKE_MORE),
+                     controls_key(GA_BRAKE_LESS));
+        else if (g_game.comb)
             game_msg(&g_game, 0xFFE8E8E8, "%s - F1 keys, Esc pause + help. One controller: %s power (the holding brake lets go), "
                      "%s / %s brake", g_game.title, controls_key(GA_LEVER_UP), controls_key(GA_LEVER_DOWN), controls_key(GA_BRAKE_MORE));
         else
@@ -310,7 +324,7 @@ static void draw_backdrop(void)
     ui_rect(0, 0, SCR_W, 128, 0x90000000);
     ui_rect(0, 118, SCR_W, 3, 0xFFC03020);
     ui_text(&g_fTitle, 40, 50, 0xFFFFFFFF, 0, "RATA");
-    ui_text(&g_fMed, 160, 64, 0xFFB0C0D0, 0, "Finnish train driver simulator  -  Helsinki - Riihim\xE4ki / Kerava");
+    ui_text(&g_fMed, 160, 64, 0xFFB0C0D0, 0, "Finnish train driver simulator  -  Helsinki - Riihim\xE4ki / Kerava / Lahti");
 }
 
 static void draw_menu(void)
@@ -318,12 +332,12 @@ static void draw_menu(void)
     static const char *const it[MM_COUNT] = { "Drive a service", "Free run (practice, no timetable)", "Trains (Junat)",
                                               "Help (Ohje)", "Settings (Asetukset)", "Credits", "Exit" };
     static const char *const sub[MM_COUNT] = { "", "any train on its route: speed limits, signals and the JKV only",
-                                               "the rolling stock in 3D", "how to drive: signals, JKV, the Sr2 and Sm5 cabs, scoring",
+                                               "the rolling stock in 3D", "how to drive: signals, JKV, the Sr2, Sm5 and Sm3 cabs, scoring",
                                                "video, sound, JKV, driving aids, camera, keys", "data sources and who made Rata", "" };
     char t[160];
-    int i, nic = 0, nk = 0, last = svclist_last(s_svc, s_nsvc);
+    int i, nic = 0, nk = 0, ns = 0, last = svclist_last(s_svc, s_nsvc);
     float y = 150.0f;
-    for (i = 0; i < s_nsvc; i++) { if (s_svc[i].commuter) nk++; else nic++; }
+    for (i = 0; i < s_nsvc; i++) { if (s_svc[i].pendolino) ns++; else if (s_svc[i].commuter) nk++; else nic++; }
     ui_begin(SCR_W, SCR_H);
     draw_backdrop();
     ui_rect(24, y - 10.0f, 500, (float)MM_COUNT * 50.0f + 12.0f, 0xA0000000);
@@ -332,10 +346,10 @@ static void draw_menu(void)
         if (sel) ui_rect(30, y - 4, 488, 46, 0xC0406080);
         ui_text(&g_fBig, 46, y, sel ? 0xFFFFFFFF : 0xFFC0C8D0, 0, it[i]);
         if (i == MM_DRIVE) {
-            if (last >= 0) e_snprintf(t, (int)sizeof(t), "%d InterCity (Sr2) + %d commuter (Sm5)    last: %s %s %s - %s", nic, nk,
+            if (last >= 0) e_snprintf(t, (int)sizeof(t), "%d InterCity, %d commuter, %d Pendolino    last: %s %s %s - %s", nic, nk, ns,
                                       s_svc[last].line[0] ? s_svc[last].line : s_svc[last].kind, s_svc[last].train, s_svc[last].from,
                                       s_svc[last].to);
-            else e_snprintf(t, (int)sizeof(t), "%d InterCity (Sr2) + %d commuter (Sm5) services, real timetables", nic, nk);
+            else e_snprintf(t, (int)sizeof(t), "%d InterCity (Sr2), %d commuter (Sm5), %d Pendolino (Sm3), real timetables", nic, nk, ns);
             ui_text(&g_fSmall, 48, y + 26, 0xFF90A0B0, 0, t);
         } else ui_text(&g_fSmall, 48, y + 26, 0xFF90A0B0, 0, sub[i]);
         y += 50.0f;
@@ -350,8 +364,9 @@ static void draw_menu(void)
 
 static void draw_jkv(void)
 {
-    static const char *const lbl[6] = { "JL   brake type", "SNJ  train max speed km/h", "PIT  train length m",
-                                        "PAI  train mass t", "JP   brake weight t", "KR%  tilting" };
+    static const char *const lbl[7] = { "JL   brake type", "SNJ  train max speed km/h", "PIT  train length m",
+                                        "PAI  train mass t", "JP   brake weight t", "KR%  tilting (50 = tilt speeds)",
+                                        "Practice: tilt system failed" };
     static const char *const jl[3] = { "R", "P", "G" };
     char v[32];
     int i, y = 190, fixedUnit = s_td.jl == RT_JKV_JL_FIXED;
@@ -373,10 +388,11 @@ static void draw_jkv(void)
         case 2: e_snprintf(v, (int)sizeof(v), "%d", s_td.pit_m); if (fixedUnit) l = "PIT  units in the train"; break;
         case 3: e_snprintf(v, (int)sizeof(v), "%d", s_td.pai_t); break;
         case 4: e_snprintf(v, (int)sizeof(v), "%d", s_td.jp_t); break;
+        case 6: e_strlcpy(v, s_tiltFail ? "[X]" : "[ ]", (int)sizeof(v)); break;
         default: e_snprintf(v, (int)sizeof(v), "%d", s_td.kr_pct); break;
         }
         if (sel) ui_rect(90, (float)y - 4, 440, 34, 0xFF402010);
-        ui_text(&g_fMed, 104, (float)y + 2, fixedUnit && f == 0 ? 0xFFC0A070 : 0xFFFFD020, 0, l);
+        ui_text(&g_fMed, 104, (float)y + 2, (fixedUnit && f == 0) ? 0xFFC0A070 : (f == 6 ? 0xFF90D0FF : 0xFFFFD020), 0, l);
         ui_text(&g_fDigit, 510, (float)y, 0xFFFF3020, 2, v);
         y += 38;
     }
@@ -386,7 +402,10 @@ static void draw_jkv(void)
         ui_textf(&g_fSmall, 80, (float)y, 0xFFB0C0D0, 0, "Fixed unit: %d x %s, %.0f m. Its braking data are stored in the unit "
                  "(%.2f m/s2): no mass or brake weight to enter.", g_game.n_units, g_game.svc.lead[0] ? g_game.svc.lead : "unit",
                  (double)st->length_m, (double)sim_jkv_decel(g_game.sim));
-        ui_text(&g_fSmall, 80, (float)y + 20, 0xFFB0C0D0, 0, "Check PIT = the number of units (1 or 2), then confirm.");
+        if (st->tilt_train)                     /* T23: Sm3 */
+            ui_text(&g_fSmall, 80, (float)y + 20, 0xFFB0C0D0, 0, s_tiltFail ? "Practice: the tilt has failed - normal train speeds (lower JKV limits) "
+                    "from the start." : "PIT = units (1 or 2). KR% 50 = tilting speeds (JKV only). Practice: tilt failure.");
+        else ui_text(&g_fSmall, 80, (float)y + 20, 0xFFB0C0D0, 0, "Check PIT = the number of units (1 or 2), then confirm.");
     } else {
         ui_textf(&g_fSmall, 80, (float)y, 0xFFB0C0D0, 0, "Pre-filled from the consist: %.0f t, %.0f m, brake weight %.0f %%.",
                  (double)st->mass_t, (double)st->length_m, (double)st->brake_pct);
@@ -506,9 +525,10 @@ static void draw_overlays(void)
     }
     if (s_help) {
         const char *lines[24];
-        int n = controls_help_lines(lines, 24, g_game.comb);
+        int n = controls_help_lines(lines, 24, g_game.dual ? RT_CTRL_DUAL : (g_game.comb ? RT_CTRL_COMBINED : RT_CTRL_LOCO));
         ui_rect(60, 40, 680, 34.0f + (float)n * 18.0f, 0xE0080C10);
-        ui_text(&g_fMed, 76, 46, 0xFFFFD040, 0, g_game.comb ? "Sm5 keys (Settings > Keys rebinds)   F1 close   Esc > Help" :
+        ui_text(&g_fMed, 76, 46, 0xFFFFD040, 0, g_game.dual ? "Sm3 Pendolino keys (Settings > Keys rebinds)   F1 close   Esc > Help" :
+                g_game.comb ? "Sm5 keys (Settings > Keys rebinds)   F1 close   Esc > Help" :
                 "Sr2 keys (Settings > Keys rebinds)   F1 close   Esc > Help explains more");
         for (i = 0; i < n; i++) ui_text(&g_fMono, 76, 68.0f + (float)i * 18.0f, 0xFFE0E0E0, 0, lines[i]);
     }
@@ -691,6 +711,11 @@ static int app_main(HINSTANCE inst)
             if (!e_stricmp(s_svc[i].id, svcArg) || !strncmp(s_svc[i].file, svcArg, strlen(svcArg))) { pick = i; break; }
         if (start_session(s_svc[pick].file, arg_has("-free") ? s_svc[pick].path : NULL)) {
             s_app = (arg_has("-nojkvscreen") || s_bench) ? APP_DRIVE : APP_JKV;
+            if (arg_has("-tiltfail") && sim_state(g_game.sim)->tilt_train) {   /* T23 tests: practice tilt failure */
+                sim_set_tilt(g_game.sim, 0);
+                g_game.tilt_fail = 1;
+                s_tiltFail = 1;
+            }
             if (arg_has("-autopilot") || s_bench) game_set_autopilot(&g_game, 1);
             g_game.accel = arg_int("-accel", 0, 1);
             if (g_game.accel != 2 && g_game.accel != 4) g_game.accel = 1;
@@ -707,9 +732,10 @@ static int app_main(HINSTANCE inst)
     }
     if (arg_has("-helppage")) { help_set_page(arg_int("-helppage", 0, 0)); help_open(0); s_app = APP_HELP; }   /* T10 shots */
     if (arg_has("-options")) { options_open(); s_app = APP_OPTIONS; if (arg_has("-keys")) options_open_keys(); }
-    /* T17 shots: -svclist [-svcfilter F] (0 all / 1 IC / 2 commuter), -credits */
+    /* T17 shots: -svclist [-svcfilter F] (0 all / 1 IC / 2 commuter / 3 Pendolino, T23), [-svcsel ID], -credits */
     if (arg_has("-svclist")) {
         if (arg_has("-svcfilter")) cfg_set_int(g_cfg, "game", "last_filter", arg_int("-svcfilter", 0, 0));
+        if (arg_has("-svcsel")) cfg_set_str(g_cfg, "game", "last_service", arg_str("-svcsel", 0, ""));   /* T23 shots */
         svclist_open(s_svc, s_nsvc, 0);
         s_app = APP_SVCLIST;
     }

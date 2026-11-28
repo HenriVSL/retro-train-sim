@@ -9,13 +9,13 @@
 #include "snd.h"
 #include "e_input.h"
 
-enum { OPT_RES, OPT_DISPLAY, OPT_QUALITY, OPT_JKV, OPT_AIDS, OPT_CUE, OPT_VOLUME, OPT_CAMPANEL, OPT_CAMSMOOTH, OPT_OUTDIST,
-       OPT_KEYS, OPT_APPLY, OPT_BACK, OPT_COUNT };
+enum { OPT_RES, OPT_DISPLAY, OPT_QUALITY, OPT_JKV, OPT_AIDS, OPT_CUE, OPT_VOLUME, OPT_CAMPANEL, OPT_CAMSMOOTH, OPT_CAMTILT,
+       OPT_OUTDIST, OPT_KEYS, OPT_APPLY, OPT_BACK, OPT_COUNT };
 enum { MAX_RES = 8 };
 
 static const int kWant[6][2] = { { 800, 600 }, { 1024, 768 }, { 1280, 960 }, { 1280, 1024 }, { 1400, 1050 }, { 1600, 1200 } };
 static int s_mw[MAX_RES], s_mh[MAX_RES], s_nm;
-static int s_res, s_fs, s_q, s_jkv, s_aids, s_cue, s_vol, s_sel, s_camPanel, s_camSmooth, s_outDist;
+static int s_res, s_fs, s_q, s_jkv, s_aids, s_cue, s_vol, s_sel, s_camPanel, s_camSmooth, s_outDist, s_camTilt;
 static int s_res0, s_fs0, s_q0;                 /* what the running game uses */
 static int s_dispChanged;
 /* T17 key page */
@@ -65,6 +65,8 @@ void options_open(void)
     s_vol = e_ftoi(snd_volume() * 10.0f + 0.5f);
     s_camPanel = cfg_int(g_cfg, "camera", "panel", 0) ? 1 : 0;
     s_camSmooth = cfg_int(g_cfg, "scene", "camSmooth", 1) ? 1 : 0;
+    s_camTilt = cfg_int(g_cfg, "camera", "tilt", 2);           /* T23: 2 cant + Sm3 tilt, 1 Sm3 tilt only, 0 off */
+    s_camTilt = E_CLAMP(s_camTilt, 0, 2);
     s_outDist = e_ftoi(cfg_float(g_cfg, "camera", "outDist", g_quality ? 1800.0f : 1200.0f) / 100.0f) * 100;
     s_outDist = E_CLAMP(s_outDist, 700, 1800);
     s_sel = 0;
@@ -96,11 +98,12 @@ static void save(void)
     cfg_set_float(g_cfg, "sound", "volume", (float)s_vol * 0.1f);
     cfg_set_int(g_cfg, "camera", "panel", s_camPanel);
     cfg_set_int(g_cfg, "scene", "camSmooth", s_camSmooth);
+    cfg_set_int(g_cfg, "camera", "tilt", s_camTilt);
     cfg_set_int(g_cfg, "camera", "outDist", s_outDist);
     if (!cfg_save(g_cfg, g_iniPath)) log_printf(LOG_WARN, "options: could not save %s", g_iniPath);
     log_printf(LOG_INFO, "options: saved res=%dx%d fs=%d quality=%s jkv=%s aids=%d cue=%d volume=%.1f cam panel=%d smooth=%d "
-               "outdist=%d", s_mw[s_res], s_mh[s_res], s_fs, s_q ? "high" : "low", s_jkv ? "realistic" : "helpful", s_aids, s_cue,
-               (double)s_vol * 0.1, s_camPanel, s_camSmooth, s_outDist);
+               "tilt=%d outdist=%d", s_mw[s_res], s_mh[s_res], s_fs, s_q ? "high" : "low", s_jkv ? "realistic" : "helpful", s_aids,
+               s_cue, (double)s_vol * 0.1, s_camPanel, s_camSmooth, s_camTilt, s_outDist);
 }
 
 static int pending(void) { return s_res != s_res0 || s_fs != s_fs0 || s_q != s_q0; }
@@ -299,6 +302,7 @@ int options_input(void)
         break;
     case OPT_CAMPANEL: s_camPanel = !s_camPanel; break;
     case OPT_CAMSMOOTH: s_camSmooth = !s_camSmooth; break;
+    case OPT_CAMTILT: s_camTilt = (s_camTilt + 3 - d) % 3; break;      /* Right: 2 -> 1 -> 0 -> 2 */
     case OPT_OUTDIST: s_outDist += d * 100; s_outDist = E_CLAMP(s_outDist, 700, 1800); break;
     default: return 0;
     }
@@ -310,9 +314,10 @@ void options_draw(void)
 {
     static const char *const lbl[OPT_COUNT] = { "Resolution", "Display", "Graphics quality", "JKV (train protection)",
                                                 "Next restriction line", "Brake cue", "Sound volume", "Desk in outside views",
-                                                "Cab camera smoothing", "Outside view range", "Keys...", "Apply and restart Rata",
-                                                "Back" };
-    static const char *const sect[OPT_COUNT] = { "VIDEO", "", "", "DRIVING", "", "", "SOUND", "CAMERA", "", "", "CONTROLS", "", "" };
+                                                "Cab camera smoothing", "Tilt camera with the train", "Outside view range", "Keys...",
+                                                "Apply and restart Rata", "Back" };
+    static const char *const sect[OPT_COUNT] = { "VIDEO", "", "", "DRIVING", "", "", "SOUND", "CAMERA", "", "", "", "CONTROLS", "",
+                                                 "" };
     char v[64];
     const char *note = "";
     int i;
@@ -350,17 +355,23 @@ void options_draw(void)
             n = "F2 chase / side / trackside views: the cab desk stays, or a small HUD (from the next drive)"; break;
         case OPT_CAMSMOOTH: e_strlcpy(v, s_camSmooth ? "<  On  >" : "<  Off  >", (int)sizeof(v));
             n = "evens out small kinks in the track data in the cab view (from the next drive)"; break;
+        case OPT_CAMTILT:
+            e_strlcpy(v, s_camTilt == 2 ? "<  On  >" : (s_camTilt == 1 ? "<  Pendolino only  >" : "<  Off  >"), (int)sizeof(v));
+            n = s_camTilt == 2 ? "the cab view rolls with the track cant in curves, and with the Sm3's body tilt (from the next drive)" :
+                (s_camTilt == 1 ? "only the Sm3 Pendolino's body tilt rolls the cab view, no track cant (from the next drive)" :
+                                  "the cab view stays level (outside views still show the Sm3 cars tilting)");
+            break;
         case OPT_OUTDIST: e_snprintf(v, (int)sizeof(v), "<  %d m  >", s_outDist);
             n = "how far the outside cameras draw along the track (less = faster; from the next drive)"; break;
         case OPT_KEYS: n = "change the key of every action (two keys each), conflicts are marked, reset to defaults"; break;
         case OPT_APPLY: n = pending() ? "resolution / display / quality change waiting: Enter restarts Rata now" : "nothing to apply"; break;
         default: n = "back to the main menu"; break;
         }
-        if (sel) { ui_rect(30, y - 3, 740, 26, 0x60406080); note = n; }
+        if (sel) { ui_rect(30, y - 3, 740, 25, 0x60406080); note = n; }
         if (sect[i][0]) ui_text(&g_fSmall, 44, y + 3, 0xFFFFD040, 0, sect[i]);
         ui_text(&g_fMed, 140, y, (i == OPT_APPLY && !pending()) ? 0xFF708090 : (sel ? 0xFFFFFFFF : 0xFFC0C8D0), 0, lbl[i]);
         if (v[0]) ui_text(&g_fMed, 560, y, sel ? 0xFFFFD040 : 0xFFE0E0E0, 1, v);
-        y += (i == OPT_RES + 2 || i == OPT_CUE || i == OPT_VOLUME || i == OPT_OUTDIST || i == OPT_KEYS) ? 36.0f : 28.0f;
+        y += (i == OPT_RES + 2 || i == OPT_CUE || i == OPT_VOLUME || i == OPT_OUTDIST || i == OPT_KEYS) ? 34.0f : 26.0f;   /* T23: 14 rows */
     }
     ui_rect(30, y + 2, 740, 22, 0xA0000000);
     ui_text(&g_fSmall, 40, y + 6, 0xFFE0E6EC, 0, note);

@@ -77,6 +77,10 @@ static void cfg_read(void)
     s_cfg.traffic        = cfg_int(g_cfg, "scene", "traffic", 1) && !arg_has("-notraffic");
     s_cfg.trafficLod     = cfg_float(g_cfg, "scene", "trafficLod", g_quality ? 1.0f : 0.6f);
     s_cfg.trafficBoxDist = cfg_float(g_cfg, "scene", "trafficBoxDist", g_quality ? 1500.0f : 300.0f);
+    /* T23: cab camera roll (track cant for every train, the Sm3 body tilt on top) */
+    s_cfg.camTilt  = cfg_int(g_cfg, "camera", "tilt", 2);
+    s_cfg.cantRoll = cfg_float(g_cfg, "camera", "cantRoll", 0.5f);
+    s_cfg.cantRoll = E_CLAMP(s_cfg.cantRoll, 0.0f, 1.0f);
 }
 
 /* ---------------------------------------------------------------- materials / batches */
@@ -498,6 +502,8 @@ void scene_set_sprite_sheet(const void *sheet) { (void)sheet; }
 /* ---------------------------------------------------------------- frame state + helpers */
 static Vec3  s_eye;
 static Vec3  s_camR, s_camU, s_camF;
+static Vec3  s_camRh;                         /* T23: horizontal camera right (billboards stay upright when the cab rolls) */
+static float s_roll, s_rollCant, s_rollT = -1.0f;   /* T23: cab roll this frame (deg, + = rolls left), smoothed cant part */
 static float s_eyeS;                          /* the camera's path position, m (cab: the driver's eye) */
 static int   s_outside;                       /* T14: an outside camera this frame (distances both ways along s) */
 static int   s_viewPx = 400;                  /* T14: 3D view height this frame, screen px */
@@ -548,7 +554,7 @@ static void rect3(const S3 *s, Vec3 tl, Vec3 r, Vec3 d, u32 col)
 
 static void billboard(const S3 *s, Vec3 p, float w, float h, u32 col)
 {
-    rect3(s, v3_add(v3_sub(p, v3_scale(s_camR, w * 0.5f)), vup(h)), v3_scale(s_camR, w), vup(-h), col);
+    rect3(s, v3_add(v3_sub(p, v3_scale(s_camRh, w * 0.5f)), vup(h)), v3_scale(s_camRh, w), vup(-h), col);
 }
 
 static void glow_q(int mat, Vec3 c, float size, u32 col, float u0, float v0, float u1, float v1)
@@ -1301,11 +1307,18 @@ static void draw_scatter(s32 s0, s32 s1)
 }
 
 /* ---------------------------------------------------------------- sky */
-static void draw_sky(float horizonY, float yaw)
+/* T23: the horizon is the line hl (x = 0) .. hr (x = W) in screen px (tilted when the cab rolls) */
+static float sky_y(float hl, float hr, float x, float W)
+{
+    float y = hl + (hr - hl) * x / W;
+    return E_CLAMP(y, 0.0f, (float)s_viewPx);
+}
+
+static void draw_sky(float hl, float hr, float yaw)
 {
     RVert2D v[4];
     float W = (float)g_scrW;                        /* T10: screen px (ui_quad4_px) */
-    float hy = E_CLAMP(horizonY, 0.0f, (float)s_viewPx), hyv;
+    float hy = E_MAXF(sky_y(hl, hr, 0.0f, W), sky_y(hl, hr, W, W)), band;
     ui_begin(SCR_W, SCR_H);
     if (s_skyTex && hy > 1.0f) {
         /* the band wraps twice around 360 degrees; split where u wraps (2D draws clamp uv) */
@@ -1318,8 +1331,8 @@ static void draw_sky(float horizonY, float yaw)
             if (u1 > 1.0f) { xs = x0 + (1.0f - u0) / span * W; u1 = 1.0f; }
             v[0].x = x0; v[0].y = 0.0f; v[0].u = u0; v[0].v = 0.0f;
             v[1].x = xs; v[1].y = 0.0f; v[1].u = u1; v[1].v = 0.0f;
-            v[2].x = xs; v[2].y = hy; v[2].u = u1; v[2].v = 1.0f;
-            v[3].x = x0; v[3].y = hy; v[3].u = u0; v[3].v = 1.0f;
+            v[2].x = xs; v[2].y = sky_y(hl, hr, xs, W); v[2].u = u1; v[2].v = 1.0f;
+            v[3].x = x0; v[3].y = sky_y(hl, hr, x0, W); v[3].u = u0; v[3].v = 1.0f;
             v[0].color = v[1].color = v[2].color = v[3].color = 0xFFFFFFFF;
             ui_quad4_px(s_skyTex, v);
             x0 = xs;
@@ -1328,13 +1341,19 @@ static void draw_sky(float horizonY, float yaw)
     } else if (hy > 0.0f) {
         v[0].x = 0.0f; v[0].y = 0.0f; v[0].color = 0xFF000000 | s_skyTop; v[0].u = v[0].v = 0.0f;
         v[1].x = W; v[1].y = 0.0f; v[1].color = 0xFF000000 | s_skyTop; v[1].u = v[1].v = 0.0f;
-        v[2].x = W; v[2].y = hy; v[2].color = 0xFF000000 | s_fogRGB; v[2].u = v[2].v = 0.0f;
-        v[3].x = 0.0f; v[3].y = hy; v[3].color = 0xFF000000 | s_fogRGB; v[3].u = v[3].v = 0.0f;
+        v[2].x = W; v[2].y = sky_y(hl, hr, W, W); v[2].color = 0xFF000000 | s_fogRGB; v[2].u = v[2].v = 0.0f;
+        v[3].x = 0.0f; v[3].y = sky_y(hl, hr, 0.0f, W); v[3].color = 0xFF000000 | s_fogRGB; v[3].u = v[3].v = 0.0f;
         ui_quad4_px(0, v);
     }
     /* below the horizon the ground strips cover the view; only a thin haze band beyond the draw distance */
-    hyv = hy / g_uiK;
-    ui_rect(0.0f, hyv, (float)SCR_W, E_MINF(24.0f, scene_view_h() - hyv), 0xFF000000 | s_fogRGB);
+    band = 24.0f * g_uiK;
+    v[0].x = 0.0f; v[0].y = sky_y(hl, hr, 0.0f, W);
+    v[1].x = W; v[1].y = sky_y(hl, hr, W, W);
+    v[2].x = W; v[2].y = E_MINF(v[1].y + band, (float)s_viewPx);
+    v[3].x = 0.0f; v[3].y = E_MINF(v[0].y + band, (float)s_viewPx);
+    v[0].color = v[1].color = v[2].color = v[3].color = 0xFF000000 | s_fogRGB;
+    v[0].u = v[0].v = v[1].u = v[1].v = v[2].u = v[2].v = v[3].u = v[3].v = 0.0f;
+    if (v[3].y > v[0].y + 0.5f || v[2].y > v[1].y + 0.5f) ui_quad4_px(0, v);
     ui_end();
 }
 
@@ -1343,8 +1362,8 @@ void scene_draw(const Game *g)
 {
     const RtSimState *st;
     s32 eyeS, v0, v1, extFrom;
-    float rx, rz, fovY, aspect, tilt, fy, horizon, yaw;
-    Vec3 dir;
+    float rx, rz, fovY, aspect, tilt, fy, yaw, hl, hr;
+    Vec3 dir, up;
     Mat4 view, proj;
     u32 i;
     int b, o;
@@ -1384,6 +1403,24 @@ void scene_draw(const Game *g)
         yaw = (float)atan2(dir.x, dir.z);
         tilt = E_DEG2RAD(s_cfg.tiltDeg);
         dir.x *= (float)cos(tilt); dir.z *= (float)cos(tilt); dir.y = -(float)sin(tilt);
+        /* T23: the cab rolls with the track cant (every train; a share cantRoll of the real angle: our track ribbon is
+           drawn without cant, so the full angle would tip the rails too) and an Sm3's body tilt on top (relative to the
+           track: the flat rails tipping in the view is right for it). + = rolls left (into a left curve). The cant part
+           is eased (time constant 0.8 s: the assumed cant steps at curve ends); tilt_deg is rate-limited by the core */
+        {
+            float cantDeg = 0.0f, dt, k;
+            if (s_cfg.camTilt >= 2 && s_cfg.cantRoll > 0.0f)
+                cantDeg = E_RAD2DEG((float)atan((float)st->cant_mm / 1500.0f)) * s_cfg.cantRoll;
+            dt = s_rollT < 0.0f ? 99.0f : st->t_s - s_rollT;
+            if (dt < 0.0f || dt > 2.0f) s_rollCant = cantDeg;
+            else { k = dt / (0.8f + dt); s_rollCant += (cantDeg - s_rollCant) * k; }
+            s_rollT = st->t_s;
+            s_roll = s_rollCant + ((s_cfg.camTilt >= 1 && st->tilt_train) ? st->tilt_deg : 0.0f);
+        }
+        {
+            float r = E_DEG2RAD(s_roll);
+            up = v3((float)cos(r) * 0.0f - (float)sin(r) * rx, (float)cos(r), -(float)sin(r) * rz);
+        }
         v0 = eyeS - 40000;
         v1 = eyeS + (s32)(s_cfg.drawDist * 1000.0f);
     } else {
@@ -1410,16 +1447,35 @@ void scene_draw(const Game *g)
         v1 = camS + (s32)(fwdM * 1000.0f);
         yaw = (float)atan2(dir.x, dir.z);
         tilt = (float)asin(E_CLAMP(-dir.y, -0.99f, 0.99f));
+        up = vup(1.0f);
+        s_roll = 0.0f;
     }
-    m4_look_lh(&view, vup(0.0f), dir, vup(1.0f));
+    m4_look_lh(&view, vup(0.0f), dir, up);
     s_camR = v3(view.m[0][0], view.m[1][0], view.m[2][0]);
     s_camU = v3(view.m[0][1], view.m[1][1], view.m[2][1]);
     s_camF = v3(view.m[0][2], view.m[1][2], view.m[2][2]);
+    s_camRh = v3(s_camR.x, 0.0f, s_camR.z);
+    s_camRh = v3_len(s_camRh) > 0.01f ? v3_norm(s_camRh) : v3(1.0f, 0.0f, 0.0f);
     aspect = (float)g_scrW / (float)s_viewPx;       /* T10: real pixels of the 3D view (full width) */
     fovY = 2.0f * (float)atan(tan(E_DEG2RAD(s_cfg.fovDeg) * 0.5f) / aspect);
     m4_persp_lh(&proj, fovY, aspect, 0.4f, s_cfg.drawDist + 400.0f);
     fy = ((float)s_viewPx * 0.5f) / (float)tan(fovY * 0.5f);
-    horizon = (float)s_viewPx * 0.5f - fy * (float)tan(tilt);   /* screen px */
+    {   /* T23: the horizon line (screen px at x = 0 and x = W): two far horizontal directions projected with the view */
+        float ox = (float)g_scrW * 0.5f, oy = (float)s_viewPx * 0.5f;
+        Vec3 fh = v3_norm(v3(dir.x, 0.0f, dir.z)), d1, d2;
+        float x1, y1, x2, y2, z1, z2;
+        d1 = v3_sub(fh, v3_scale(s_camRh, 0.5f));
+        d2 = v3_add(fh, v3_scale(s_camRh, 0.5f));
+        z1 = E_MAXF(v3_dot(d1, s_camF), 0.01f);
+        z2 = E_MAXF(v3_dot(d2, s_camF), 0.01f);
+        x1 = ox + fy * v3_dot(d1, s_camR) / z1; y1 = oy - fy * v3_dot(d1, s_camU) / z1;
+        x2 = ox + fy * v3_dot(d2, s_camR) / z2; y2 = oy - fy * v3_dot(d2, s_camU) / z2;
+        if ((float)fabs(x2 - x1) < 1.0f) { hl = hr = oy - fy * (float)tan(tilt); }
+        else {
+            hl = y1 + (0.0f - x1) * (y2 - y1) / (x2 - x1);
+            hr = y1 + ((float)g_scrW - x1) * (y2 - y1) / (x2 - x1);
+        }
+    }
     s_tanY = (float)tan(fovY * 0.5f);                /* T11: frustum for culling (camera basis above) */
     s_tanX = s_tanY * aspect;
     s_kx = (float)sqrt(1.0f + s_tanX * s_tanX);
@@ -1431,7 +1487,7 @@ void scene_draw(const Game *g)
     s_qtris = 0;
     s_noZDone = 0;
 
-    draw_sky(horizon, yaw);
+    draw_sky(hl, hr, yaw);
     r_set_viewport(0, 0, g_scrW, s_viewPx);
     r_set_proj(&proj);
     r_set_view(&view);

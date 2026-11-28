@@ -29,6 +29,8 @@ typedef struct SceneCfg {
     float outDist;                       /* T14: [camera] outDist, view range of the outside cameras (m) */
     int   traffic;                       /* T14: [scene] traffic (oncoming + parked drawn), -notraffic */
     float trafficLod, trafficBoxDist;    /* T14: their LOD scale (x lodScale) and box distance */
+    int   camTilt;                       /* T23: [camera] tilt: 2 = cab view rolls with track cant + Sm3 body tilt, 1 = Sm3 tilt only, 0 = level */
+    float cantRoll;                      /* T23: [camera] cantRoll: share of the real cant angle used for the roll (0.5: subtle) */
     int   tunnelPortal;                  /* 1 = every tunnel as the narrow tube with portals (else wide when a platform / tracks are inside) */     /* ballast shoulders within; segment length factor (coarser on low) */
 } SceneCfg;
 

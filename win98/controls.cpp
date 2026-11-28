@@ -24,8 +24,8 @@ static const float s_red[6] = { 0.4f, 0.6f, 0.8f, 1.0f, 1.2f, 1.5f };   /* servi
 
 /* T17: names on the Settings > Keys page (order = GA_*) */
 static const char *const s_label[GA_COUNT] = {
-    "Power lever / controller up", "Power lever / controller down", "Lever / controller to 0", "Train brake less (Sm5: brake side)",
-    "Train brake more (Sm5: brake side)", "Brake valve RELEASE", "Brake valve RUNNING (brakes off)", "Brake valve LAP",
+    "Power lever / controller up", "Power lever / controller down", "Lever / controller to 0", "Train brake less (Sm5 / Sm3: brake handle)",
+    "Train brake more (Sm5 / Sm3: brake handle)", "Brake valve RELEASE", "Brake valve RUNNING (brakes off)", "Brake valve LAP",
     "EMERGENCY brake", "Loco brake apply (Sr2)", "Loco brake release (Sr2)", "Horn high", "Horn low", "Open doors left",
     "Open doors right", "Close doors", "Pantograph up / down", "Main breaker", "Reverser forward", "Reverser back",
     "Sander (hold)", "Vigilance acknowledge", "JKV acknowledge (hold)", "Ask permission to pass red", "Time x1 / x2 / x4",
@@ -193,6 +193,44 @@ void controls_from_keys(Game *g, float dt)
     }
     /* combined lever */
     n = repeat_steps(d, 0, GA_LEVER_UP, dt, 0.12f);
+    if (g->dual) {
+        /* T23 Sm3 (RT_CTRL_DUAL): traction handle 0..8 notches (A / Z / X), brake handle 0..7 EP steps (K / M; 1 / 2 =
+           released), Backspace = emergency (brake handle to full), K or 1 / 2 after it = released to full service.
+           A with the brake handle on releases it first; M with traction on puts the traction handle to 0 as well (the
+           core needs traction back at 0 after any brake demand) */
+        while (n-- > 0) {
+            if (d->valve == BV_POS_EMERG) break;
+            if (d->brake_step > 0) { d->brake_step = 0; d->hold_t[0] = -0.3f; break; }   /* a pause before traction */
+            d->lever_step++;
+        }
+        n = repeat_steps(d, 1, GA_LEVER_DOWN, dt, 0.12f);
+        if (n > 0 && d->lever_step <= 0 && !d->lever_hint && in_action_hit(GA_LEVER_DOWN)) {
+            d->lever_hint = 1;
+            game_msg(g, 0xFFFFD040, "Sm3: %s only takes power off - brake with the brake handle %s (%s less)", controls_key(GA_LEVER_DOWN),
+                     controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_LESS));
+        }
+        d->lever_step -= n;
+        if (in_action_hit(GA_LEVER_ZERO)) d->lever_step = 0;
+        n = repeat_steps(d, 2, GA_BRAKE_MORE, dt, 0.18f);
+        while (n-- > 0) {
+            if (d->valve == BV_POS_EMERG) break;
+            d->lever_step = 0;
+            d->brake_step++;
+        }
+        n = repeat_steps(d, 3, GA_BRAKE_LESS, dt, 0.18f);
+        while (n-- > 0) {
+            if (d->valve == BV_POS_EMERG) { d->valve = BV_POS_RUNNING; d->brake_step = RT_DUAL_BRAKE_STEPS; break; }
+            if (d->brake_step > 0) d->brake_step--;
+        }
+        if (in_action_hit(GA_BRAKE_RELEASE) || in_action_hit(GA_BRAKE_RUNNING)) {
+            if (d->valve == BV_POS_EMERG) { d->valve = BV_POS_RUNNING; d->brake_step = RT_DUAL_BRAKE_STEPS; }
+            else d->brake_step = 0;                                     /* "brakes off" */
+        }
+        if (in_action_hit(GA_EMERGENCY)) { d->valve = BV_POS_EMERG; d->lever_step = 0; d->brake_step = RT_DUAL_BRAKE_STEPS; }
+        d->lever_step = E_CLAMP(d->lever_step, 0, RT_DUAL_TRAC_NOTCHES);
+        d->brake_step = E_CLAMP(d->brake_step, 0, RT_DUAL_BRAKE_STEPS);
+        d->loco = 0.0f;
+    } else {
     d->lever_step += n;
     n = repeat_steps(d, 1, GA_LEVER_DOWN, dt, 0.12f);
     d->lever_step -= n;
@@ -239,6 +277,7 @@ void controls_from_keys(Game *g, float dt)
     if (in_action(GA_LOCO_RELEASE) >= 0.5f) d->loco -= dt * 0.8f;
     d->loco = E_CLAMP(d->loco, 0.0f, 1.0f);
     }
+    }
     /* switches */
     if (in_action_hit(GA_PANTO)) {
         d->panto = !d->panto;
@@ -272,6 +311,11 @@ void controls_apply(Game *g)
     Driver *d = &g->drv;
     RtControls *c = &g->ctl;
     c->lever = driver_lever(d);
+    c->brake_handle = 0.0f;
+    if (g->dual) {                                  /* T23: Sm3 notches -> the core's 0..1 handles */
+        c->lever = (float)d->lever_step / (float)RT_DUAL_TRAC_NOTCHES;
+        c->brake_handle = (float)d->brake_step / (float)RT_DUAL_BRAKE_STEPS;
+    }
     if (d->valve == BV_POS_RELEASE) c->brake_valve = RT_BV_RELEASE;
     else if (d->valve == BV_POS_RUNNING) c->brake_valve = RT_BV_RUNNING;
     else if (d->valve == BV_POS_LAP) c->brake_valve = RT_BV_LAP;
@@ -301,7 +345,14 @@ void controls_take_over(Game *g)
     float bd = 99.0f;
     d->lever_step = e_ftoi(c->lever * 10.0f);
     d->lever_step = E_CLAMP(d->lever_step, -10, 10);
-    if (g->comb) {                                  /* T17: Sm5: only RUNNING or EMERGENCY */
+    if (g->dual) {                                  /* T23: Sm3: nearest traction notch, brake rounded up (never less brake) */
+        d->valve = c->brake_valve == RT_BV_EMERGENCY ? BV_POS_EMERG : BV_POS_RUNNING;
+        d->lever_step = e_ftoi(E_MAXF(c->lever, 0.0f) * (float)RT_DUAL_TRAC_NOTCHES);
+        d->lever_step = E_CLAMP(d->lever_step, 0, RT_DUAL_TRAC_NOTCHES);
+        d->brake_step = (int)ceil(E_MAXF(c->brake_handle, 0.0f) * (float)RT_DUAL_BRAKE_STEPS - 0.05f);
+        d->brake_step = E_CLAMP(d->brake_step, 0, RT_DUAL_BRAKE_STEPS);
+        if (d->brake_step > 0) d->lever_step = 0;
+    } else if (g->comb) {                           /* T17: Sm5: only RUNNING or EMERGENCY */
         d->valve = c->brake_valve == RT_BV_EMERGENCY ? BV_POS_EMERG : BV_POS_RUNNING;
         d->lever_step = e_ftoi(c->lever * 10.0f);
         d->lever_step = E_CLAMP(d->lever_step, -10, 10);
@@ -329,7 +380,7 @@ void controls_take_over(Game *g)
     d->mb_pulse = 0;
 }
 
-int controls_help_lines(const char **lines, int max, int comb)
+int controls_help_lines(const char **lines, int max, int mode)
 {
     static char buf[24][96];
     typedef struct { int a, b; const char *what; } Row;
@@ -369,8 +420,26 @@ int controls_help_lines(const char **lines, int max, int comb)
         { GA_TIME_ACCEL, GA_AUTOPILOT, "time x1/x2/x4 / autopilot on-off" },
         { GA_PAUSE, GA_HELP, "pause menu (Help is there) / this list" },
         { GA_CAMERA, -1, "camera: cab / chase / side / trackside (arrows orbit + zoom)" } };
-    const Row *r = comb ? rowsC : rows;
-    int nr = comb ? (int)E_COUNT(rowsC) : (int)E_COUNT(rows);
+    /* T23: the Sm3 (dual handles) list */
+    static const Row rowsD[] = {
+        { GA_LEVER_UP, GA_LEVER_DOWN, "traction handle up / down (8 notches; A also releases the brake)" },
+        { GA_LEVER_ZERO, -1, "traction handle to 0 (coast; holding brake when stopped)" },
+        { GA_BRAKE_LESS, GA_BRAKE_MORE, "brake handle less / more (7 EP steps; M cuts traction)" },
+        { GA_BRAKE_RUNNING, GA_BRAKE_RELEASE, "brake handle released (0) / the same" },
+        { GA_EMERGENCY, -1, "EMERGENCY brake; K or 2 releases it after the stop" },
+        { GA_DOORS_LEFT, GA_DOORS_RIGHT, "open doors left / right (stopped at the mark)" },
+        { GA_DOORS_CLOSE, -1, "close doors (they close by themselves)" },
+        { GA_VIGIL, -1, "VIGILANCE: acknowledge when the TURVA lamp lights" },
+        { GA_JKV_ACK, GA_PERMIT, "JKV acknowledge (hold) / ask permission to pass red" },
+        { GA_HORN_HIGH, GA_HORN_LOW, "horn high / low" },
+        { GA_PANTO, GA_MAIN_BREAKER, "pantograph / main breaker" },
+        { GA_REV_FWD, GA_REV_BACK, "direction forward / back" },
+        { GA_SANDER, -1, "sander (hold)" },
+        { GA_TIME_ACCEL, GA_AUTOPILOT, "time x1/x2/x4 / autopilot on-off" },
+        { GA_PAUSE, GA_HELP, "pause menu (Help: page Sm3) / this list" },
+        { GA_CAMERA, -1, "camera: cab / chase / side / trackside (arrows orbit + zoom)" } };
+    const Row *r = mode == RT_CTRL_DUAL ? rowsD : (mode == RT_CTRL_COMBINED ? rowsC : rows);
+    int nr = mode == RT_CTRL_DUAL ? (int)E_COUNT(rowsD) : (mode == RT_CTRL_COMBINED ? (int)E_COUNT(rowsC) : (int)E_COUNT(rows));
     int i, n = 0;
     for (i = 0; i < nr && n < max && n < 24; i++) {
         if (r[i].b >= 0)

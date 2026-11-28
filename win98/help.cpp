@@ -14,16 +14,17 @@
 #include "rt_signal.h"
 #include "rt_jkv.h"
 
-enum { PIC_NONE, PIC_SPEEDO, PIC_SIGNALS, PIC_SIGNS, PIC_JKV, PIC_VIGIL, PIC_STOPS, PIC_PANEL, PIC_BALISE, PIC_SM5, PIC_COUNT };
-/* heights with A2's help.bmp; pic_h() gives the fallback heights without it (T17: 9 = the Sm5 desk) */
-static const float kPicH[PIC_COUNT] = { 0, 206, 170, 150, 222, 92, 132, 214, 132, 200 };
-static const float kPicH0[PIC_COUNT] = { 0, 206, 222, 150, 206, 92, 140, 214, 0, 200 };
+enum { PIC_NONE, PIC_SPEEDO, PIC_SIGNALS, PIC_SIGNS, PIC_JKV, PIC_VIGIL, PIC_STOPS, PIC_PANEL, PIC_BALISE, PIC_SM5, PIC_SM3,
+       PIC_COUNT };
+/* heights with A2's help.bmp; pic_h() gives the fallback heights without it (T17: 9 = the Sm5 desk, T23: 10 = Sm3) */
+static const float kPicH[PIC_COUNT] = { 0, 206, 170, 150, 222, 92, 132, 214, 132, 200, 200 };
+static const float kPicH0[PIC_COUNT] = { 0, 206, 222, 150, 206, 92, 140, 214, 0, 200, 200 };
 
 typedef struct HelpPage { const char *tab, *title, *text; } HelpPage;
 
 static const HelpPage s_pages[] = {
 { "Start", "Getting started (Aloitus)",
-"You drive a real InterCity train between Helsinki and Riihim\xE4ki (or a commuter Sm5 to Kerava: see the Sm5 page) on the real timetable. Stop at every station with the "
+"You drive a real InterCity train between Helsinki and Riihim\xE4ki or Lahti (or a commuter Sm5 to Kerava, or the Sm3 Pendolino to Lahti: see the Sm5 and Sm3 pages) on the real timetable. Stop at every station with the "
 "front of the train at the stop sign, open the doors, and leave on time. The train protection (JKV) and the signals keep "
 "you safe; this page is all you need for a first run.\n"
 "# Step by step\n"
@@ -58,7 +59,7 @@ static const HelpPage s_pages[] = {
 
 { "Keys", "Controls (Ohjaimet)",
 "All keys can be changed on the Settings page (Keys...). Hold a key to repeat where it makes sense. The Sm5 commuter "
-"train uses fewer keys: see the Sm5 page.\n"
+"train and the Sm3 Pendolino use fewer keys: see the Sm5 and Sm3 pages.\n"
 "# Driving\n"
 "|{leverUp} / {leverDown}|power lever up / down: + traction (ajo), - electric brake (s\xE4hk\xF6jarru)\n"
 "|{leverZero}|power lever to 0\n"
@@ -258,6 +259,51 @@ static const HelpPage s_pages[] = {
 "# JKV train data\n"
 "- The Sm5 is a fixed unit: on the JKV screen JL is 'Sm5' and PIT is the number of units (1 or 2). The braking data are "
 "stored in the unit, so there is no mass or brake weight to enter.\n" },
+
+{ "Sm3", "Pendolino Sm3 (kallistuvakorinen juna)",
+"The Sm3 Pendolino is VR's tilting express train: 6 cars, 159 m, 4 MW, 220 km/h. The S trains run Helsinki - Lahti on "
+"the oikorata (the direct line from Kerava), mostly at 200-220 km/h. Two units run together as a 318 m train.\n"
+"@10\n"
+"|1|JKV unit: the same texts and numbers as on the Sr2 and Sm5 (see the JKV page).\n"
+"|2|Info screen: clock and delay, next stop, metres to it and the door side, the time, score; last line the brake "
+"handle (JARRU n/7), PID\xC4TYSJARRU, the next restriction or the traction notch (VETO n/8).\n"
+"|3|Reverser (SUUNTA): {reverserFwd} forward, {reverserBack} back (stopped, traction at 0).\n"
+"|4|Traction handle (AJO, VETO side): {leverUp} one notch up, {leverDown} down, {leverZero} to 0. 8 notches.\n"
+"|5|Force (kN): right = traction, left = electric brake.\n"
+"|6|Line voltage (kV), 25 kV straight up.\n"
+"|7|Door lamps V A L O: left doors, doors open, L\xC4HT\xD6 (locked, ready), right doors.\n"
+"|8|Speedometer 0-260 with the red (permitted) and yellow (target) JKV LEDs and the digital speed.\n"
+"|9|MR / BP: main reservoir (red) and brake pipe (white; it stays at 5 bar, only the emergency brake empties it).\n"
+"|10|BC: brake cylinder pressure (bar, average of the train).\n"
+"|11|Lamps: PK, VIRR., EROTUS, H\xC4T\xC4, LUISTO, LIUKU, HIEKKA, TURVA, EP (air brake working), JKV, KALL. (green: "
+"tilting on) and K.VIKA (amber: tilt fault - normal speeds).\n"
+"|12|Brake handle (the automatic brake valve, right hand): 0 released, 7 EP steps, T full service, H emergency.\n"
+"|13|Emergency button ({emergency}).\n"
+"# Two handles: traction left, brake right\n"
+"|{leverUp} / {leverDown}|traction handle up / down (8 notches). {leverUp} with the brake on releases the brake first.\n"
+"|{brakeMore} / {brakeLess}|brake handle more / less (7 EP steps). {brakeMore} also puts the traction handle to 0.\n"
+"|{brakeRunning}|brake handle released (0)\n"
+"|{emergency}|emergency brake; after the stop {brakeLess} or {brakeRunning} releases it (the handle stays at full service)\n"
+"- The brake handle asks for a braking force: the electric brake (it feeds power back to the wire) gives what it can and "
+"the EP air brake fills in at once in every car. Step 7 = full service, about 0.9 m/s2: from 200 km/h that is 1.7 km - "
+"start early, the train is fast.\n"
+"- {leverDown} only takes power off. While the brake handle is on, traction is cut; release the brake, then power up.\n"
+"- At a standstill without traction the holding brake keeps the train still (PID\xC4TYSJARRU); power up and it lets go.\n"
+"# Tilting (kallistus)\n"
+"- In curves the car bodies lean inwards up to 8 degrees, so the passengers feel less of the curve and the train may "
+"run faster than a normal train: e.g. 210 km/h where a normal train is limited to 175, 200 where it is 160. The cab "
+"view leans with the train (Settings > Camera: Tilt camera).\n"
+"- The tilting speeds are NOT on the lineside signs: the signs show the normal train speeds. The JKV knows the tilting "
+"speeds and shows them with the red LED (KR% 50 in the JKV train data = tilting on). Drive by the JKV, not by the signs.\n"
+"- KALL. (green) = tilting speeds in use. The tilt works above 70 km/h in canted curves only.\n"
+"# Tilt failure\n"
+"- If the tilt system fails, K.VIKA (amber) lights and the JKV switches to the normal train speeds AT ONCE: the red LED "
+"drops, maybe below your speed. Brake straight away: a few km/h over it gives a warning and a JKV brake, far over it "
+"(e.g. 170 km/h in a 140 curve) a JKV emergency brake.\n"
+"- Practice it: tick \"Practice: tilt system failed\" on the JKV train data screen. The whole run then has the normal "
+"speeds; the timetable is tighter.\n"
+"# JKV train data\n"
+"- The Sm3 is a fixed unit: JL 'Sm3', PIT = units (1 or 2), KR% 50 (tilting). KR% 0 = drive as a normal train.\n" },
 };
 #define NPAGES ((int)E_COUNT(s_pages))
 
@@ -355,8 +401,10 @@ static void layout(int p)
     const char *t = s_pages[p].text;
     char raw[1200], ex[1400];
     s_nl = 0;
-    /* T17: only one desk is loaded: the Sm5 page shows the Sm5 desk, the Sr2 desk pictures need the Sr2 desk */
-    if (strstr(t, "@9")) panel_set_desk(DESK_SM5);
+    /* T17: only one desk is loaded: the Sm5 page shows the Sm5 desk, the Sr2 desk pictures need the Sr2 desk (T23: the
+       Sm3 page the Sm3 desk; "@10" is tested first: it contains "@1") */
+    if (strstr(t, "@10")) panel_set_desk(DESK_SM3);
+    else if (strstr(t, "@9")) panel_set_desk(DESK_SM5);
     else if (strstr(t, "@5") || strstr(t, "@7") || (!s_help.ok && (strstr(t, "@1") || strstr(t, "@4")))) panel_set_desk(DESK_SR2);
     /* key column as wide as the widest key text of this page (+ gap), at most KEYW */
     s_keyw = 30.0f;
@@ -443,6 +491,13 @@ static void demo_state(RtSimState *st, int which)
         st->brake_demand = 0.4f; st->bc_avg_bar = 1.6f; st->bp_bar = 5.0f; st->mr_bar = 9.0f; st->ctrl_mode = 1;
         st->s_front_mm = 9100000;
         break;
+    case PIC_SM3:                                   /* T23: A7's mock-up: Pendolino to Lahti at 200, NOP.RAJ. 160 ahead */
+        st->speed_kmh = 200.0f; st->jkv_permitted_kmh = 220.0f; st->jkv_cause = RT_JKV_CAUSE_NOPRAJ;
+        st->jkv_target_kmh = 160.0f; st->jkv_target_dist_mm = 1850000; st->jkv_sig_known = RT_JKV_SIG_KNOWN;
+        st->force_kn = 112.0f; st->te_kn = 112.0f; st->line_kv = 25.6f; st->mr_bar = 9.4f; st->bp_bar = 5.0f;
+        st->ctrl_mode = 2; st->tilt_train = 1; st->tilt_ok = 1; st->tilt_on = 1; st->tilt_deg = 3.0f;
+        st->s_front_mm = 48300000;
+        break;
     default:
         st->speed_kmh = 96.0f; st->jkv_permitted_kmh = 120.0f; st->jkv_cause = RT_JKV_CAUSE_NOPRAJ;
         st->jkv_target_kmh = 80.0f; st->jkv_target_dist_mm = 900000; st->force_kn = 120.0f;
@@ -457,7 +512,8 @@ static void desk_crop(int which, int rx, int ry, int rw, int rh, float x, float 
     RtSimState st;
     demo_state(&st, which);
     memset(&s_dg.ctl, 0, sizeof(s_dg.ctl));
-    s_dg.ctl.lever = which == PIC_PANEL ? 0.4f : (which == PIC_SM5 ? -0.4f : 0.3f);
+    s_dg.ctl.lever = which == PIC_PANEL ? 0.4f : (which == PIC_SM5 ? -0.4f : (which == PIC_SM3 ? 0.375f : 0.3f));
+    s_dg.ctl.brake_handle = 0.0f;
     s_dg.te_max_kn = 0.0f;
     s_dg.ctl.brake_valve = RT_BV_RUNNING;
     s_dg.accel = 1;
@@ -621,6 +677,7 @@ static int draw_pic_a2(int id, float y, float blink)
         }
         return 1;
     case PIC_SM5: return 0;                         /* T17: drawn by draw_pic (own callouts) */
+    case PIC_SM3: return 0;                         /* T23: the same */
     case PIC_PANEL: {
         float sc = CW / 800.0f;
         desk_crop(PIC_PANEL, 0, 0, 800, 200, CX0, y, sc, blink);
@@ -650,6 +707,30 @@ static void draw_pic(int id, float y, float blink)
         }
         desk_crop(PIC_SM5, 0, 0, 800, 200, CX0, y, sc, blink);
         for (i = 0; i < 11; i++) {
+            float x = CX0 + mk[i].x * sc, yy = y + mk[i].y * sc;
+            if (s_help.ok) badge(mk[i].n, x, yy);
+            else {
+                char t[4];
+                e_snprintf(t, (int)sizeof(t), "%d", mk[i].n);
+                ui_disc(x, yy, 9.0f, 0xFFFFD020);
+                ui_text(&g_fSmall, x, yy - 7.0f, 0xFF000000, 1, t);
+            }
+        }
+        break;
+    }
+    case PIC_SM3: {                                 /* T23: the Sm3 desk with numbered callouts */
+        static const struct { int n; float x, y; } mk[13] = {
+            { 1, 69, 12 }, { 2, 215, 8 }, { 3, 166, 112 }, { 4, 266, 120 }, { 5, 390, 12 }, { 6, 304, 120 }, { 7, 397, 104 },
+            { 8, 430, 14 }, { 9, 620, 10 }, { 10, 792, 10 }, { 11, 614, 136 }, { 12, 690, 166 }, { 13, 762, 160 } };
+        float sc = CW / 800.0f;
+        int i;
+        if (panel_desk() != DESK_SM3) {
+            ui_rect(CX0, y, CW, 190.0f, 0xFF202830);
+            ui_text(&g_fMed, CX0 + CW * 0.5f, y + 86.0f, 0xFFFF9060, 1, "(the Sm3 desk art data\\art\\panel_sm3.bmp is missing)");
+            break;
+        }
+        desk_crop(PIC_SM3, 0, 0, 800, 200, CX0, y, sc, blink);
+        for (i = 0; i < 13; i++) {
             float x = CX0 + mk[i].x * sc, yy = y + mk[i].y * sc;
             if (s_help.ok) badge(mk[i].n, x, yy);
             else {

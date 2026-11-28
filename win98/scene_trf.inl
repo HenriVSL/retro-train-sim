@@ -456,7 +456,9 @@ static void draw_traffic(const Game *g, s32 v0, s32 v1)
     if (s_outside) {                                   /* our own train */
         if (!s_ownBuilt) { own_build(&s_ownGc, g); s_ownBuilt = 1; }
         s_cpMode = CP_PATH;
+        s_consRoll = st->tilt_train ? st->tilt_deg : 0.0f;   /* T23: the Sm3 car bodies lean into the curve */
         draw_consist(&s_ownGc, st->s_front_mm, st->s_front_mm - st->s_rear_mm, v0, v1, 1);
+        s_consRoll = 0.0f;
     }
     s_cpMode = CP_PATH;
 }

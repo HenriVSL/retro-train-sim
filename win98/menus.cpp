@@ -40,12 +40,27 @@ static void hhmm(char *out, int n, s32 t)
 }
 
 /* ---------------------------------------------------------------- service list */
-enum { F_ALL, F_IC, F_K, F_COUNT };
-static const char *const kFilter[F_COUNT] = { "All services", "InterCity (Sr2)", "Commuter (Sm5)" };
+/* T23: filter tabs All / InterCity (both routes) / Commuter / Pendolino; groups SVG_* (game.h) by line and route */
+enum { F_ALL, F_IC, F_K, F_S, F_COUNT };
+static const char *const kFilter[F_COUNT] = { "All services", "InterCity (Sr2)", "Commuter (Sm5)", "Pendolino (Sm3)" };
+static const char *const kGroup[SVG_COUNT] = {
+    "INTERCITY  -  Sr2 locomotive + coaches, Helsinki - Riihim\xE4ki",
+    "COMMUTER K  -  Sm5 electric unit, Helsinki - Kerava",
+    "PENDOLINO S  -  Sm3 tilting train, Helsinki - Lahti (oikorata)",
+    "INTERCITY  -  Sr2 locomotive + coaches, Helsinki - Lahti (oikorata)" };
 static const SvcInfo *s_svc;
 static int s_n, s_sel, s_filter, s_free, s_top;
 
-static int shown(int i) { return s_filter == F_ALL || (s_filter == F_IC) == !s_svc[i].commuter; }
+static int shown(int i)
+{
+    int gr = s_svc[i].group;
+    switch (s_filter) {
+    case F_IC: return gr == SVG_IC_RI || gr == SVG_IC_LH;
+    case F_K: return gr == SVG_K;
+    case F_S: return gr == SVG_S;
+    }
+    return 1;
+}
 
 int svclist_last(const SvcInfo *svc, int n)
 {
@@ -82,7 +97,8 @@ static void consist_short(const SvcInfo *si, char *out, int n)
 {
     const char *p = strchr(si->comp, '(');
     int k = p ? atoi(p + 1) : 0;
-    if (si->commuter) e_snprintf(out, n, "%s x%d", si->lead[0] ? si->lead : "Sm5", k > 0 ? k : 1);
+    if (si->pendolino) e_snprintf(out, n, "%s x%d", si->lead[0] ? si->lead : "Sm3", k > 0 ? k : 1);
+    else if (si->commuter) e_snprintf(out, n, "%s x%d", si->lead[0] ? si->lead : "Sm5", k > 0 ? k : 1);
     else if (!e_stricmp(si->lead, "Edo")) e_snprintf(out, n, "Sr2 + %d coaches, push-pull", k);
     else e_snprintf(out, n, "Sr2 + %d coaches", k);
 }
@@ -123,13 +139,13 @@ void svclist_draw(void)
     float y, bottom = (float)SCR_H - 52.0f, tx;
     char t[160], c[64], a[16], b[16];
     /* row list: header (-1 - group) or service index */
-    int rows[GAME_MAX_SVC + 2];
-    for (g = 0; g < 2; g++) {
+    int rows[GAME_MAX_SVC + SVG_COUNT];
+    for (g = 0; g < SVG_COUNT; g++) {
         int any = 0;
-        for (i = 0; i < s_n; i++) if (shown(i) && s_svc[i].commuter == g) any = 1;
+        for (i = 0; i < s_n; i++) if (shown(i) && s_svc[i].group == g) any = 1;
         if (!any) continue;
         rows[nrows++] = -1 - g;
-        for (i = 0; i < s_n; i++) if (shown(i) && s_svc[i].commuter == g) { if (i == s_sel) selRow = nrows; rows[nrows++] = i; }
+        for (i = 0; i < s_n; i++) if (shown(i) && s_svc[i].group == g) { if (i == s_sel) selRow = nrows; rows[nrows++] = i; }
     }
     /* scroll so that the selected row is visible */
     if (selRow < s_top) s_top = selRow > 0 && rows[selRow - 1] < 0 ? selRow - 1 : selRow;
@@ -154,13 +170,17 @@ void svclist_draw(void)
     ui_rect(LIST_X - 4.0f, LIST_Y - 6.0f, LIST_W + 8.0f, bottom - LIST_Y + 8.0f, 0xA0000000);
     y = LIST_Y;
     if (!s_n) ui_text(&g_fMed, LIST_X + 10.0f, y, 0xFFFF6060, 0, "No services found in data\\services");
+    if (s_top > 0) ui_text(&g_fSmall, LIST_X + LIST_W - 4.0f, LIST_Y - 20.0f, 0xFFFFD040, 2, "more above (Up)");   /* T23 */
     for (row = s_top; row < nrows; row++) {
         int r = rows[row];
         float h = r < 0 ? HEAD_H : ROW_H;
-        if (y + h > bottom) { ui_text(&g_fSmall, LIST_X + LIST_W, bottom - 12.0f, 0xFFFFD040, 2, "more (Down)"); break; }
+        if (y + h > bottom) {
+            ui_rect(LIST_X + LIST_W - 150.0f, bottom - 14.0f, 150.0f, 14.0f, 0xC0000000);
+            ui_text(&g_fSmall, LIST_X + LIST_W - 4.0f, bottom - 13.0f, 0xFFFFD040, 2, "more below (Down)");
+            break;
+        }
         if (r < 0) {
-            ui_text(&g_fMed, LIST_X + 6.0f, y + 4.0f, 0xFFFFD040, 0, r == -1 ? "INTERCITY  -  Sr2 locomotive + coaches, Helsinki - Riihim\xE4ki" :
-                                                                   "COMMUTER K  -  Sm5 electric unit, Helsinki - Kerava");
+            ui_text(&g_fMed, LIST_X + 6.0f, y + 4.0f, 0xFFFFD040, 0, kGroup[(-1 - r) % SVG_COUNT]);
             ui_rect(LIST_X + 6.0f, y + 22.0f, LIST_W - 12.0f, 1.0f, 0x80FFD040);
         } else {
             const SvcInfo *si = &s_svc[r];
@@ -187,7 +207,7 @@ void svclist_draw(void)
         dy += 6.0f;
         e_snprintf(t, (int)sizeof(t), "%s %s", si->line[0] ? si->line : si->kind, si->train);
         ui_text(&g_fBig, dx + 6.0f, dy, 0xFFFFFFFF, 0, t);
-        ui_text(&g_fMed, dx + dw - 4.0f, dy + 6.0f, 0xFFB0C0D0, 2, si->commuter ? "commuter (l\xE4hijuna)" : "InterCity");
+        ui_text(&g_fMed, dx + dw - 4.0f, dy + 6.0f, 0xFFB0C0D0, 2, si->pendolino ? "Pendolino" : (si->commuter ? "commuter (l\xE4hijuna)" : "InterCity"));
         dy += 30.0f;
         hhmm(a, (int)sizeof(a), si->dep);
         hhmm(b, (int)sizeof(b), si->arr);
@@ -206,7 +226,8 @@ void svclist_draw(void)
         e_snprintf(t, (int)sizeof(t), "Train length %d m, %d stops after %s", (int)si->len_m, si->n_stops, si->from);
         ui_text(&g_fSmall, dx + 6.0f, dy, 0xFFB0C0D0, 0, t);
         dy += 15.0f;
-        if (si->commuter) e_strlcpy(t, "Cab: Sm5 - one controller for power and brake", (int)sizeof(t));
+        if (si->pendolino) e_strlcpy(t, "Cab: Sm3 - power lever + brake handle, tilting", (int)sizeof(t));
+        else if (si->commuter) e_strlcpy(t, "Cab: Sm5 - one controller for power and brake", (int)sizeof(t));
         else if (!e_stricmp(si->lead, "Edo")) e_strlcpy(t, "Cab: Edo cab car (push-pull), Sr2 controls", (int)sizeof(t));
         else e_strlcpy(t, "Cab: Sr2 - power lever, brake valve, loco brake", (int)sizeof(t));
         ui_text(&g_fSmall, dx + 6.0f, dy, 0xFF90D0FF, 0, t);
@@ -541,7 +562,7 @@ void credits_draw(void)
 {
     static const struct { int f; u32 c; const char *t; } L[] = {
         { 2, 0xFFFFD040, "RATA " RATA_VERSION },
-        { 1, 0xFFE0E6EC, "Finnish train driver simulator for Windows 98 - Helsinki - Riihim\xE4ki - Kerava" },
+        { 1, 0xFFE0E6EC, "Finnish train driver simulator for Windows 98 - Helsinki - Riihim\xE4ki, Kerava and Lahti" },
         { 0, 0, "" },
         { 1, 0xFFFFD040, "Railway data" },
         { 3, 0xFFFFFFFF, "Source: Fintraffic / digitraffic.fi, license CC 4.0 BY" },
@@ -555,12 +576,12 @@ void credits_draw(void)
         { 3, 0xFFC8D0D8, "Engine: the workshop's own Direct3D 6 engine (from its earlier games), built with Visual C++ 6.0 on Windows 98." },
         { 3, 0xFFC8D0D8, "Sim core (physics, air brakes, JKV, signalling, service, scoring, autopilot), route baker, cab desks, 3D models," },
         { 3, 0xFFC8D0D8, "world art, help pictures and every sound: written and generated for Rata (Python generators, no samples)." },
-        { 3, 0xFFC8D0D8, "Real-world references: Finnish railway rules, the VR Sr2 and HSL Sm5 cabs (photos only for the look)." },
+        { 3, 0xFFC8D0D8, "Real-world references: Finnish railway rules, the VR Sr2, HSL Sm5 and VR Sm3 cabs (photos only for the look)." },
         { 3, 0xFFC8D0D8, "UI text uses the Windows system fonts (Arial, Courier New, Tahoma)." },
         { 0, 0, "" },
         { 1, 0xFFFFD040, "Licence" },
         { 3, 0xFFC8D0D8, "Code: MIT licence. Data: CC BY 4.0 (Fintraffic). See the README." },
-        { 3, 0xFFC8D0D8, "Not affiliated with Fintraffic, VR, HSL or Stadler." } };
+        { 3, 0xFFC8D0D8, "Not affiliated with Fintraffic, VR, HSL, Stadler or Alstom." } };
     int i;
     float y = 40.0f;
     ui_begin(SCR_W, SCR_H);

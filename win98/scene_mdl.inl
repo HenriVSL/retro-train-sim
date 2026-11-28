@@ -376,6 +376,20 @@ static Vec3 rail_at(s32 s)
 enum { CP_PATH = 0, CP_LANE, CP_LAT };
 static int   s_cpMode, s_cpMiss;
 static float s_consBoxD = -1.0f;            /* T14: box distance for the next draw_consist calls (< 0 = ghostBoxDist) */
+static float s_consRoll;                    /* T23: body roll of the next draw_consist calls (deg, + = leans left of +s) */
+
+/* T23: lean a vehicle body by `deg` about its long axis through a pivot 1.2 m above the rail (the tilt bolster height,
+   [GUESS]); sigma = +1 when the model's +Z runs along +s (then the model's +X is the path's right), -1 when reversed */
+static void xf_roll(Mat4 *xf, float deg, int sigma)
+{
+    float r = E_DEG2RAD(deg), c = (float)cos(r), sn = (float)sin(r) * (float)sigma, hp = 1.2f;
+    Vec3 x = v3(xf->m[0][0], xf->m[0][1], xf->m[0][2]), y = v3(xf->m[1][0], xf->m[1][1], xf->m[1][2]), x2, y2;
+    x2 = v3_add(v3_scale(x, c), v3_scale(y, sn));
+    y2 = v3_sub(v3_scale(y, c), v3_scale(x, sn));
+    xf->m[3][0] += hp * (y.x - y2.x); xf->m[3][1] += hp * (y.y - y2.y); xf->m[3][2] += hp * (y.z - y2.z);
+    xf->m[0][0] = x2.x; xf->m[0][1] = x2.y; xf->m[0][2] = x2.z;
+    xf->m[1][0] = y2.x; xf->m[1][1] = y2.y; xf->m[1][2] = y2.z;
+}
 static float s_cpLat;                       /* CP_LAT: metres, + = left (like RtObject.lateral_mm) */
 static int   lane_at(s32 s, float *latLeft, float *dz);      /* scene_trf.inl */
 static float snap_dz(Vec3 pRel, float maxD);                 /* scene_trf.inl: height of the nearest VTRK track */
@@ -493,6 +507,7 @@ static void draw_consist(const GCons *c, s32 front, s32 len, s32 v0, s32 v1, int
             d = v3_norm(d);
             org = v3_sub(pr, v3_scale(d, M->bogR));
             xf_make(&xf, org, d);
+            if (s_consRoll > 0.05f || s_consRoll < -0.05f) xf_roll(&xf, s_consRoll, sigma);
             if (mdl_draw(id, &xf, NULL)) {
                 if (j == 0) ghost_lamps(id, &xf, 1, rev);
                 if (last) ghost_lamps(id, &xf, 0, rev);

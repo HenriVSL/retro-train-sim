@@ -438,6 +438,13 @@ if the data has it, else derived by a documented rule) used when the consist til
   EP/JKV/KALL./K.VIKA, brake valve slot) + `sm3.bmp`; names `ART_PANEL_SM3_*`, `ART_DIAL_*_SM3`, `ART_SM3_*`,
   `ART_LAMP_SM3_*` (appended; older sheets/header lines unchanged). Docs + photo sources: ART_NOTES "Sm3 desk";
   previews `art/preview/mockup_sm3.png`, `panel_sm3.png`, `sm3.png`.
-- [ ] **T23 Front end** (after wave 1): Sm3 cab, tilt camera roll in curves, multi-route service list, Help page.
+- [x] **T23 Front end** (after wave 1): Sm3 cab, tilt camera roll in curves, multi-route service list, Help page.
+  Done 2026-11-29: A7's Sm3 desk with every instrument (KALL. / K.VIKA), dual handles (A/Z 8 notches, K/M 7 EP steps,
+  M cuts traction, Backspace emergency), Sm3 F1 list + Help page "Sm3", practice tilt failure on the JKV screen
+  (`-tiltfail`); cab camera rolls with the cant (every train, 0.5 share) + the Sm3 tilt (Settings > Camera "Tilt camera
+  with the train"), tilted sky / haze, Sm3 bodies lean in outside views; service list grouped by line / route (IC
+  HKI-RI, K, S HKI-LH, IC HKI-LH; filters All / IC / Commuter / Pendolino; game.cpp's "any line = commuter" fixed).
+  VM A 800x600 low: Sm3 58.4 fps on the oikorata and in the Lahti curves, 40 at the Helsinki 16:14 start (traffic; 53
+  without). FRONTEND.md T23, shots `docs/shots_t23/`, guide `playtest/m4/PLAYTEST_1.1.md`.
 - [x] 1.0 published 2026-11-28: https://github.com/HenriVSL/retro-train-sim (release v1.0, installer + zip). TODO before 1.1 release: merge branch release-1.0 into main (README, licences, defaults, credits).
 - [x] **T24 Data**: T21 ghost rules (junction clamp, passing loops) enabled for all 15 services (`routebake.py` defaults). `.rrp` identical; `.svc` ghost lists changed for ic93/183/142/151/80/86 only (counts 14/10/12/15/19/15 -> 14/10/12/16/18/14), autopilot scores unchanged, new hashes in PHYSICS section 6 and docs/runs. `rt_tests` 454 passed, 0 failed (2026-11-28).
