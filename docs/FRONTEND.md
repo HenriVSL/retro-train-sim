@@ -515,6 +515,32 @@ the core event `RT_EV_TRACTION_BLOCKED`, T8). After a stop the JKV unit shows `O
 the next signal (T8). Play-test start: `play.bat` in the project root (fullscreen; switches pass through), guide
 `playtest/m2/PLAYTEST_M2.md`.
 
+## T25: stop status at stops, brake-step hint, end-of-run wording (2026-11-29)
+Play-test 1.1 (T40, S 9): standing 63 m short at Tikkurila the stop was never made (core fix: docs/SERVICE.md 2) and
+"the game never tells" what to do. `game_stop_status()` (game.cpp, Windows-free) gives one line + colour while the
+train stands with a service running; `main.cpp` draws it as a banner centred at the bottom of the 3D view (above the
+outside HUD in outside views) and `stop_status_popup()` shows it once as a pop-up when it changes (driver only; the
+arrival, ready and green-signal events already have their own pop-ups):
+| state | line |
+|---|---|
+| RUN, misplaced at the next stop's platform (`rt_service_misplaced`) | "Stop not made: drive 63 m forward to the stop mark (board 4), then open the doors" (BACK when past; "close the doors (W), ..." if open) |
+| RUN, doors open | "Doors open, but this is not your stop: close them (W)" |
+| STOPPED | "Tikkurila: open the doors on the RIGHT (E)"; doors open on the wrong side: "Wrong doors: close them (W), then open the RIGHT side (E)" |
+| DWELL, doors open | "Doors open - departure 16:31 (in 1:20); the doors close by themselves" |
+| DWELL, closing | Sr2: "Doors closing - waiting for the conductor (departure 16:31)"; EMUs: "Doors closing - departure 16:31 (in 0:12)" |
+| READY | "Ready - wait for the green signal (departure 16:31, in 0:08)"; green and at most 5 s early: "Green: depart now (power up: A)" |
+| technical stop / terminus | "Technical stop: wait - departure ..." / "Lahti: terminus - passengers are leaving, the service ends shortly" |
+The board name comes from the STOP_MARK object at the mark (aux = hundreds of metres, P, or "the 2-unit mark" for a
+formation mark). Door refusals: `RT_DREF_PLACE` repeats the "Stop not made" line; busy now says "already open (W closes
+them)" or "closing, wait a moment". Help "Stops" page: "If you stop short".
+**Brake-step hint** (S 9 into Lahti braked with 1 of 7 EP steps; the JKV warned, alarmed and braked twice): once per
+session on an Sm3 / Sm5, when a JKV warning (or worse) or the aid's brake point comes while the brake demand is under
+30 %: "Brake harder: each M press is one step of 7 - for a big slow-down use 3-4 steps (M M M)" (Sm5: "one 10 % step").
+Same advice on the Sm3 and Sm5 Help pages. The Sr2's "electric brake is gentle" hint stays off for COMBINED / DUAL.
+**End of the run:** a JKV Seis target (OPASTIN / SEIS / VARATTU) beyond the final stop's mark pops up "Lahti is the end
+of this run: stop at the platform; the signal after it stays red" instead of "signal ahead shows STOP (maybe a train
+ahead)". Shots `docs/shots_t25/`.
+
 ## Switches (`rata.exe ...`)
 `-window`, `-svc ID` (id or file prefix, e.g. `ic93`; skips the menu), `-free` (free run on that path), `-nojkvscreen`,
 `-autopilot`, `-accel 1|2|4`, `-skip S` (fast-forward S sim seconds with the autopilot before the first frame: IC 93
@@ -523,7 +549,9 @@ whole service in ~40 s on VM A), `-bench N` (autopilot, 2 s warm-up, then N s; r
 `-exitafter S`, `-nocap` (no pacing, measurements), `-ini FILE`, `-log N`, `-logfile NAME`, `-flush`; T10: `-res W H`,
 `-art2x 0|1|auto`, `-helppage N`, `-options`; T14: `-camera N`, `-notraffic`, `-testoncoming D`, `-testparked`, `-shotpass`,
 `-gallery N [-galleryq 0|1] [-galleryangle R]`; T20: `-galleryshots [-galleryzooms Z1,Z2,..] [-shotname P]`; T23: `-tiltfail`
-(practice tilt failure of an Sm3 at the start), `-svcsel ID` (with `-svclist`; `-svcfilter 3` = Pendolino).
+(practice tilt failure of an Sm3 at the start), `-svcsel ID` (with `-svclist`; `-svcfilter 3` = Pendolino); T25: `-stopshort D` (with
+`-skip`, Sm3 / Sm5: the autopilot until D m before the next stop mark, then full service brake and one door-key press:
+a driver who stopped short).
 Logs: `rata.log` (boot, art, session, every core event with clock / s / speed, a `drive:` state line every 10 s sim,
 messages, permits, the report card).
 

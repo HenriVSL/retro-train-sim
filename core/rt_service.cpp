@@ -17,6 +17,7 @@ void rt_service_defaults(RtSvcConfig *c)
     c->plat_tol_mm = 2000;
     c->missed_margin_mm = 5000;
     c->clear_request_mm = 400000;
+    c->arrive_short_mm = 80000;      /* T25 */
 }
 
 void rt_service_defaults_emu(RtSvcConfig *c)
@@ -152,6 +153,45 @@ static int coaches_on_platform(const RtSim *sim, const RtSvcStop *st)
     return cf <= st->plat_s1 + s->cfg.plat_tol_mm && cr >= st->plat_s0 - s->cfg.plat_tol_mm;
 }
 
+/* T25: placed for commercial stop st (mark mk): the front no more than arrive_short_mm short of the mark and the
+   passenger part on the platform (a passenger part longer than the platform: its front coach on the platform) */
+static int placed_ok(const RtSim *sim, const RtSvcStop *st, s32 mk)
+{
+    const RtServiceState *s = &sim->service;
+    s32 front = sim->train.s_front, cf, plen, tol = s->cfg.plat_tol_mm;
+    if (st->plat_s1 <= st->plat_s0 || front < mk - s->cfg.arrive_short_mm) return 0;
+    if (coaches_on_platform(sim, st)) return 1;
+    plen = s->coach_rear_off - s->coach_front_off;
+    if (plen <= st->plat_s1 - st->plat_s0 + 2 * tol) return 0;
+    cf = front - s->coach_front_off;
+    return cf <= st->plat_s1 + tol && cf >= st->plat_s0;
+}
+
+int rt_service_misplaced(const RtSim *sim, s32 *drive_mm)
+{
+    const RtServiceState *s = &sim->service;
+    const RtSvcStop *st;
+    s32 front = sim->train.s_front, rear, mk, d, cf, cr, tol;
+    if (drive_mm) *drive_mm = 0;
+    if (!s->active || !s->svc || s->phase != RT_SVP_RUN || s->cur < 1 || s->cur >= (s32)s->svc->n_stop) return 0;
+    st = &s->svc->stop[s->cur];
+    tol = s->cfg.plat_tol_mm;
+    if (st->kind != RT_STOP_COMMERCIAL || st->plat_s1 <= st->plat_s0) return 0;
+    rear = front - sim->train.len_mm;
+    if (front < st->plat_s0 - tol || rear > st->plat_s1 + tol) return 0;      /* not at this platform */
+    mk = rt_service_stop_s(sim, s->cur);
+    if (placed_ok(sim, st, mk)) return 0;
+    d = mk - front;
+    if (d > -1000 && d < 1000) {         /* at the mark but still not placed (data): the shortest move that fits */
+        cf = front - s->coach_front_off;
+        cr = front - s->coach_rear_off;
+        if (cf > st->plat_s1 + tol) d = st->plat_s1 - cf;
+        else if (cr < st->plat_s0 - tol) d = st->plat_s0 - cr;
+    }
+    if (drive_mm) *drive_mm = d;
+    return 1;
+}
+
 /* the stop whose platform the coaches stand on (any stop row of the service, incl. passes), -1 = none */
 static s32 platform_here(const RtSim *sim)
 {
@@ -171,6 +211,12 @@ static void door_release(RtSim *sim, int side)
     int side_ok;
     if (s->doors != RT_DOORS_CLOSED) { rt_evq_push(&sim->evq, RT_EV_SVC_DOORS_REFUSED, RT_DREF_BUSY); return; }
     if (sim->train.v != 0.0f) { rt_evq_push(&sim->evq, RT_EV_SVC_DOORS_REFUSED, RT_DREF_MOVING); return; }
+    /* T25: at the next stop's platform but not placed for the stop: refuse and say where to go (was: the doors
+       opened with a "released before stopping at the stop mark" penalty and the stop could never be made) */
+    if (rt_service_misplaced(sim, &s->place_mm)) {
+        rt_evq_push(&sim->evq, RT_EV_SVC_DOORS_REFUSED, RT_DREF_PLACE);
+        return;
+    }
     here = platform_here(sim);
     s->door_ok = 0;
     if (here < 0) {
@@ -333,9 +379,9 @@ void rt_service_post(RtSim *sim)
         mk = rt_service_stop_s(sim, s->cur);
         switch (s->phase) {
         case RT_SVP_RUN:
-            if (!moving && front >= mk - s->cfg.arrive_window_mm &&
-                (st->kind == RT_STOP_TECHNICAL ? front <= mk + s->cfg.arrive_window_mm
-                                               : coaches_on_platform(sim, st))) {
+            if (!moving && (st->kind == RT_STOP_TECHNICAL ?
+                            front >= mk - s->cfg.arrive_window_mm && front <= mk + s->cfg.arrive_window_mm :
+                            placed_ok(sim, st, mk))) {           /* T25: C stops up to arrive_short_mm short */
                 s->phase = RT_SVP_STOPPED;
                 s->arr_clock = (s32)sim->clock_s;
                 s->arr_sub = s->sub;

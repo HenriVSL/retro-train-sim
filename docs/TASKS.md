@@ -448,3 +448,19 @@ if the data has it, else derived by a documented rule) used when the consist til
   without). FRONTEND.md T23, shots `docs/shots_t23/`, guide `playtest/m4/PLAYTEST_1.1.md`.
 - [x] 1.0 published 2026-11-28: https://github.com/HenriVSL/retro-train-sim (release v1.0, installer + zip). TODO before 1.1 release: merge branch release-1.0 into main (README, licences, defaults, credits).
 - [x] **T24 Data**: T21 ghost rules (junction clamp, passing loops) enabled for all 15 services (`routebake.py` defaults). `.rrp` identical; `.svc` ghost lists changed for ic93/183/142/151/80/86 only (counts 14/10/12/15/19/15 -> 14/10/12/16/18/14), autopilot scores unchanged, new hashes in PHYSICS section 6 and docs/runs. `rt_tests` 454 passed, 0 failed (2026-11-28).
+- [x] **T25 Stuck at a stop** (play-test 1.1 on the T40, S 9 at Tikkurila: "When should I leave? Game never tells and
+  light stays red"; front 15980.0 m, mark 16042.953 m = 63 m short, fully on the platform). Done 2026-11-29. **Root
+  cause:** the arrival window was 50 m before the mark, so the train never "arrived"; the door release then took the
+  "doors before stopping at the stop mark" path (-60, doors open, stop not made), so no dwell, no `depart_request`
+  and the exit signal stayed Seis; nothing told the driver. **Core:** `arrive_short_mm` 80 m for C stops (passenger
+  part on the platform; longer than the platform: front coach on it), the mark distance scored as before (0 accuracy
+  points beyond 25 m); badly placed at the next stop's platform -> release refused `RT_DREF_PLACE` (no penalty) +
+  `rt_service_misplaced()` distance; NOT_STOP text no longer claims "before stopping". Autopilot hashes and report
+  cards of all 15 services unchanged. Tests `core/tests/test_t25.cpp` (22). **Front end:** stop-status banner at the
+  bottom of the view (`game_stop_status()`: "Stop not made: drive 63 m forward to the stop mark (board 4), then open
+  the doors", "Doors open - departure 16:31 (in 1:20)", "Doors closing - waiting for the conductor", "Ready - wait
+  for the green signal", "Green: depart now"...), one pop-up per change, clearer door refusals ("already open (W
+  closes them)"), Help "Stops" page "if you stop short". Added on request (S 9 into Lahti): one-time "Brake harder:
+  each M press is one step of 7" hint for Sm3 / Sm5 (JKV warning or aid brake point with brake demand < 30 %), Help
+  Sm3 / Sm5 brake-step advice, and "Lahti is the end of this run: stop at the platform; the signal after it stays
+  red" for a Seis target beyond the final stop. Docs SERVICE.md 2, FRONTEND.md T25, shots `docs/shots_t25/`.

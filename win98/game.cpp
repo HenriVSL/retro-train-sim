@@ -359,6 +359,138 @@ const char *game_accel_block(const Game *g)
     return NULL;
 }
 
+/* T25: the stop mark board the train stops at ("board 4", "board P", "the 2-unit mark") for stop k */
+static const char *stop_board(const Game *g, int k)
+{
+    static char b[32];
+    const RtPath *p = &g->path;
+    s32 mk = rt_service_stop_s(g->sim, k);
+    u32 o;
+    e_strlcpy(b, "the stop mark", (int)sizeof(b));
+    for (o = rt_path_first_obj(p, mk - 1000); o < p->n_obj && p->obj[o].s <= mk + 1000; o++) {
+        const RtObject *ob = &p->obj[o];
+        if (ob->type != RT_OBJ_STOP_MARK) continue;
+        if (ob->flags & RT_OBJF_FORMATION) e_snprintf(b, (int)sizeof(b), "the %d-unit mark", (int)ob->aux);
+        else if (ob->aux <= 0) e_strlcpy(b, "board P", (int)sizeof(b));
+        else e_snprintf(b, (int)sizeof(b), "board %d", (int)ob->aux);
+        break;
+    }
+    return b;
+}
+
+int game_stop_status(const Game *g, char *buf, int size, u32 *color)
+{
+    const RtSimState *st;
+    const RtServiceState *sv;
+    const RtSvcStop *sp;
+    s32 drive = 0, left;
+    int k, ph, m, last;
+    char dt[16];
+    const char *sideKey, *sideName;
+    buf[0] = 0;
+    *color = C_INFO;
+    if (!g->sim || !g->have_svc) return GSS_NONE;
+    st = sim_state(g->sim);
+    sv = rt_service_state(g->sim);
+    if (!st->svc_active || st->speed_kmh > 0.05f || st->svc_result != RT_SVR_RUNNING) return GSS_NONE;
+    ph = st->svc_phase;
+    if (ph == RT_SVP_RUN) {
+        if (rt_service_misplaced(g->sim, &drive)) {
+            k = st->next_stop_idx;
+            m = (int)((drive < 0 ? -drive : drive) + 500) / 1000;
+            if (m < 1) m = 1;
+            *color = C_WARN;
+            if (st->doors != RT_DOORS_CLOSED)
+                e_snprintf(buf, size, "Stop not made: close the doors (%s), drive %d m %s to the stop mark (%s), then open them",
+                           controls_key(GA_DOORS_CLOSE), m, drive < 0 ? "BACK" : "forward", stop_board(g, k));
+            else
+                e_snprintf(buf, size, "Stop not made: drive %d m %s to the stop mark (%s), then open the doors", m,
+                           drive < 0 ? "BACK" : "forward", stop_board(g, k));
+            return GSS_MISPLACED;
+        }
+        if (st->doors == RT_DOORS_RELEASED || st->doors == RT_DOORS_OPEN) {
+            *color = C_WARN;
+            e_snprintf(buf, size, "Doors open, but this is not your stop: close them (%s)", controls_key(GA_DOORS_CLOSE));
+            return GSS_WRONG_DOORS;
+        }
+        return GSS_NONE;
+    }
+    k = sv->cur;
+    if (k < 0 || k >= (int)g->svc.n_stop) return GSS_NONE;
+    sp = &g->svc.stop[k];
+    last = k >= (int)g->svc.n_stop - 1;
+    sideKey = controls_key(sp->side == RT_SIDE_LEFT ? GA_DOORS_LEFT : GA_DOORS_RIGHT);
+    sideName = sp->side == RT_SIDE_LEFT ? "LEFT" : "RIGHT";
+    left = sp->dep >= 0 ? sp->dep - (s32)st->clock_s : 0;
+    if (left < 0) left = 0;
+    dt[0] = 0;
+    if (sp->dep >= 0) hhmm(dt, (int)sizeof(dt), sp->dep);
+    if (ph == RT_SVP_STOPPED) {
+        if (st->doors != RT_DOORS_CLOSED) {
+            *color = C_WARN;
+            e_snprintf(buf, size, "Wrong doors: close them (%s), then open the %s side (%s)", controls_key(GA_DOORS_CLOSE),
+                       sideName, sideKey);
+            return GSS_WRONG_DOORS;
+        }
+        if (sp->kind != RT_STOP_COMMERCIAL) return GSS_NONE;
+        e_snprintf(buf, size, "%s: open the doors on the %s (%s)", game_stop_name(g, k), sideName, sideKey);
+        return GSS_OPEN_DOORS;
+    }
+    if (ph == RT_SVP_DWELL) {
+        if (last) {
+            e_snprintf(buf, size, "%s: terminus - passengers are leaving, the service ends shortly", game_stop_name(g, k));
+            return GSS_TERMINUS;
+        }
+        if (sp->kind == RT_STOP_TECHNICAL) {
+            e_snprintf(buf, size, "Technical stop: wait - departure %s (in %d:%02d)", dt, (int)(left / 60), (int)(left % 60));
+            return GSS_TECH;
+        }
+        if (st->doors == RT_DOORS_RELEASED || st->doors == RT_DOORS_OPEN) {
+            if (left > 0)
+                e_snprintf(buf, size, "Doors open - departure %s (in %d:%02d); the doors close by themselves", dt,
+                           (int)(left / 60), (int)(left % 60));
+            else e_snprintf(buf, size, "Doors open - departure time %s: they close by themselves (or %s)", dt,
+                            controls_key(GA_DOORS_CLOSE));
+            return GSS_DWELL;
+        }
+        if (g->comb || g->dual) e_snprintf(buf, size, "Doors closing - departure %s (in %d:%02d)", dt, (int)(left / 60), (int)(left % 60));
+        else e_snprintf(buf, size, "Doors closing - waiting for the conductor (departure %s)", dt);
+        return GSS_CLOSING;
+    }
+    if (ph == RT_SVP_READY) {
+        int green = st->sig_next_obj < 0 || st->sig_next_dist_mm > 2000000 || st->sig_next_aspect != RT_ASPECT_SEIS;
+        int early = sp->dep >= 0 && (s32)st->clock_s + 5 < sp->dep;    /* 5 s early is free (T13) */
+        if (green && !early) {
+            *color = C_GOOD;
+            if (g->comb || g->dual) e_snprintf(buf, size, "Green: depart now (power up: %s)", controls_key(GA_LEVER_UP));
+            else e_snprintf(buf, size, "Green: depart now (release the brake, power up)");
+            return GSS_GREEN;
+        }
+        *color = C_GOOD;
+        if (green) e_snprintf(buf, size, "Green - depart at %s (in %d:%02d)", dt, (int)(left / 60), (int)(left % 60));
+        else if (left > 0) e_snprintf(buf, size, "Ready - wait for the green signal (departure %s, in %d:%02d)", dt,
+                                      (int)(left / 60), (int)(left % 60));
+        else e_snprintf(buf, size, "Ready - wait for the green signal (departure was %s)", dt);
+        return GSS_READY;
+    }
+    return GSS_NONE;
+}
+
+/* T25: one pop-up when the stop status changes (the event pop-ups already explain arriving, the ready signal and the
+   green exit signal) */
+static void stop_status_popup(Game *g)
+{
+    char t[MSG_LEN];
+    u32 col;
+    int c = game_stop_status(g, t, (int)sizeof(t), &col);
+    if (c == g->stop_status_prev) return;
+    g->stop_status_prev = c;
+    if (g->autopilot) return;
+    if (c == GSS_MISPLACED || c == GSS_WRONG_DOORS || c == GSS_DWELL || c == GSS_CLOSING || c == GSS_TECH)
+        game_msg(g, col, "%s", t);
+    log_printf(LOG_INFO, "stop status %d: %s", c, t);
+}
+
 static void accel_drop(Game *g, const char *why)
 {
     if (g->accel <= 1 || g->autopilot) return;      /* the autopilot may skip at x4 anywhere */
@@ -477,7 +609,14 @@ static void on_event(Game *g, const RtEvent *e)
         }
         break;
     case RT_EV_SVC_DOORS_REFUSED:
-        game_msg(g, C_WARN, e->arg == RT_DREF_MOVING ? "Doors: stop the train first" : "Doors: busy, wait a moment");
+        if (e->arg == RT_DREF_PLACE) {                 /* T25: badly placed at the stop: say where to go */
+            char t[MSG_LEN];
+            u32 col;
+            if (game_stop_status(g, t, (int)sizeof(t), &col) == GSS_MISPLACED) game_msg(g, C_WARN, "%s", t);
+            else game_msg(g, C_WARN, "Doors: the train is not at the stop mark");
+        } else if (e->arg == RT_DREF_MOVING) game_msg(g, C_WARN, "Doors: stop the train first");
+        else if (st->doors == RT_DOORS_CLOSING) game_msg(g, C_WARN, "Doors: closing, wait a moment");
+        else game_msg(g, C_WARN, "Doors: already open (%s closes them)", controls_key(GA_DOORS_CLOSE));
         break;
     case RT_EV_SVC_DEPART_READY:
         if (g->comb || g->dual) game_msg(g, C_GOOD, "Doors locked (LAHTO lamp). Go when the signal is green and it is time: %s (the holding brake lets go)",
@@ -523,6 +662,14 @@ static void jkv_target_popup(Game *g, const RtSimState *st)
     if (st->speed_kmh < 1.0f && c != RT_JKV_CAUSE_NONE) return;   /* standing (e.g. at a platform): explain when moving */
     g->jkv_cause_prev = c;
     if (g->autopilot || c == RT_JKV_CAUSE_NONE) return;
+    /* T25: a Seis target beyond the final stop (no route after the end of the run, e.g. past the Lahti platform) */
+    if ((c == RT_JKV_CAUSE_OPASTIN || c == RT_JKV_CAUSE_SEIS || c == RT_JKV_CAUSE_VARATTU) && g->have_svc &&
+        g->svc.n_stop > 0 && st->next_stop_idx == (int)g->svc.n_stop - 1 &&
+        st->s_front_mm + st->jkv_target_dist_mm >= rt_service_stop_s(g->sim, (int)g->svc.n_stop - 1)) {
+        game_msg(g, C_INFO, "%s is the end of this run: stop at the platform; the signal after it stays red",
+                 game_stop_name(g, (int)g->svc.n_stop - 1));
+        return;
+    }
     switch (c) {
     case RT_JKV_CAUSE_OPASTIN:
         if (game_jkv_waiting(st)) break;            /* after a stop: the ODOTTAA BALIISI message explains it */
@@ -654,6 +801,28 @@ static void weak_brake_check(Game *g, const RtSimState *st)
                (int)st->jkv_level, (double)st->speed_kmh);
 }
 
+/* T25 (S 9 into Lahti: braked with 1 of 7 EP steps, JKV warned, alarmed and braked twice): on a JKV warning / alarm
+   or the aid's brake point while the brake demand is under 30 % on an EMU (dual handles or combined controller), say
+   once per session how big a brake step is */
+static void brake_step_check(Game *g, const RtSimState *st)
+{
+    GameAid a;
+    int due;
+    if (g->brake_step_hint || g->autopilot || !(g->comb || g->dual) || st->speed_kmh < 20.0f) return;
+    if (st->brake_demand >= 0.3f || st->emergency) return;
+    due = st->jkv_level >= RT_JKV_WARNING || (game_aid(g, &a) && a.brake_now);
+    if (!due) return;
+    g->brake_step_hint = 1;
+    if (g->dual)
+        game_msg(g, C_WARN, "Brake harder: each %s press is one step of 7 - for a big slow-down use 3-4 steps (%s %s %s)",
+                 controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_MORE));
+    else
+        game_msg(g, C_WARN, "Brake harder: each %s press is one 10 %% step - for a big slow-down use 3-4 steps (%s %s %s, 30-40 %%)",
+                 controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_MORE), controls_key(GA_BRAKE_MORE));
+    log_printf(LOG_INFO, "hint: brake step (demand %.2f, jkv level %d, %.0f km/h)", (double)st->brake_demand,
+               (int)st->jkv_level, (double)st->speed_kmh);
+}
+
 void game_update(Game *g, float dt)
 {
     const RtSimState *st;
@@ -674,6 +843,8 @@ void game_update(Game *g, float dt)
     st = sim_state(g->sim);
     jkv_target_popup(g, st);
     weak_brake_check(g, st);
+    brake_step_check(g, st);
+    stop_status_popup(g);
     if (g->accel > 1 && !g->autopilot) {            /* T10: time acceleration only on calm open line (driver) */
         const char *why = game_accel_block(g);
         if (why) accel_drop(g, why);

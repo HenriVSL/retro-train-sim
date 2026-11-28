@@ -53,6 +53,9 @@ T19TEST  = $(OBJ)/test_t19.o                 # T19 tests
 $(OBJ)/test_t22.o: ../core/tests/test_t22.cpp $(HDRS) | $(OBJ)
 	$(CXX) $(HOSTFLAGS) -c $< -o $@
 T22TEST  = $(OBJ)/test_t22.o                 # T22 tests
+$(OBJ)/test_t25.o: ../core/tests/test_t25.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+T25TEST  = $(OBJ)/test_t25.o $(T1OBJ)        # T25 tests (real S 9 service)
 
 $(OBJ)/simcli.o: simcli.cpp $(HDRS) | $(OBJ)
 	$(CXX) $(HOSTFLAGS) -c $< -o $@
@@ -60,7 +63,7 @@ $(OBJ)/simcli.o: simcli.cpp $(HDRS) | $(OBJ)
 simcli: $(OBJ)/simcli.o $(OBJ)/test_paths.o $(COREOBJ) $(T1OBJ)
 	$(CXX) -o $@ $^
 
-rt_tests: $(OBJ)/test_main.o $(OBJ)/test_paths.o $(COREOBJ) $(T3TEST) $(T4TEST) $(T13TEST) $(T16TEST) $(T19TEST) $(T22TEST)
+rt_tests: $(OBJ)/test_main.o $(OBJ)/test_paths.o $(COREOBJ) $(T3TEST) $(T4TEST) $(T13TEST) $(T16TEST) $(T19TEST) $(T22TEST) $(T25TEST)
 	$(CXX) -o $@ $^
 
 # unit + physics tests, then the two scripted replay hashes (must equal the VC6 build's, docs/PHYSICS.md 6)

@@ -19,6 +19,7 @@ int test_aid_all(const char *stock_dir, int *pass, int *fail);      /* T13: test
 int test_t16_all(const char *stock_dir, int *pass, int *fail);      /* T16: test_t16.cpp */
 int test_t19_all(const char *stock_dir, int *pass, int *fail);      /* T19: test_t19.cpp */
 int test_t22_all(const char *stock_dir, int *pass, int *fail);      /* T22: test_t22.cpp */
+int test_t25_all(const char *stock_dir, int *pass, int *fail);      /* T25: test_t25.cpp */
 static u8 g_mem[4u * 1024u * 1024u];
 static RtConsistDef g_ic;
 static const char *g_stock = "../data/stock";
@@ -574,6 +575,7 @@ int main(int argc, char **argv)
     test_t16_all(g_stock, &g_pass, &g_fail);        /* T16 */
     test_t19_all(g_stock, &g_pass, &g_fail);        /* T19 */
     test_t22_all(g_stock, &g_pass, &g_fail);        /* T22 */
+    test_t25_all(g_stock, &g_pass, &g_fail);        /* T25 */
     printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail;
 }

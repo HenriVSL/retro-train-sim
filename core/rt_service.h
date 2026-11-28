@@ -5,7 +5,11 @@
    - Clock: sim->clock_s = seconds since local midnight, from svc.start_time, + 1 every 60 steps (integer).
    - Stops: the first stop is the departure station (the train stands there ready, doors closed). Every later
      commercial (C) or technical (T) stop needs a standstill with the front near s_stop (the stop mark for our
-     length) and, for C stops, the coaches on the platform. Passing points (P) only update the delay readout.
+     length) and, for C stops, the coaches on the platform (T25: the front up to arrive_short_mm 80 m short of the
+     mark; the accuracy points fall off with the distance). Passing points (P) only update the delay readout.
+     T25: standing at the platform but badly placed (part of the train off it, or further short): a door release is
+     refused (RT_DREF_PLACE, no penalty) and rt_service_misplaced() says how far to drive; close / move / stop again
+     always works.
    - Doors (RtControls.doors: 0 = closed/locked, 1 = release left, 2 = release right, acting on a change):
      release is accepted only at a standstill; on the correct side at the scheduled stop it commits the stop
      (scored) -> doors open after door_open_s -> passengers -> once the dwell is done (at least dwell_min_s open and
@@ -47,7 +51,10 @@ enum RtSvcEvent {
     RT_EV_SVC_END                /* service over: arg = RtSvcResult */
 };
 
-enum RtDoorRefuse { RT_DREF_MOVING = 1, RT_DREF_BUSY = 2 };
+/* T25: RT_DREF_PLACE = standing at the next stop's platform but not placed for the stop (part of the train off the
+   platform, or more than arrive_short_mm short of the mark): rt_service_misplaced() / RtServiceState.place_mm say how
+   far to drive; the doors stay shut, no penalty */
+enum RtDoorRefuse { RT_DREF_MOVING = 1, RT_DREF_BUSY = 2, RT_DREF_PLACE = 3 };
 enum RtDoorsState { RT_DOORS_CLOSED = 0, RT_DOORS_RELEASED = 1, RT_DOORS_OPEN = 2, RT_DOORS_CLOSING = 3 };
 enum RtSvcPhase {
     RT_SVP_OFF = 0,     /* no service */
@@ -76,6 +83,9 @@ typedef struct RtSvcConfig {
     s32 plat_tol_mm;        /* 2000: coaches may hang this much over a platform end */
     s32 missed_margin_mm;   /* 5000: first coach this far past the platform end = missed stop */
     s32 clear_request_mm;   /* 400000: without a platform, depart_request clears this far past the mark */
+    s32 arrive_short_mm;    /* T25: 80000: commercial stop with a platform: a standstill with the passenger part on
+                               the platform and the front up to this far short of the mark is the arrival (was
+                               arrive_window_mm 50 m: play-test 1.1 stood 63 m short at Tikkurila and was stuck) */
 } RtSvcConfig;
 
 typedef struct RtServiceState {
@@ -108,6 +118,7 @@ typedef struct RtServiceState {
     float vmax_kmh;        /* train maximum speed from the composition (0 = unknown) */
     s32  mark_s[RT_SVC_MAX_MARK];  /* T16: stop mark used for stop k (formation mark for fixed units, else s_stop) */
     s32  n_units;          /* T16: fixed units in the train (0 = loco-hauled) */
+    s32  place_mm;         /* T25: at the last RT_DREF_PLACE refusal: drive this far (+ forward, - back) to the mark */
 } RtServiceState;
 
 void rt_service_defaults(RtSvcConfig *c);
@@ -122,6 +133,11 @@ void rt_service_step(RtSim *sim);      /* pre-train hook: clock, door controls, 
 void rt_service_post(RtSim *sim);      /* post-train hook: arrivals, passes, departures, state fields */
 void rt_service_fail(RtSim *sim);      /* end the run (scoring: SPAD) */
 const RtServiceState *rt_service_state(const RtSim *sim);
+/* T25: 1 = the train is at the platform of the stop it is running to (some part of it on the platform, phase RUN)
+   but not placed for the stop (passenger part off the platform, or the front more than arrive_short_mm short of the
+   mark): *drive_mm = how far to drive (+ forward, - back) to the stop mark. 0 = placed (or not at that platform).
+   Position only (the host checks the standstill); a door release there is refused with RT_DREF_PLACE. */
+int  rt_service_misplaced(const RtSim *sim, s32 *drive_mm);
 
 /* ---- consist from a .svc composition line (host helpers; no files touched) ---------------------------
    "Sr2 + Ed Eds ERd CEd Edo (5 coaches, max 160 km/h)" + lead "Sr2" (RtService.lead) -> sr2 ed eds erd ced edo (front to back).

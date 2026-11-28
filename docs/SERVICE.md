@@ -44,12 +44,26 @@ vmax 160 km/h (composition `maximumSpeed`), brake weight 149 % (T5: Ed/Edfs 26.4
   (passenger vehicles, not the loco) within the platform +- `plat_tol_mm` (2 m); T stops: front within +-50 m of
   the mark. The arrival is tentative (phase STOPPED) until the doors are released on the right side; moving again
   before that = "re-stop" (10 points, free if the train stood more than 25 m short, e.g. at a signal).
+  **T25 (play-test 1.1, S 9 stood 63 m short at Tikkurila, fully on the platform, and was stuck: no arrival, the door
+  release cost 60 "before stopping at the stop mark", no dwell, no `depart_request`, the exit signal red forever, and
+  nothing told the driver):** at a commercial stop with a platform the front may stand up to `arrive_short_mm` (80 m)
+  short of the mark (or anywhere past it while the passenger part is on the platform); the mark distance is scored
+  (the accuracy bands: beyond 25 m = 0 points). A passenger part longer than the platform: its front coach on the
+  platform is enough. **Badly placed at the next stop's platform** (some part of the train on it, phase RUN: part of
+  the train off the platform, more than 80 m short, or past the platform end within `missed_margin_mm`):
+  `rt_service_misplaced(sim, &drive_mm)` = 1 with the distance to the mark (+ forward, - back), and a door release
+  there is refused with `RT_EV_SVC_DOORS_REFUSED` arg `RT_DREF_PLACE` (no penalty, doors stay shut,
+  `RtServiceState.place_mm` = the distance). Never stuck: CLOSE always closes released / open doors, and a standstill at
+  a placed position is the arrival whatever happened before (tests `core/tests/test_t25.cpp`: 63 m short -> stop made,
+  dwell, ready, the exit signal clears at 16:31:00, service complete without penalties; 120 m short with the rear
+  35.6 m off the platform -> refused "+120 m", CLOSE, drive on -> made; 3.5 m past the platform end -> refused
+  "-5.7 m", reverse to the mark, a wrong-side release (penalty) -> CLOSE -> the right side -> made).
 - **Doors** (`RtControls.doors` = a one-step command since T19, `RtDoorCmd`: `RT_DOORCMD_NONE` 0, `LEFT` 1,
   `RIGHT` 2, `CLOSE` 3; the host sends it with `sim_input` for one step (the key press) and NONE after; the core acts
   on every command and consumes it in that step, so a host that keeps it set gets the same command each step: one
   release, the rest refused "busy"). Was until T19: a level that acted on changes, so after the conductor's
   automatic close or a release refused while rolling the host's level stayed 1 and the next key press did nothing
-  (play-test 4: "I need to press W and then Q or E"). LEFT / RIGHT: release refused while moving (event, no penalty) -> released -> `door_open_s` 3 s -> open (passengers) ->
+  (play-test 4: "I need to press W and then Q or E"). LEFT / RIGHT: release refused while moving (event, no penalty; T25: also refused, `RT_DREF_PLACE`, when badly placed at the next stop's platform) -> released -> `door_open_s` 3 s -> open (passengers) ->
   dwell: at least `dwell_min_s` 20 s open and until `dep - ready_early_s - door_close_s - conductor_s` -> the
   conductor closes them (closing chime event, `door_close_s` 5 s) -> locked -> `conductor_s` 3 s -> ready signal
   (`ready_early_s` 10 s before the departure time when the dwell allows): phase READY, `st.depart_ready = 1`,
@@ -90,8 +104,8 @@ stop error, `next_stop_dist_mm`, the autopilot); T15 bakes `s_stop` = the mark f
 service driven with its own formation gives the same marks (checked on k9065).
 
 Tunables `RtSvcConfig` (`rt_service_defaults`): dwell_min_s 20, dwell_tech_s 10, terminus_dwell_s 20,
-door_open_s 3, door_close_s 5, conductor_s 3, ready_early_s 10 (T5), arrive_window_mm 50000, plat_tol_mm 2000, missed_margin_mm 5000,
-clear_request_mm 400000. Host tuning: write `sim->service.cfg` after `sim_set_service` (core-internal access) or
+door_open_s 3, door_close_s 5, conductor_s 3, ready_early_s 10 (T5), arrive_window_mm 50000 (T stops +-50 m),
+arrive_short_mm 80000 (T25: C stops), plat_tol_mm 2000, missed_margin_mm 5000, clear_request_mm 400000. Host tuning: write `sim->service.cfg` after `sim_set_service` (core-internal access) or
 change the defaults.
 
 Events 310-322: arrived, doors_released, doors_refused, doors_open, doors_closing (arg 0 conductor / 1 driver:
@@ -134,7 +148,7 @@ Penalties (each logged with clock, km, points and a plain-English reason; `RT_EV
 | SPAD | 500, run ends | T3's `RT_EV_SPAD` |
 | VIGIL_BRAKE | 100 | vigilance emergency brake |
 | EMERGENCY | 80 | driver's valve to emergency while moving |
-| DOORS_WRONG_SIDE / NO_PLATFORM / NOT_STOP | 100 / 100 / 60 | released at the wrong side / away from a platform / at a platform where the train doesn't stop (or before stopping at the mark) |
+| DOORS_WRONG_SIDE / NO_PLATFORM / NOT_STOP | 100 / 100 / 60 | released at the wrong side / away from a platform / at a platform where the train doesn't stop (a pass, a technical stop, a stop already left). T25: no longer "before stopping at the mark": at the next stop's platform a badly placed release is refused (`RT_DREF_PLACE`) and a placed one makes the stop (that case was a false positive: the core never releases while moving) |
 | DOORS_EARLY | 20 + 1 per s | driver closed before the dwell ended |
 | DEPART_EARLY | 0 within 5 s, then 5 + 2 per s beyond the 5 s (max 150) | moved off before the departure time (T13: 6 s early = 7, 20 s = 35, 1 min = 115) |
 | MISSED_STOP | 300 | ran past the platform |

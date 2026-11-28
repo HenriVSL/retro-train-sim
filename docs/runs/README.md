@@ -5,6 +5,11 @@ Made with `cd simcli && sh scripts/t4_runs.sh` (Mac clang build): for every `dat
 (`<id>_helpful_*`) and (T16) `-apflat` (`<id>_flat_report.txt`: the autopilot ignores the timetable and runs at the
 limits, to show what arriving minutes early scores now). Dry rail, defaults of every tunable table.
 
+## T25 (2026-11-29): stop window 80 m short, misplaced-stop refusal
+No run changed: every service's autopilot hash (both JKV modes) and report card are identical to the files here (the
+autopilot stops within 0.04 m of the mark, so the wider arrival window and the `RT_DREF_PLACE` refusal never act).
+VC6 (VM A) prints the same hashes for ic93 `b5906a41`, k9065 `b46c5a7a`, s9 `34cb3413`.
+
 ## T22 (2026-11-28): Sm3 Pendolino on HKI-Lahti (T21's first bakes)
 New services from T21 (Kerava-Lahti oikorata): S 9 / S 115 HKI-LH (S 9 = 2 units), S 64 / S 72 LH-HKI, IC 5 / IC 8.
 Every earlier run and hash is unchanged. Sm3 autopilot (dual handles; docs/SERVICE.md 5):

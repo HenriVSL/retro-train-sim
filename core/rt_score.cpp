@@ -582,8 +582,12 @@ static void penalty_text(Buf *b, const RtSim *sim, const RtPenalty *p)
         b_str(b, "Doors released away from a platform");
         break;
     case RT_PEN_DOORS_NOT_STOP:
+        /* T25: no "before stopping at the stop mark" case any more: at the next stop's platform a badly placed
+           train's release is refused (RT_DREF_PLACE) and a placed one makes the stop */
         b_str(b, "Doors released at "); b_str(b, stop_name(sim, p->c));
-        if (p->c == sim->service.cur) b_str(b, " before stopping at the stop mark");
+        if (sim->service.svc && p->c >= 0 && p->c < (s32)sim->service.svc->n_stop &&
+            sim->service.svc->stop[p->c].kind == RT_STOP_TECHNICAL) b_str(b, ": a technical stop (no passengers)");
+        else if (p->c < sim->service.cur) b_str(b, " after the stop there was over (the train had left)");
         else b_str(b, ", which is not a stop for this train");
         break;
     case RT_PEN_DOORS_EARLY:

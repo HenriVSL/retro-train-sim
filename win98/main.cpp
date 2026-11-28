@@ -532,6 +532,16 @@ static void draw_overlays(void)
                 "Sr2 keys (Settings > Keys rebinds)   F1 close   Esc > Help explains more");
         for (i = 0; i < n; i++) ui_text(&g_fMono, 76, 68.0f + (float)i * 18.0f, 0xFFE0E0E0, 0, lines[i]);
     }
+    if (!g_game.paused && !s_help) {                /* T25: what to do while standing at a stop (banner) */
+        char t[MSG_LEN];
+        u32 col;
+        if (game_stop_status(&g_game, t, (int)sizeof(t), &col) != GSS_NONE) {
+            float w = text_w(&g_fMed, t), lh = (float)g_fMed.height / g_uiK + 2.0f;
+            float y = vh - (scene_panel_hidden() ? 96.0f : 30.0f);
+            ui_rect(400.0f - w * 0.5f - 10.0f, y - 2.0f, w + 20.0f, lh + 6.0f, 0xC0000000);
+            ui_text(&g_fMed, 400.0f, y + 1.0f, col, 1, t);
+        }
+    }
     if (g_game.autopilot && !s_help) ui_text(&g_fSmall, 8, vh - (scene_panel_hidden() ? 76.0f : 20.0f), 0xFF80C0FF, 0, "AUTOPILOT");
     if (scene_panel_hidden() && !g_game.paused && !s_help) draw_outside_hud();
     if (s_camMsgT > 0.0f) {                         /* T14: which camera, for 3 s after F2 */
@@ -725,6 +735,28 @@ static int app_main(HINSTANCE inst)
                 game_run_steps(&g_game, arg_int("-skip", 0, 0) * 60);
                 if (!ap) game_set_autopilot(&g_game, 0);
                 g_game.nmsg = 0;
+                if (arg_has("-stopshort") && (g_game.dual || g_game.comb)) {
+                    /* T25 shots: the autopilot on until D m before the next stop mark, then full service brake to a
+                       standstill and one press of the platform-side door key (a driver who stopped short) */
+                    const RtSimState *ss = sim_state(g_game.sim);
+                    int k, side, guard;
+                    s32 dmm = (s32)arg_int("-stopshort", 0, 250) * 1000;
+                    game_set_autopilot(&g_game, 1);
+                    for (guard = 0; guard < 3600 * 60 && !(ss->svc_phase == RT_SVP_RUN && ss->next_stop_idx > 0 &&
+                                                            ss->next_stop_dist_mm <= dmm); guard++)
+                        game_run_steps(&g_game, 1);
+                    game_set_autopilot(&g_game, 0);
+                    if (g_game.dual) { g_game.drv.lever_step = 0; g_game.drv.brake_step = RT_DUAL_BRAKE_STEPS; }
+                    else g_game.drv.lever_step = -10;
+                    for (guard = 0; guard < 600 * 60 && ss->speed_kmh > 0.0f; guard++) game_run_steps(&g_game, 1);
+                    game_run_steps(&g_game, 60);
+                    k = ss->next_stop_idx;
+                    side = k >= 0 && k < (int)g_game.svc.n_stop ? g_game.svc.stop[k].side : RT_SIDE_RIGHT;
+                    g_game.drv.door_cmd = side == RT_SIDE_LEFT ? 1 : 2;
+                    game_run_steps(&g_game, 2);
+                    log_printf(LOG_INFO, "boot: -stopshort: standing %.1f m before the mark, phase %d",
+                               (double)ss->next_stop_dist_mm * 0.001, (int)ss->svc_phase);
+                }
                 log_printf(LOG_INFO, "boot: skipped %d s, s=%.1f", arg_int("-skip", 0, 0),
                            (double)sim_state(g_game.sim)->s_front_mm * 0.001);
             }

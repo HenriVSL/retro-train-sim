@@ -90,6 +90,8 @@ typedef struct Game {
     int   n_units;                     /* T17: fixed units (Sm5 x1 / x2), 0 = loco-hauled */
     int   dual;                        /* T23: separate traction + brake handles (Sm3 desk: ctrl_mode == RT_CTRL_DUAL) */
     int   tilt_fail;                   /* T23: practice tilt failure set at the start (sim_set_tilt(sim, 0)) */
+    int   stop_status_prev;            /* T25: game_stop_status() code last frame (pop-up once per change) */
+    int   brake_step_hint;             /* T25: "brake harder: one step of 7" pop-up shown this session (Sm3 / Sm5) */
 } Game;
 
 extern Game g_game;
@@ -110,6 +112,13 @@ int   game_jkv_waiting(const RtSimState *st);
 /* T10: why time acceleration (x2/x4) is not allowed now (NULL = calm open line): restricting JKV target, the next
    stop within 3 km, the next signal not Aja, a JKV intervention or emergency... */
 const char *game_accel_block(const Game *g);
+/* T25: what the driver should do while standing at a stop (play-test 1.1: "When should I leave? Game never tells"):
+   writes one line ("Doors open - departure 16:31 (in 1:20)", "Stop not made: drive 63 m forward to the stop mark
+   (board 4), then open the doors", "Ready - wait for the green signal", "Green: depart now", ...) and its colour;
+   returns a GSS_* code (GSS_NONE = nothing to show: moving, no service). The view shows it as a banner. */
+enum { GSS_NONE = 0, GSS_MISPLACED, GSS_OPEN_DOORS, GSS_WRONG_DOORS, GSS_DWELL, GSS_CLOSING, GSS_READY, GSS_GREEN,
+       GSS_TECH, GSS_TERMINUS };
+int   game_stop_status(const Game *g, char *buf, int size, u32 *color);
 extern int g_jkvMode;                                /* rata.ini [game] jkv_mode: 0 helpful (default), 1 realistic */
 extern int g_aids;                                   /* T11/T17: rata.ini [game] aids: next-restriction line, 1 on (default) */
 extern int g_aidCue;                                 /* T17: [game] aid_cue: BRAKE countdown / BRAKE NOW in the view, 0 off (default) */
