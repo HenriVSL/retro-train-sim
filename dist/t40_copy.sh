@@ -7,7 +7,7 @@ T40=~/Documents/86box/samba/t40
 "$T40" sh 'if not exist C:\TRAIN\nul mkdir C:\TRAIN' \
           'xcopy M:\dev\rata\rata.exe C:\TRAIN\ /Y' \
           'xcopy M:\dev\rata\play.bat C:\TRAIN\ /Y' \
-          'xcopy M:\dev\rata\playtest\m3\PLAYTEST_M3.md C:\TRAIN\ /Y' \
+          'xcopy M:\dev\rata\playtest\m4\PLAYTEST_1.1.md C:\TRAIN\ /Y' \
           'if not exist C:\TRAIN\rata.ini xcopy M:\dev\rata\rata.ini C:\TRAIN\ /Y' \
           'xcopy M:\dev\rata\data C:\TRAIN\data\ /E /I /Y' \
           'dir C:\TRAIN'
