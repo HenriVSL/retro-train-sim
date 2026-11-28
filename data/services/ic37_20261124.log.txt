@@ -1,0 +1,8 @@
+== bake ic37_20261124
+train IC 37 HKI->RI: 30 timetable points, composition Sr2 + Ed Ed Eds ERd CEd Edo (6 coaches, max 160 km/h), 178 m
+  waypoint HKI  track 6   Laituri HKI L6 (416 m) edges ['HKI 006']
+  waypoint PSL  track 3   Laituri PSL L3 (418 m) edges ['PSL 442']
+  waypoint TKL  track 2   Laituri TKL L2 (461 m) edges ['TKL 202']
+  waypoint JP   track 3   Laituri JP L3 (200 m) edges ['JVP V738-V788']
+  waypoint SAU  track 3   Laituri SAU L3 (270 m) edges ['JVP V738-V788']
+  waypoint JK   track 2   Laituri JK L2 (321 m) edges ['JK 102']

@@ -1,0 +1,5 @@
+# Sm5 commuter EMU, one unit (75.2 m). [E] load 40 %.
+name = Sm5 x1
+class = emu              # Infra "sm" (EMU) speed limits
+load = 0.4
+vehicle = sm5

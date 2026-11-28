@@ -1,0 +1,6 @@
+# Full power from standstill: 0-100 / 0-160 / 0-200 times. Use test:level.
+t=0 lever=1
+v>=100 mark=v100
+v>=160 mark=v160
+v>=200 mark=v200
+t=400 mark=t400 end

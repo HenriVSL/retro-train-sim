@@ -1,0 +1,20 @@
+# Second determinism run: wet rail, slip, sanding, ATP + vigilance demands, emergency, reversing, doors.
+# simcli -path test:crest -rail wet -consist ../data/stock/ic_sr2_7ed.txt -script scripts/replay2.txt -hash
+t=0 lever=1 mark=start
+v>=40 sand=1
+v>=80 sand=0 mark=v80
+s>=8000 lever=0 atp=service mark=atp
+v<=70 atp=none mark=atp_off
+s>=11000 lever=0.7
+s>=14000 lever=-1 mark=ebrake
+v<=40 lever=0 brake=emergency mark=emerg
+stop mark=stop1 brake=running
+after=30 rev=R mark=rev
+after=1 lever=0.3
+after=20 lever=0 loco=1
+after=5 rev=F doors=1
+after=3 doors=0 vigil=emergency
+after=10 vigil=none brake=release
+after=15 brake=running loco=0 lever=0.5 horn=low
+after=2 horn=off
+after=60 mark=end end

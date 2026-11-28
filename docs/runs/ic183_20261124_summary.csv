@@ -1,0 +1,32 @@
+# IC 183 2026-11-24, grade S, score 942 of 950 (99 %), penalties 0 (0 points), hash 1c55d0ab
+kind,stop,code,sched_arr,actual_arr,arr_delta_s,stop_error_m,sched_dep,actual_dep,pts_acc,pts_time,pts_comfort,pts_total,max_decel,max_jerk,final_decel
+stop,Pasila,PSL,20:05:00,20:04:58,-1.4,-0.04,20:06:00,20:06:00,150,60,50,260,0.281,0.162,0.099
+pass,Helsinki Louhenpuisto,LOP,20:06:53,20:07:09,16.2,,,,,,,,,,
+pass,Käpylä,KÄP,20:08:00,20:08:01,1.9,,,,,,,,,,
+pass,Oulunkylä,OLK,20:09:00,20:08:51,-8.8,,,,,,,,,,
+pass,Helsinki Veräjälaakso,VRJ,20:09:16,20:09:05,-10.5,,,,,,,,,,
+pass,Pukinmäki,PMK,20:10:10,20:09:49,-20.7,,,,,,,,,,
+pass,Malmi,ML,20:11:00,20:10:27,-32.5,,,,,,,,,,
+pass,Tapanila,TNA,20:12:02,20:11:09,-52.0,,,,,,,,,,
+pass,Puistola,PLA,20:12:54,20:11:47,-66.4,,,,,,,,,,
+stop,Tikkurila,TKL,20:14:00,20:14:03,3.1,-0.03,20:16:00,20:16:00,150,60,50,260,0.280,0.162,0.106
+pass,Hiekkaharju,HKH,20:17:20,20:17:09,-10.5,,,,,,,,,,
+pass,Havukoski,HVK,20:18:00,20:17:35,-24.7,,,,,,,,,,
+pass,Koivukylä,KVY,20:18:56,20:18:40,-15.2,,,,,,,,,,
+pass,Rekola,RKL,20:19:34,20:19:20,-13.5,,,,,,,,,,
+pass,Hanala,HNA,20:20:00,20:19:45,-14.8,,,,,,,,,,
+pass,Korso,KRS,20:20:37,20:20:25,-11.2,,,,,,,,,,
+pass,Savio,SAV,20:22:17,20:22:09,-7.3,,,,,,,,,,
+pass,Kerava,KE,20:23:30,20:23:30,0.2,,,,,,,,,,
+pass,Kytömaa,KYT,20:25:00,20:24:57,-2.5,,,,,,,,,,
+pass,Ainola,AIN,20:27:00,20:26:58,-1.0,,,,,,,,,,
+pass,Järvenpää,JP,20:28:38,20:28:37,-0.3,,,,,,,,,,
+pass,Saunakallio,SAU,20:30:12,20:30:08,-3.1,,,,,,,,,,
+pass,Purola,PUR,20:31:30,20:31:13,-16.7,,,,,,,,,,
+pass,Jokela,JK,20:36:00,20:35:40,-19.9,,,,,,,,,,
+pass,Palopuro,PLP,20:39:00,20:38:53,-6.6,,,,,,,,,,
+pass,Hyvinkää,HY,20:41:00,20:40:57,-2.8,,,,,,,,,,
+pass,Hyvinkää Paavola,PVL,20:42:12,20:42:08,-3.8,,,,,,,,,,
+pass,Riihimäki Arolampi,ARP,20:45:00,20:45:02,2.9,,,,,,,,,,
+stop,Riihimäki,RI,20:50:00,20:49:59,-0.1,-0.04,--:--:--,--:--:--,150,60,50,260,0.284,0.162,0.098
+kind,clock,km,points,reason

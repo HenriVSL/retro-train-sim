@@ -1,0 +1,55 @@
+service IC 86: Riihimäki -> Helsinki, lead Edo, consist edo ced erd eds ed sr2 (max 160 km/h)
+consist: IC 86, 6 vehicles, 363.0 t, 152.0 m, vmax 160 km/h, brake weight 149 %
+path: ic86_20261124.rrp (71.5 km), rail 0
+end: t=3162.20 s, s=71513.8 m, odo=71051.5 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 157.00 km/h, min BP 3.50 bar, MR 7.88..10.00 bar, events 450
+service: clock 17:58:42, result 1, delay -41.8 s, score 659, penalties 0
+
+REPORT CARD  IC 86  Riihimäki -> Helsinki  (2026-11-24)
+Result: service complete
+Departure 17:06:00, arrival 17:58:18 (timetable 17:59:00), running time 52:18
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Tikkurila          17:42:00   17:37:12   -287.5 s   -0.04 m     17:43:00    150  0    50    200
+      comfort: max decel 0.28 m/s2, jerk 0.21 m/s3, at standstill 0.09 m/s2
+  Pasila             17:52:00   17:50:23   -96.8 s    -0.04 m     17:53:00    150  10   50    210
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+  Helsinki           17:59:00   17:58:18   -41.8 s    -0.03 m     --:--:--    150  30   50    230
+      comfort: max decel 0.41 m/s2, jerk 0.20 m/s3, at standstill 0.09 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 2/26 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +19
+  Riihimäki Arolampi 17:10:00   17:08:48   -71.1 s    early                   +1
+  Hyvinkää Paavola   17:12:48   17:10:54   -113.9 s   early                   +0
+  Hyvinkää           17:14:00   17:11:47   -132.1 s   early                   +0
+  Palopuro           17:16:00   17:13:25   -154.5 s   early                   +0
+  Jokela             17:20:00   17:15:56   -243.2 s   early                   +0
+  Purola             17:25:00   17:18:46   -373.2 s   early                   +0
+  Saunakallio        17:26:30   17:19:34   -415.9 s   early                   +0
+  Järvenpää          17:28:00   17:20:37   -442.6 s   early                   +0
+  Ainola             17:29:30   17:23:28   -361.6 s   early                   +0
+  Kytömaa            17:32:00   17:25:32   -387.3 s   early                   +0
+  Kerava             17:33:30   17:28:31   -298.7 s   early                   +0
+  Savio              17:35:03   17:30:06   -296.6 s   early                   +0
+  Korso              17:37:12   17:31:50   -321.1 s   early                   +0
+  Hanala             17:38:00   17:32:33   -326.5 s   early                   +0
+  Rekola             17:38:25   17:32:58   -326.2 s   early                   +0
+  Koivukylä          17:39:03   17:33:37   -325.7 s   early                   +0
+  Havukoski          17:40:00   17:34:48   -311.2 s   early                   +0
+  Hiekkaharju        17:40:40   17:35:33   -306.6 s   early                   +0
+  Malmi              17:46:30   17:45:50   -39.2 s    early                   +3
+  Pukinmäki          17:47:20   17:46:24   -55.9 s    early                   +3
+  Helsinki Veräjälaakso17:48:14 17:47:04   -69.9 s    early                   +1
+  Oulunkylä          17:48:30   17:47:16   -73.5 s    early                   +1
+  Käpylä             17:49:30   17:47:57   -92.5 s    early                   +0
+  Helsinki Louhenpuisto17:50:54 17:48:46   -127.2 s   early                   +0
+
+Energy: used 487.4 kWh = 233 % of the reference 208.7 kWh -> +0
+  used = 828.9 kWh traction at the wheels - 80 % of 426.8 kWh fed back by the electric brake; coasted 0.0 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 659 - penalties 0 = 659 of 950 (69 %)  Grade C
+
+hash ed6f3758

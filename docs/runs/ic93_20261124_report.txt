@@ -1,0 +1,34 @@
+service IC 93: Helsinki -> Riihimäki, lead Sr2, consist sr2 ed eds erd ced edo (max 160 km/h)
+consist: IC 93, 6 vehicles, 363.0 t, 152.0 m, vmax 160 km/h, brake weight 149 %
+path: ic93_20261124.rrp (71.6 km), rail 0
+end: t=3025.15 s, s=71310.8 m, odo=71148.8 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 148.70 km/h, min BP 3.50 bar, MR 8.00..10.00 bar, events 394
+service: clock 09:50:25, result 1, delay 1.2 s, score 942, penalties 0
+
+REPORT CARD  IC 93  Helsinki -> Riihimäki  (2026-11-24)
+Result: service complete
+Departure 09:00:00, arrival 09:50:01 (timetable 09:50:00), running time 50:01
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Pasila             09:05:00   09:05:03   +3.4 s     -0.03 m     09:06:00    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.21 m/s3, at standstill 0.10 m/s2
+  Tikkurila          09:14:00   09:14:03   +3.0 s     -0.03 m     09:16:00    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.10 m/s2
+  Riihimäki          09:50:00   09:50:01   +1.1 s     -0.04 m     --:--:--    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 23/26 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +122
+  Malmi              09:11:00   09:10:28   -31.0 s    early                   +3
+  Tapanila           09:12:02   09:11:13   -48.2 s    early                   +3
+  Puistola           09:12:54   09:11:51   -62.7 s    early                   +1
+
+Energy: used 405.8 kWh = 100 % of the reference 404.1 kWh -> +40
+  used = 556.9 kWh traction at the wheels - 80 % of 188.8 kWh fed back by the electric brake; coasted 26.5 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 942 - penalties 0 = 942 of 950 (99 %)  Grade S
+
+hash b08e2b6c

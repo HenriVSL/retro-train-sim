@@ -1,0 +1,27 @@
+bench: rata build="Nov 26 2026 06:32:33" svc=ic93_20261124.svc secs=40 accel=1 skip=0
+bench: sim s_end_km=0.33 v_end=17.0 steps=2520 clock=32442
+bench: pace presents=2110 misses=507 worst_blanks=9 divisor=2 refresh=119.96
+bench: scene draw=1800 fog=250..1750 trees=1 res=800x600 ui_k=1.000
+bench: frames=2109 secs=39.98 fps_avg=52.75 fps_min1s=39.99
+bench: frame_ms avg=18.96 p50=16.75 p95=25.25 p99=33.50 worst=75.03
+bench: hist_periods period_us=8336 1=0 2=1603 3=460 4=36 5=3 6=2 7=2 8+=3
+bench: hist_ms 15-19=1603 20-24=8 25-29=452 30-34=36 40-44=3 50-54=2 55-59=2 65-69=2 75-79=1
+bench: section name=sim avg_ms=0.275 worst_ms=1.860
+bench: section name=scene avg_ms=14.922 worst_ms=66.842
+bench: section name=panel avg_ms=0.868 worst_ms=1.126
+bench: section name=overlay avg_ms=0.087 worst_ms=0.652
+bench: section name=present avg_ms=2.622 worst_ms=39.541
+bench: count name=scene_tris per_frame=2545.1 max=2942
+bench: count name=model_tris per_frame=610.6 max=994
+bench: count name=vtrk_tris per_frame=742.0 max=876
+bench: section name=r_xform avg_ms=5.851 worst_ms=56.218
+bench: section name=r_submit avg_ms=3.253 worst_ms=36.756
+bench: section name=r_clear avg_ms=0.015 worst_ms=0.034
+bench: count name=r_clipped per_frame=233.4 max=287
+bench: section name=snd avg_ms=0.124 worst_ms=0.337
+bench: section name=sc_track avg_ms=0.608 worst_ms=0.762
+bench: section name=sc_vtrk avg_ms=1.582 worst_ms=53.807
+bench: section name=sc_cat avg_ms=0.621 worst_ms=0.812
+bench: section name=sc_obj avg_ms=1.382 worst_ms=30.007
+bench: section name=sc_scatter avg_ms=1.056 worst_ms=1.274
+bench: section name=sc_flush avg_ms=7.293 worst_ms=57.668

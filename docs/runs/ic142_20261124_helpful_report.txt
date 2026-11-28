@@ -1,0 +1,32 @@
+service IC 142: Riihimäki -> Helsinki, lead Edo, consist edo ced erd edfs ed ed sr2 (max 160 km/h)
+consist: IC 142, 7 vehicles, 418.2 t, 178.4 m, vmax 160 km/h, brake weight 149 %
+path: ic142_20261124.rrp (71.5 km), rail 0
+end: t=3202.82 s, s=71513.8 m, odo=71051.5 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 124.68 km/h, min BP 3.80 bar, MR 8.00..10.00 bar, events 393
+service: clock 12:59:22, result 1, delay -1.1 s, score 938, penalties 0
+
+REPORT CARD  IC 142  Riihimäki -> Helsinki  (2026-11-24)
+Result: service complete
+Departure 12:06:00, arrival 12:58:58 (timetable 12:59:00), running time 52:58
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Tikkurila          12:42:00   12:41:54   -5.5 s     -0.04 m     12:43:00    150  50   50    250
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+  Pasila             12:52:00   12:51:58   -1.7 s     -0.04 m     12:53:00    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+  Helsinki           12:59:00   12:58:58   -1.2 s     -0.03 m     --:--:--    150  60   50    260
+      comfort: max decel 0.35 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 25/26 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +128
+  Helsinki Louhenpuisto12:50:54 12:50:21   -32.1 s    early                   +3
+
+Energy: used 244.9 kWh = 103 % of the reference 235.9 kWh -> +40
+  used = 425.0 kWh traction at the wheels - 80 % of 225.1 kWh fed back by the electric brake; coasted 34.5 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 938 - penalties 0 = 938 of 950 (98 %)  Grade S
+
+hash 094c7b72

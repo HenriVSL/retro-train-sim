@@ -1,0 +1,25 @@
+# VR Ed: InterCity double-deck 2nd class coach (Transtech, 113 seats).
+# Tags: [S] document, [S2] Wikipedia/secondary, [E] estimate/tuned. Exact mass/length not found (ROLLING_STOCK G2).
+name = Ed
+type = coach
+mass_t = 51              # [E] empty (research: ~55 t in service)
+payload_t = 9            # [E] 113 seats x 80 kg
+length_m = 26.4          # [S] rail API compositions (wagon length 2640 cm; was 26.8 [E])
+axles = 4
+vmax_kmh = 200           # [S2]
+seats = 113              # [S2] fi.wiki
+double_deck = 1          # TS9 tunnel limits [S RATO 10]
+
+davis_a_n_t = 15         # [E] F1
+davis_b_n_t_ms = 0.3     # [E]
+cda_head_m2 = 3.5        # [E] only if it leads (pushed)
+cda_tail_m2 = 0.6        # [E] skin friction, gaps, bogies
+k_rot = 0.04             # [E] trailer wheelsets
+
+brake_type = R           # [E] disc brakes
+brake_kn = 50            # [E] tuned with sr2.txt
+bc_max_bar = 3.8         # [E]
+bc_service_bar = 2.6     # [E]
+bc_contact_bar = 0.3     # [E]
+brake_weight_t = 82      # [E] ~150 % of mass (200 km/h stock needs >= 132 % train-wide, RULES B5)
+ar_l = 150               # [E]

@@ -1,0 +1,35 @@
+service IC 80: Riihimäki -> Helsinki, lead Edo, consist edo ced erd eds ed ed sr2 (max 160 km/h)
+consist: IC 80, 7 vehicles, 417.6 t, 178.4 m, vmax 160 km/h, brake weight 149 %
+path: ic80_20261124.rrp (71.5 km), rail 0
+end: t=3204.37 s, s=71514.0 m, odo=71051.7 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 138.29 km/h, min BP 3.50 bar, MR 8.00..10.00 bar, events 406
+service: clock 08:59:24, result 1, delay 0.4 s, score 932, penalties 0
+
+REPORT CARD  IC 80  Riihimäki -> Helsinki  (2026-11-24)
+Result: service complete
+Departure 08:06:00, arrival 08:59:00 (timetable 08:59:00), running time 53:00
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Tikkurila          08:42:00   08:41:57   -2.9 s     -0.04 m     08:43:00    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+  Pasila             08:52:00   08:51:58   -2.0 s     -0.04 m     08:53:00    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.18 m/s3, at standstill 0.09 m/s2
+  Helsinki           08:59:00   08:59:00   +0.4 s     -0.03 m     --:--:--    150  60   50    260
+      comfort: max decel 0.35 m/s2, jerk 0.19 m/s3, at standstill 0.09 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 22/26 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +122
+  Koivukylä          08:39:03   08:38:28   -34.6 s    early                   +3
+  Havukoski          08:40:00   08:39:18   -41.4 s    early                   +3
+  Hiekkaharju        08:40:40   08:40:04   -35.9 s    early                   +3
+  Helsinki Louhenpuisto08:50:54 08:50:21   -32.3 s    early                   +3
+
+Energy: used 285.3 kWh = 121 % of the reference 235.4 kWh -> +30
+  used = 478.9 kWh traction at the wheels - 80 % of 241.9 kWh fed back by the electric brake; coasted 32.6 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 932 - penalties 0 = 932 of 950 (98 %)  Grade S
+
+hash ef0f095b

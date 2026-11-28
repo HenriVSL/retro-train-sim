@@ -1,0 +1,27 @@
+# VR Edo: InterCity double-deck driving trailer (ohjausvaunu, 28601-28642): 2nd class seats + a driver's cab
+# for push-pull with an Sr2/Sr3 at the other end. When a service says `lead Edo`, the train is driven from
+# this cab at the front and the loco pushes at the rear (the driver's brake valve is in the Edo).
+# Tags: [S] document, [S2] Wikipedia/secondary, [E] estimate/tuned. Added by T4 (2026-11-25).
+name = Edo
+type = coach
+mass_t = 57              # [S2] fi.wiki
+payload_t = 8            # [E] 101 seats x 80 kg
+length_m = 27.4          # [S] rail API compositions (2740 cm), [S2] fi.wiki 27.4 m
+axles = 4
+vmax_kmh = 200           # [S2]
+seats = 101              # [S2]
+double_deck = 1
+
+davis_a_n_t = 15         # [E]
+davis_b_n_t_ms = 0.3     # [E]
+cda_head_m2 = 3.2        # [E] shaped cab end, a little better than a plain coach end (3.5)
+cda_tail_m2 = 0.6        # [E]
+k_rot = 0.04             # [E]
+
+brake_type = R           # [E]
+brake_kn = 55            # [E] scaled with mass
+bc_max_bar = 3.8         # [E]
+bc_service_bar = 2.6     # [E]
+bc_contact_bar = 0.3     # [E]
+brake_weight_t = 90      # [E] ~150 % of mass
+ar_l = 150               # [E]

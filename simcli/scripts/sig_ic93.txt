@@ -1,0 +1,17 @@
+# T3: signals + JKV on a real path (no service: no ghosts / exit holds), roughly obeying the limits:
+# info points, targets, 13 signals passed; one JKV warning -> alarm -> intervention -> release at ~3 km (60 zone
+# overrun). The traction then stays latched (the lever never returns to 0): the train coasts to ~11.5 km.
+# Used for the Mac = VC6 hash check of signals + JKV (docs/SIGNALS_JKV.md).
+# simcli -path ../data/services/ic93_20261124.rrp -consist ../data/stock/ic_sr2_7ed.txt -script scripts/sig_ic93.txt -events
+t=0 lever=0.2
+v>=16 lever=0
+s>=445 lever=0.3
+v>=30 lever=0
+s>=880 lever=0.4
+v>=55 lever=0.25
+s>=3200 lever=0.4
+v>=75 lever=0.1
+s>=4600 lever=0.6
+v>=130 lever=0.15
+d>=7500 lever=0 brake=full mark=brake
+stop mark=stop end

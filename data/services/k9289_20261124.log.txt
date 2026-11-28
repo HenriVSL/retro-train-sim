@@ -1,0 +1,114 @@
+== bake k9289_20261124
+train HL 9289 HKI->KE: 19 timetable points, composition Sm5 Sm5 (2 units, max 160 km/h), 150 m
+  waypoint HKI  track 3   Laituri HKI L3 (288 m) edges ['HKI 003']
+  waypoint PSL  track 2   Laituri PSL L2 (321 m) edges ['HEL V463-V412']
+  waypoint KÄP  track 3   Laituri KÄP L3 (336 m) edges ['HEL V412-V508']
+  waypoint OLK  track 3   Laituri OLK L3 (266 m) edges ['HEL V412-V508']
+  waypoint PMK  track 3   Laituri PMK L3 (279 m) edges ['OLK V508-ML V004']
+  waypoint ML   track 3   Laituri ML L3 (318 m) edges ['OLK V508-ML V004']
+  waypoint TNA  track 3   Laituri TNA L3 (272 m) edges ['ML V004-TKL V223']
+  waypoint PLA  track 3   Laituri PLA L3 (274 m) edges ['ML V004-TKL V223']
+  waypoint TKL  track 5   Laituri TKL L5 (338 m) edges ['TKL 205']
+  waypoint HKH  track 3   Laituri HKH L3 (270 m) edges ['TKL 263']
+  waypoint KVY  track 3   Laituri KVY L3 (270 m) edges ['TKL V210-HNA V414']
+  waypoint RKL  track 3   Laituri RKL L3 (270 m) edges ['TKL V210-HNA V414']
+  waypoint KRS  track 3   Laituri KRS L3 (270 m) edges ['HNA V414-KE V603']
+  waypoint SAV  track 3   Laituri SAV L3 (270 m) edges ['HNA V414-KE V603']
+  waypoint KE   track 5   Laituri KE L5 (270 m) edges ['KE 605']
+  path 28.774 km, 39 edges: HKI_003 HKI_006 HKI_222 HKI_281 HKI_411 HEL_V463-V412 HEL_V412-V508 OLK_V508-ML_V004 ML_V004-TKL_V223 TKL_205 TKL_263 TKL_V210-HNA_V414 HNA_V414-KE_V603 KE_605
+  station HKI: official position too far from the path, platform centre used
+  station HKI  Helsinki       s=     141 m
+  station PSL  Pasila         s=    2896 m
+  station LOP  Helsinki Louhenpuisto s=    4042 m
+  station KÄP  Käpylä         s=    5495 m
+  station OLK  Oulunkylä      s=    7054 m
+  station VRJ  Helsinki Veräjälaakso s=    7527 m
+  station PMK  Pukinmäki      s=    9099 m
+  station ML   Malmi          s=   10556 m
+  station TNA  Tapanila       s=   12267 m
+  station PLA  Puistola       s=   13701 m
+  station TKL  Tikkurila      s=   15515 m
+  station HKH  Hiekkaharju    s=   16764 m
+  station HVK  Havukoski      s=   17374 m
+  station KVY  Koivukylä      s=   19093 m
+  station RKL  Rekola         s=   20268 m
+  station HNA  Hanala         s=   21046 m
+  station KRS  Korso          s=   22391 m
+  station SAV  Savio          s=   25918 m
+  station KE   Kerava         s=   28520 m
+  heights (T15): path end 0..865 m has no Infra height points: neighbouring tracks within 15 m give 8 of 19 samples, max 1.72 m from the flat 5.13 m: filled
+  heights (T15): path end 28327..28774 m has no Infra height points: neighbouring tracks within 15 m give 10 of 10 samples, max 0.42 m from the flat 42.59 m: kept flat (difference <= 0.5 m)
+  heights (T15): 8 filled points, z 3.41..5.05 m; first real point s=880 z=5.13, last s=28312 z=42.59
+  heights: 66 points, z 3.4..42.6 m; max |our gradient - published| = 2.74 permille
+  geometry (T9): 1047 source vertices -> 5756 points; heading change per 5 m max 7.44 -> 0.57 deg, p99 1.73 -> 0.38 deg; max offset from the source 1.11 m; min radius 519 m; length 28772.71 m (s axis 28774.01 m)
+  heights (T9): vertical curves R 15000 m: GRAD 67 -> 251 segments, max height change 0.14 m; CURV 866 -> 713 segments, min |R| 450 -> 525 m
+  objects: 467; T-101=3, T-102=3, T-102_jkv_only=2, aspects_from_osm=23, balise_groups=81, balise_groups_linked=27, balises=81, bridges=42, elem_erotusjakso=5, elem_puskin=1, elem_ryhmityseristin=4, formation_marks=42, km_posts=28, level_crossings=2, other_track_signals=91, platform_boards=14, platforms=15, signals_osm_matched=23, single_balise_groups=81, station_borders=8, stop_marks=33, switches=38, tunnels=1
+  stop HKI  Helsinki   track 3   at s=    10.0 (platform 0..283 L) arr None dep 64860 C
+  stop PSL  Pasila     track 2   at s=  3063.3 (platform 2831..3145 L) arr 65082 dep 65106 C
+  stop KÄP  Käpylä     track 3   at s=  5557.4 (platform 5315..5650 R) arr 65256 dep 65280 C
+  stop OLK  Oulunkylä  track 3   at s=  6938.6 (platform 6730..6997 R) arr 65376 dep 65400 C
+  stop PMK  Pukinmäki  track 3   at s=  9152.5 (platform 8937..9218 R) arr 65526 dep 65550 C
+  stop ML   Malmi      track 3   at s= 10616.2 (platform 10381..10701 L) arr 65646 dep 65670 C
+  stop TNA  Tapanila   track 3   at s= 12267.1 (platform 12059..12324 L) arr 65766 dep 65790 C
+  stop PLA  Puistola   track 3   at s= 13776.7 (platform 13566..13837 L) arr 65886 dep 65910 C
+  stop TKL  Tikkurila  track 5   at s= 15721.7 (platform 15477..15816 L) arr 66036 dep 66060 C
+  stop HKH  Hiekkaharju track 3   at s= 16939.6 (platform 16729..17000 R) arr 66156 dep 66180 C
+  stop KVY  Koivukylä  track 3   at s= 19233.2 (platform 19023..19293 L) arr 66306 dep 66330 C
+  stop RKL  Rekola     track 3   at s= 20297.0 (platform 20087..20357 L) arr 66408 dep 66432 C
+  stop KRS  Korso      track 3   at s= 22556.8 (platform 22346..22617 R) arr 66546 dep 66570 C
+  stop SAV  Savio      track 3   at s= 25898.6 (platform 25688..25959 R) arr 66714 dep 66738 C
+  stop KE   Kerava     track 5   at s= 28628.4 (platform 28424..28683 R) arr 66900 dep None C
+  repeater balise groups (T9): 33 generated
+  ghost trains: 12 (K9269, K9273, K9277, K9279, K9283, K9287, K9293, K9297, K9299, K9303, K9307, K9309)
+  speed segments 14, max per class {'EMU': 140, 'LOCO': 140, 'VEN': 80, 'F160': 120, 'F200': 120, 'F225': 100, 'F250': 100, 'TS9': 0}
+  grade segments 251, curve segments 713
+  vtrk: 412 candidate edges -> 132 chains
+  vtrk: 132 tracks, 9119 points (117.1 km main, 13.8 km side, 9.2 km yard; 0 fragments < 12 m dropped); max smoothed offset from the source 1.07 m; end snaps 202, max 1.21 m
+  vtrk geometry: max heading change between stored points 1.72 deg per 5.0 m (track 129 side, s=519; R ~165 m); max gradient 18.9 permille (track 10, s=18181); point spacing 4.8..20.0 m
+  vtrk signals: 91 other-track signals, 91 on a drawn track, 0 not; Infra point on the track centreline for 91; old lateral = their track's offset within 0.70 m (max), i.e. drawn ON the neighbour track; now beside it (+-2.8 m by Infra side): |new - old| max 3.07 m; 59 stand between their track and ours (10 with track spacing < 5.6 m: at mid-gap); max along error 0.51 m
+    signal P223     s=   945.0 HKI 223            track at 4.85 m, signal lat 4.72 -> 2.43 m, ok (between, tight)
+    signal P412     s=  1750.9 HKI 412            track at 5.33 m, signal lat 5.34 -> 2.67 m, ok (between, tight)
+    signal P432     s=  2454.1 PSL 432            track at 5.56 m, signal lat 5.57 -> 2.78 m, ok (between, tight)
+    signal 062p     s= 12333.3 ML V006-TKL V203   track at 5.21 m, signal lat 5.35 -> 2.61 m, ok (between, tight)
+    signal P082     s= 13495.4 ML V006-TKL V203   track at 4.15 m, signal lat 4.30 -> 2.08 m, ok (between, tight)
+    signal P292     s= 19313.8 TKL V204-HNA V420  track at 4.62 m, signal lat 4.60 -> 2.31 m, ok (between, tight)
+    signal P492     s= 20481.9 TKL V204-HNA V420  track at 4.82 m, signal lat 4.85 -> 2.41 m, ok (between, tight)
+    signal P472     s= 21951.7 HNA V420-KE V602   track at 5.37 m, signal lat 5.48 -> 2.68 m, ok (between, tight)
+    signal P572     s= 25974.5 HNA V420-KE V602   track at 4.98 m, signal lat 5.10 -> 2.49 m, ok (between, tight)
+    signal P612     s= 27395.1 HNA V420-KE V602   track at 5.05 m, signal lat 5.09 -> 2.53 m, ok (between, tight)
+  vtrk heights: drawn height - path height at the nearest path point (from Infra track heights, 13791 of 14100 samples non-zero): median 0.02 m, p90 0.17 m, p99 1.71 m, max 9.60 m (ASO V617-TKL V210 near s=18438)
+  lane (T15): opposite track from HL 9278 KE -> HKI (path resolved like ours):
+    lane: commonest opposite-direction tracks used instead of the train's own: KE 5->6 (2 of 2 trains)
+  lane (T15): 1436 samples (28.7 km of 28.8 km in 2 runs), 18 on our left / 1418 on our right; |lateral| median 6.97 m, max 50.88 m; |dz| max 0.72 m; lane path 29.0 km, 0 m on our own tracks, 0 m outside the VTRK corridor
+    lane at HKI  s=     141: +11.15 m
+    lane at PSL  s=    2896: -11.61 m
+    lane at KÄP  s=    5495: -7.36 m
+    lane at OLK  s=    7054: -13.04 m
+    lane at PMK  s=    9099: -13.76 m
+    lane at ML   s=   10556: -14.83 m
+    lane at TNA  s=   12267: -18.21 m
+    lane at PLA  s=   13701: -12.53 m
+    lane at TKL  s=   15515: -4.41 m
+    lane at HKH  s=   16764: -14.18 m
+    lane at KVY  s=   19093: -17.02 m
+    lane at RKL  s=   20268: -16.37 m
+    lane at KRS  s=   22391: -16.66 m
+    lane at SAV  s=   25918: -11.73 m
+    lane at KE   s=   28520: -4.58 m
+  oncoming (T15): overlaps on the lane: 0 pairs far from us (kept), 0 dropped where we would see them
+  oncoming (T15): 9 trains (28 candidates in the time window, 19 cut at a station off the lane, 6 not on the lane, 0 never meet us): K9264, K9268, K9270, K9274, K9278, K9280, K9284, K9288, K9290
+    oncoming 9264  K   150 m sm5x2                      KE..HKI 17:22:00..18:00:00, 33 pts
+    oncoming 9268  K   150 m sm5x2                      KE..HKI 17:32:00..18:06:00, 32 pts
+    oncoming 9270  K   150 m sm5x2                      KE..HKI 17:42:00..18:20:00, 33 pts
+    oncoming 9274  K   150 m sm5x2                      KE..HKI 17:52:00..18:26:00, 32 pts
+    oncoming 9278  K   150 m sm5x2                      KE..HKI 18:02:00..18:40:00, 33 pts
+    oncoming 9280  K   150 m sm5x2                      KE..HKI 18:12:00..18:46:00, 32 pts
+    oncoming 9284  K   150 m sm5x2                      KE..HKI 18:22:00..19:00:00, 33 pts
+    oncoming 9288  K   150 m sm5x2                      KE..HKI 18:32:00..19:06:00, 32 pts
+    oncoming 9290  K   150 m sm5x2                      KE..HKI 18:42:00..19:20:00, 33 pts
+  parked (T15): 3 consists (HKI 3)
+    parked sm4x2                    HKI  track HKI 002      front s=    10.0 lateral  -4.98 m dir -1 (109 m)
+    parked edo+ed+ed+ed+ed+sr2      HKI  track HEL V417-V511 front s=   492.2 lateral  +9.60 m dir -1 (152 m)
+    parked sm5x2                    HKI  track HKI 007      front s=   495.1 lateral  +4.75 m dir -1 (150 m)
+  wrote /Users/hene/Documents/86box/Shared/dev/rata/data/services/k9289_20261124.rrp (247300 bytes)
+  wrote /Users/hene/Documents/86box/Shared/dev/rata/data/services/k9289_20261124.svc

@@ -1,0 +1,49 @@
+# VR / HSL Sm5 (Stadler FLIRT, 81 units 2008-2017): 4-car fixed EMU unit, Bo'2'2'2'Bo'. One vehicle file = one
+# whole unit (75.2 m); a 2-unit train is "sm5 sm5". Sources: docs/research/ROLLING_STOCK.md E1-E3, F1 (T16, 2026-11-28).
+# Tags: [S] document, [S2] Wikipedia/secondary, [E] estimate/tuned. Measured numbers: docs/PHYSICS.md 7.
+name = Sm5
+type = emu
+control = combined       # one power/brake controller (RT_CTRL_COMBINED): lever < 0 = blended brake demand
+fixed_unit = 1           # JKV: fixed unit, braking data pre-programmed (RULES B5: JL = unit, PIT = units)
+jkv_decel_ms2 = 0.8      # [E] the JKV's stored braking deceleration (service 1.0-1.1 m/s2, kept below it)
+mass_t = 132             # [S2] en/fi.wiki
+payload_t = 24           # [E] 232-260 seats + ~40 standing x 80 kg (load factor scales it)
+length_m = 75.2          # [S2]
+axles = 10               # Bo'2'2'2'Bo' [S2]
+vmax_kmh = 160           # [S2]
+seats = 260              # [S2] fi.wiki 232+28 (units 01-41)
+
+# traction: 200 kN to 47 km/h [S2] -> 200 x 13.05 m/s = 2.6 MW = the hourly rating [S2]; continuous 2.0 MW
+te_start_kn = 200        # [S2] fi.wiki
+power_kw = 2600          # [S2] hourly rating (continuous 2000 kW): 0-100 km/h ~27 s
+te_ramp_kn_s = 150       # [E] EMU drive force ramp (~1 m/s3 on 150 t)
+adh_scale = 1.1          # [E] modern AC drive
+adh_util = 0.9           # [E]
+adh_util_brake = 0.85    # [E]
+adh_mass_frac = 0.53     # [E] 4 driven axles of 10 (axle load 17.4 t [S2 fi.wiki] -> ~70 of 132 t)
+
+# regenerative brake, blended with the EP brake (ROLLING_STOCK E2: electric share ~0.6-0.8 m/s2 [E])
+eb_max_kn = 110          # [E] ~0.75 m/s2 on 148 t effective
+eb_power_kw = 3000       # [E] power limited above ~98 km/h
+eb_full_kmh = 8          # [E]
+eb_zero_kmh = 3          # [E] the EP brake takes over below this
+
+# resistance (F1: fixed EMU A 18 N/t, B 0.35; aero head 2.0 + 0.15 per car, + pantograph/bogies)
+davis_a_n_t = 18         # [E] F1
+davis_b_n_t_ms = 0.35    # [E] F1
+cda_head_m2 = 3.0        # [E] leading unit (4 cars, pantograph)
+cda_tail_m2 = 1.0        # [E] a second unit coupled behind (gap, its pantograph)
+k_rot = 0.06             # [E] F5 (EMU ~0.05-0.06)
+
+# brakes: EP direct brake (service) + automatic brake pipe as the emergency loop
+brake_type = R           # [E] (not used by the JKV: fixed unit)
+ep_brake = 1             # electro-pneumatic: cylinders filled per car, no brake pipe delay, ~1-1.5 s to full
+brake_kn = 190           # [E] friction force at bc_max: emergency ~1.25 m/s2 (E3: 1.2-1.3)
+bc_max_bar = 3.8         # [E] emergency
+bc_service_bar = 3.2     # [E] full service ~1.05 m/s2 (E3: 1.0-1.1)
+bc_contact_bar = 0.3     # [E]
+brake_weight_t = 190     # [E] ~140 % (shown only; fixed units don't enter brake weights)
+hold_brake = 0.3         # [E] holding brake at standstill (30 % of full service), released by traction
+ar_l = 400               # [E] the 4 cars' reservoirs (cylinder volume 0.3 x this)
+mr_l = 600               # [E]
+compressor_barl_s = 40   # [E]

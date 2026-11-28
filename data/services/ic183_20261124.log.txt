@@ -1,0 +1,132 @@
+== bake ic183_20261124
+train IC 183 HKI->RI: 30 timetable points, composition Sr2 + Ed Ed Ed Eds ERd CEd Edo (7 coaches, max 160 km/h), 205 m
+  waypoint HKI  track 7   Laituri HKI L7 (438 m) edges ['HKI 007']
+  waypoint PSL  track 3   Laituri PSL L3 (418 m) edges ['PSL 442']
+  waypoint TKL  track 2   Laituri TKL L2 (461 m) edges ['TKL 202']
+  waypoint JP   track 3   Laituri JP L3 (200 m) edges ['JVP V738-V788']
+  waypoint SAU  track 3   Laituri SAU L3 (270 m) edges ['JVP V738-V788']
+  waypoint JK   track 2   Laituri JK L2 (321 m) edges ['JK 102']
+  waypoint RI   track 4   Laituri RI L4 (446 m) edges ['RI 004']
+  path 71.650 km, 71 edges: HKI_007 HKI_223 HKI_412 PSL_432 PSL_442 PSL_462 HEL_V415-V504 OLK_V504-ML_V006 ML_V006-TKL_V203 TKL_202 TKL_V204-HNA_V420 HNA_V420-KE_V602 KE_603 KYT_663 KYT_V691-JP_V738 JVP_V738-V788 PUR_V788-JK_V103 JK_102 JK_V104-PLP_V404 PLP_V404-HY_V302 HY_303 HYV_V313-V328 HY_V328-ARP_V805 RII_V805-V445 RI_003 RI_005 RI_004
+  station HKI  Helsinki       s=       0 m
+  station PSL  Pasila         s=    3075 m
+  station LOP  Helsinki Louhenpuisto s=    4224 m
+  station KÄP  Käpylä         s=    5683 m
+  station OLK  Oulunkylä      s=    7242 m
+  station VRJ  Helsinki Veräjälaakso s=    7714 m
+  station PMK  Pukinmäki      s=    9286 m
+  station ML   Malmi          s=   10743 m
+  station TNA  Tapanila       s=   12452 m
+  station PLA  Puistola       s=   13885 m
+  station TKL  Tikkurila      s=   15697 m
+  station HKH  Hiekkaharju    s=   16946 m
+  station HVK  Havukoski      s=   17556 m
+  station KVY  Koivukylä      s=   19276 m
+  station RKL  Rekola         s=   20451 m
+  station HNA  Hanala         s=   21228 m
+  station KRS  Korso          s=   22573 m
+  station SAV  Savio          s=   26099 m
+  station KE   Kerava         s=   28701 m
+  station KYT  Kytömaa        s=   31107 m
+  station AIN  Ainola         s=   34279 m
+  station JP   Järvenpää      s=   36623 m
+  station SAU  Saunakallio    s=   38678 m
+  station PUR  Purola         s=   40366 m
+  station JK   Jokela         s=   47771 m
+  station PLP  Palopuro       s=   54368 m
+  station HY   Hyvinkää       s=   58627 m
+  station PVL  Hyvinkää Paavola s=   60972 m
+  station ARP  Riihimäki Arolampi s=   66431 m
+  station RI   Riihimäki      s=   71238 m
+  heights (T15): path end 0..688 m has no Infra height points: neighbouring tracks within 15 m give 0 of 15 samples, max 0.00 m from the flat 3.39 m: kept flat (difference <= 0.5 m)
+  heights: 130 points, z 3.4..115.6 m; max |our gradient - published| = 4.63 permille
+  geometry (T9): 2151 source vertices -> 14331 points; heading change per 5 m max 4.76 -> 0.50 deg, p99 1.29 -> 0.32 deg; max offset from the source 0.58 m; min radius 591 m; length 71648.53 m (s axis 71650.04 m)
+  heights (T9): vertical curves R 15000 m: GRAD 131 -> 517 segments, max height change 0.13 m; CURV 1712 -> 1364 segments, min |R| 550 -> 600 m
+  objects: 720; T-101=4, T-102=2, T-102_jkv_only=0, aspects_from_osm=43, balise_groups=151, balise_groups_linked=55, balises=151, bridges=80, elem_erotusjakso=9, elem_puskin=1, elem_ryhmityseristin=7, km_posts=71, level_crossings=3, other_track_signals=155, platform_boards=6, platforms=7, signals_osm_matched=46, single_balise_groups=151, station_borders=18, stop_marks=21, switches=70, tunnels=1
+  stop HKI  Helsinki   track 7   at s=    10.0 (platform 0..391 L) arr None dep 72000 C
+  stop PSL  Pasila     track 3   at s=  3356.2 (platform 2995..3417 L) arr 72300 dep 72360 C
+  stop TKL  Tikkurila  track 2   at s= 15973.4 (platform 15601..16046 L) arr 72840 dep 72960 C
+  stop RI   Riihimäki  track 4   at s= 71361.9 (platform 71006..71418 R) arr 75000 dep None C
+  repeater balise groups (T9): 19 generated
+  ghost trains: 10 (IC149, R9715, IC73, R9719, Z9867, PYO265, R9721, S53, R9725, Z9871)
+  speed segments 22, max per class {'EMU': 200, 'LOCO': 200, 'VEN': 80, 'F160': 120, 'F200': 120, 'F225': 100, 'F250': 100, 'TS9': 180}
+  grade segments 517, curve segments 1364
+  vtrk: 718 candidate edges -> 259 chains
+  vtrk: 264 tracks, 17895 points (201.9 km main, 29.7 km side, 23.1 km yard; 5 fragments < 12 m dropped); max smoothed offset from the source 1.07 m; end snaps 397, max 1.04 m
+  vtrk geometry: max heading change between stored points 1.79 deg per 5.0 m (track 149 yard, s=69594; R ~159 m); max gradient 18.9 permille (track 17, s=18363); point spacing 4.8..20.0 m
+  vtrk signals: 155 other-track signals, 155 on a drawn track, 0 not; Infra point on the track centreline for 155; old lateral = their track's offset within 0.51 m (max), i.e. drawn ON the neighbour track; now beside it (+-2.8 m by Infra side): |new - old| max 3.13 m; 76 stand between their track and ours (43 with track spacing < 5.6 m: at mid-gap); max along error 0.51 m
+    signal P008     s=   517.4 HKI 008            track at 5.17 m, signal lat 4.68 -> 2.58 m, ok (between, tight)
+    signal P224     s=  1163.6 HKI 224            track at 4.95 m, signal lat 4.75 -> 2.47 m, ok (between, tight)
+    signal P413     s=  1893.5 HKI 413            track at 5.09 m, signal lat 5.10 -> 2.55 m, ok (between, tight)
+    signal P433     s=  2635.6 PSL 433            track at 4.06 m, signal lat 4.10 -> 2.03 m, ok (between, tight)
+    signal 593p     s=  4707.6 HEL V417-V511      track at 4.42 m, signal lat 4.30 -> 2.21 m, ok (between, tight)
+    signal P503     s=  5802.4 HEL V417-V511      track at 4.42 m, signal lat 4.46 -> 2.21 m, ok (between, tight)
+    signal P543     s=  7453.0 HEL V511-V502      track at 4.76 m, signal lat 4.37 -> 2.38 m, ok (between, tight)
+    signal P001     s= 11086.3 OLK V502-ML V008   track at 4.51 m, signal lat 4.49 -> 2.25 m, ok (between, tight)
+    signal P271     s= 14824.6 ML V008-TKL V201   track at 4.54 m, signal lat 4.79 -> 2.27 m, ok (between, tight)
+    signal P201     s= 16111.3 TKL 201            track at 4.36 m, signal lat 4.20 -> 2.18 m, ok (between, tight)
+    signal P291     s= 19497.3 TKL V202-HNA V418  track at 4.23 m, signal lat 4.30 -> 2.12 m, ok (between, tight)
+    signal P491     s= 20664.1 TKL V202-HNA V418  track at 4.70 m, signal lat 4.49 -> 2.35 m, ok (between, tight)
+    signal P471     s= 22133.6 HNA V418-KE V601   track at 4.78 m, signal lat 4.73 -> 2.39 m, ok (between, tight)
+    signal P441     s= 23544.2 HNA V418-KE V601   track at 4.40 m, signal lat 4.37 -> 2.20 m, ok (between, tight)
+    signal P461     s= 24942.4 HNA V418-KE V601   track at 4.36 m, signal lat 4.31 -> 2.18 m, ok (between, tight)
+    signal P571     s= 26155.9 HNA V418-KE V601   track at 4.39 m, signal lat 4.30 -> 2.19 m, ok (between, tight)
+    signal P611     s= 27576.4 HNA V418-KE V601   track at 4.22 m, signal lat 4.30 -> 2.11 m, ok (between, tight)
+    signal P602     s= 29148.5 KE 602             track at 5.19 m, signal lat 5.10 -> 2.60 m, ok (between, tight)
+    signal P662     s= 30572.8 KYT 662            track at 4.46 m, signal lat 4.40 -> 2.23 m, ok (between, tight)
+    signal P779     s= 33375.0 KYT V677-JP V736   track at 4.01 m, signal lat 4.01 -> 2.01 m, ok (between, tight)
+    signal P771     s= 34590.9 KYT V677-JP V736   track at 4.13 m, signal lat 4.12 -> 2.06 m, ok (between, tight)
+    signal 711p     s= 36905.5 JVP V736-V790      track at 5.34 m, signal lat 5.39 -> 2.67 m, ok (between, tight)
+    signal P725     s= 38162.6 JVP V736-V790      track at 4.84 m, signal lat 4.96 -> 2.42 m, ok (between, tight)
+    signal P741     s= 39522.0 JVP V736-V790      track at 4.33 m, signal lat 4.32 -> 2.17 m, ok (between, tight)
+    signal 763p     s= 41211.3 PUR V790-JK V101   track at 4.11 m, signal lat 4.19 -> 2.06 m, ok (between, tight)
+    signal 767p     s= 42535.0 PUR V790-JK V101   track at 4.29 m, signal lat 4.30 -> 2.15 m, ok (between, tight)
+    signal P171     s= 45107.6 PUR V790-JK V101   track at 4.16 m, signal lat 4.30 -> 2.08 m, ok (between, tight)
+    signal P151     s= 46476.5 PUR V790-JK V101   track at 4.33 m, signal lat 4.30 -> 2.17 m, ok (between, tight)
+    signal P101     s= 48101.0 JK 101             track at 4.86 m, signal lat 4.89 -> 2.43 m, ok (between, tight)
+    signal 141p     s= 49541.5 JK V102-PLP V403   track at 4.10 m, signal lat 4.30 -> 2.05 m, ok (between, tight)
+    signal 181p     s= 51823.1 JK V102-PLP V403   track at 4.28 m, signal lat 4.30 -> 2.14 m, ok (between, tight)
+    signal EoP391   s= 52699.4 JK V102-PLP V403   track at 4.40 m, signal lat 4.45 -> 2.20 m, ok (between, tight)
+    signal P391     s= 53903.5 JK V102-PLP V403   track at 3.22 m, signal lat 3.23 -> 1.61 m, ok (between, tight)
+    signal P371     s= 56065.1 PLP V403-HY V301   track at 3.32 m, signal lat 3.40 -> 1.66 m, ok (between, tight)
+    signal P351     s= 57329.1 PLP V403-HY V301   track at 3.80 m, signal lat 3.70 -> 1.90 m, ok (between, tight)
+    signal P302     s= 58775.4 HY 302             track at 4.17 m, signal lat 4.32 -> 2.09 m, ok (between, tight)
+    signal P341     s= 60170.7 HYV V311-V326      track at 4.34 m, signal lat 4.36 -> 2.17 m, ok (between, tight)
+    signal P381     s= 62029.4 HY V326-ARP V803   track at 4.29 m, signal lat 4.31 -> 2.14 m, ok (between, tight)
+    signal P361     s= 63712.4 HY V326-ARP V803   track at 4.02 m, signal lat 4.18 -> 2.01 m, ok (between, tight)
+    signal P891     s= 65442.5 HY V326-ARP V803   track at 4.12 m, signal lat 3.98 -> 2.06 m, ok (between, tight)
+    signal P871     s= 67468.6 RII V803-V441      track at 3.71 m, signal lat 3.66 -> 1.85 m, ok (between, tight)
+    signal P811     s= 68952.2 RII V803-V441      track at 4.53 m, signal lat 4.49 -> 2.26 m, ok (between, tight)
+    signal P801     s= 70140.0 RII V803-V441      track at 4.49 m, signal lat 4.55 -> 2.25 m, ok (between, tight)
+  vtrk heights: drawn height - path height at the nearest path point (from Infra track heights, 22391 of 25657 samples non-zero): median 0.01 m, p90 0.19 m, p99 1.31 m, max 9.61 m (ASO V617-TKL V210 near s=18628)
+  lane (T15): opposite track from IC 86 RI -> HKI (path resolved like ours):
+    lane: no platform for PUR track 1: not used as waypoint
+  lane (T15): 3575 samples (71.5 km of 71.7 km in 1 runs), 3575 on our left / 0 on our right; |lateral| median 4.40 m, max 27.45 m; |dz| max 1.45 m; lane path 71.5 km, 0 m on our own tracks, 0 m outside the VTRK corridor
+    lane at HKI  s=       0: gap
+    lane at PSL  s=    3075: +19.75 m
+    lane at TKL  s=   15697: +4.44 m
+    lane at RI   s=   71238: +13.26 m
+  oncoming (T15): overlaps on the lane: 0 pairs far from us (kept), 0 dropped where we would see them
+  oncoming (T15): 10 trains (34 candidates in the time window, 22 cut at a station off the lane, 12 not on the lane, 2 never meet us): S146, R9710, IC54, Z9860, R9714, VET11052, S72, R9716, IC34, R9720
+    oncoming 146   S   160 m sm3                        RI..HKI 19:03:30..20:03:00, 35 pts
+    oncoming 9710  R   217 m sm4x4                      RI..HKI 19:25:00..20:19:00, 38 pts
+    oncoming 54    IC  205 m edo+ed+ed+ed+ed+ed+ed+sr3  RI..HKI 19:47:44..20:39:00, 33 pts
+    oncoming 9860  Z   108 m sm4x2                      KYT..HKI 19:48:30..20:14:00, 23 pts
+    oncoming 9714  R   108 m sm4x2                      RI..HKI 19:55:00..20:49:00, 38 pts
+    oncoming 11052 VET 152 m sr2+ed+ed+ed+ed+edo        RI..KYT 19:57:00..20:27:54, 12 pts
+    oncoming 72    S   160 m sm3                        KYT..HKI 20:17:30..20:44:00, 22 pts
+    oncoming 9716  R   108 m sm4x2                      RI..HKI 20:25:00..21:19:00, 38 pts
+    oncoming 34    IC  152 m edo+ed+ed+ed+ed+sr3        RI..HKI 20:47:44..21:43:00, 34 pts
+    oncoming 9720  R   108 m sm4x2                      RI..HKI 20:55:00..21:49:00, 38 pts
+  parked (T15): 8 consists (HKI 3, PSL 1, RI 4)
+    parked edo+ed+ed+ed+ed+sr2      HKI  track HEL V412-V508 front s=    10.0 lateral  -5.00 m dir -1 (152 m)
+    parked edo+ed+ed+ed+ed+ed+sr2   HKI  track HKI 009      front s=    10.4 lateral +15.83 m dir -1 (178 m)
+    parked sm4x2                    HKI  track HEL V477-V601 front s=   522.9 lateral +20.43 m dir -1 (109 m)
+    parked dr16+wagon_boxx8         PSL  track PAU 101      front s=  3770.4 lateral  +9.47 m dir +1 (158 m)
+    parked dr16+wagon_openx8        RI   track RIT 081      front s= 67227.9 lateral  -5.88 m dir +1 (130 m)
+    parked dr16+wagon_logx12        RI   track RIT 081      front s= 68319.8 lateral  -9.80 m dir +1 (253 m)
+    parked sr3+wagon_boxx10         RI   track RI 009       front s= 70471.1 lateral  -9.56 m dir +1 (195 m)
+    parked dr16+wagon_openx8        RI   track RIT 138      front s= 70618.5 lateral +15.98 m dir +1 (130 m)
+  wrote /Users/hene/Documents/86box/Shared/dev/rata/data/services/ic183_20261124.rrp (535084 bytes)
+  wrote /Users/hene/Documents/86box/Shared/dev/rata/data/services/ic183_20261124.svc
+  WARNING: no platform for PUR track 2: not used as waypoint

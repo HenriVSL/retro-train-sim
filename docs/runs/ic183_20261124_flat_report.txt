@@ -1,0 +1,52 @@
+service IC 183: Helsinki -> Riihimäki, lead Sr2, consist sr2 ed ed ed eds erd ced edo (max 160 km/h)
+consist: IC 183, 8 vehicles, 472.2 t, 204.8 m, vmax 160 km/h, brake weight 149 %
+path: ic183_20261124.rrp (71.7 km), rail 0
+end: t=2439.73 s, s=71361.9 m, odo=71146.9 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 157.04 km/h, min BP 3.50 bar, MR 7.54..10.00 bar, events 402
+service: clock 20:40:39, result 1, delay -584.2 s, score 764, penalties 0
+
+REPORT CARD  IC 183  Helsinki -> Riihimäki  (2026-11-24)
+Result: service complete
+Departure 20:00:00, arrival 20:40:15 (timetable 20:50:00), running time 40:15
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Pasila             20:05:00   20:04:48   -11.4 s    -0.03 m     20:06:00    150  50   50    250
+      comfort: max decel 0.28 m/s2, jerk 0.16 m/s3, at standstill 0.09 m/s2
+  Tikkurila          20:14:00   20:13:37   -22.1 s    -0.03 m     20:16:00    150  50   50    250
+      comfort: max decel 0.28 m/s2, jerk 0.16 m/s3, at standstill 0.10 m/s2
+  Riihimäki          20:50:00   20:40:15   -584.3 s   -0.03 m     --:--:--    150  0    50    200
+      comfort: max decel 0.28 m/s2, jerk 0.16 m/s3, at standstill 0.09 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 5/26 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +44
+  Pukinmäki          20:10:10   20:09:32   -37.1 s    early                   +3
+  Malmi              20:11:00   20:10:06   -53.6 s    early                   +3
+  Tapanila           20:12:02   20:10:45   -76.4 s    early                   +1
+  Puistola           20:12:54   20:11:22   -91.7 s    early                   +0
+  Havukoski          20:18:00   20:17:29   -30.8 s    early                   +3
+  Koivukylä          20:18:56   20:18:12   -43.6 s    early                   +3
+  Rekola             20:19:34   20:18:39   -54.6 s    early                   +3
+  Hanala             20:20:00   20:18:57   -62.8 s    early                   +1
+  Korso              20:20:37   20:19:27   -69.0 s    early                   +1
+  Savio              20:22:17   20:20:48   -88.1 s    early                   +1
+  Kerava             20:23:30   20:21:48   -101.4 s   early                   +0
+  Kytömaa            20:25:00   20:22:43   -136.3 s   early                   +0
+  Ainola             20:27:00   20:23:56   -183.6 s   early                   +0
+  Järvenpää          20:28:38   20:24:50   -227.8 s   early                   +0
+  Saunakallio        20:30:12   20:25:37   -274.7 s   early                   +0
+  Purola             20:31:30   20:26:15   -314.0 s   early                   +0
+  Jokela             20:36:00   20:29:05   -414.2 s   early                   +0
+  Palopuro           20:39:00   20:31:37   -442.9 s   early                   +0
+  Hyvinkää           20:41:00   20:33:14   -465.3 s   early                   +0
+  Hyvinkää Paavola   20:42:12   20:34:08   -483.5 s   early                   +0
+  Riihimäki Arolampi 20:45:00   20:36:13   -526.3 s   early                   +0
+
+Energy: used 727.7 kWh = 141 % of the reference 514.5 kWh -> +20
+  used = 824.9 kWh traction at the wheels - 80 % of 121.5 kWh fed back by the electric brake; coasted 0.0 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 764 - penalties 0 = 764 of 950 (80 %)  Grade B
+
+hash a0615b9e

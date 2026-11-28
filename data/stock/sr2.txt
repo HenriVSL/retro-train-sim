@@ -1,0 +1,40 @@
+# VR Sr2 electric locomotive (SLM/ABB Lok 2000 family, built 1995-2003, 3201-3246).
+# Sources: docs/research/ROLLING_STOCK.md. Tags: [S] document, [S2] Wikipedia/secondary, [E] estimate/tuned.
+name = Sr2
+type = loco
+mass_t = 82              # [S2] en.wiki (fi.wiki 82-84 t)
+length_m = 19.02         # [S2] en.wiki over buffers
+axles = 4                # Bo'Bo' [S2]
+vmax_kmh = 210           # [S2]
+
+# traction: TE(v) = lever x min(te_start, P/v), knee at 6000/280 = 21.4 m/s = 77 km/h
+te_start_kn = 280        # [S2] en.wiki
+power_kw = 6000          # [S2] max (5000 kW continuous)
+te_ramp_kn_s = 80        # [E] drive force ramp
+adh_scale = 1.25         # [E] AC drive with slip control beats Curtius-Kniffler (280 kN at start needs mu ~0.35); tuned 0-100 ~63 s
+adh_util = 0.92          # [E] slip control uses ~90 % of the available adhesion
+adh_util_brake = 0.85    # [E] e-brake and wheel-slide protection
+
+# electric (regenerative) brake
+eb_max_kn = 150          # [E] (Re 460 sources quote up to 240 kN [S2 ?])
+eb_power_kw = 5000       # [E] power limited above 120 km/h
+eb_full_kmh = 8          # [E] full e-brake above this
+eb_zero_kmh = 3          # [E] gone below this; loco air brake blends in
+
+# resistance (Davis per vehicle: A + B v; aero for the whole train from CdA)
+davis_a_n_t = 20         # [E] ROLLING_STOCK F1
+davis_b_n_t_ms = 0.4     # [E]
+cda_head_m2 = 4.0        # [E] leading loco incl. pantograph; total ~8 m2 for 7 coaches (F1 calibration)
+cda_tail_m2 = 0.8        # [E]
+k_rot = 0.08             # [E] rotating mass (motors, gears)
+
+# air brake (UIC automatic, disc brakes, R)
+brake_type = R           # [E]
+brake_kn = 82            # [E] tuned: emergency ~0.95 m/s2 for the whole IC
+bc_max_bar = 3.8         # [E] emergency stage
+bc_service_bar = 2.6     # [E] full service (1.5 bar reduction): ~0.65 m/s2
+bc_contact_bar = 0.3     # [E] pads bite above this
+brake_weight_t = 115     # [E] for brake-weight %
+ar_l = 200               # [E] auxiliary reservoir
+mr_l = 800               # [E] main reservoirs
+compressor_barl_s = 45   # [E] ~2700 l/min free air: MR 8 -> 10 bar in ~36 s

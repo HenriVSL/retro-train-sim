@@ -1,0 +1,20 @@
+# Determinism / replay run on test:mixed (40 km): every control path once.
+# simcli -path test:mixed -consist ../data/stock/ic_sr2_7ed.txt -script scripts/replay.txt -hash
+# The Mac and VC6 builds must print the same hash.
+t=0 lever=1 horn=high
+t=2.5 horn=off
+v>=100 mark=v100
+v>=150 mark=v150 lever=0.6
+s>=11700 lever=0 mark=neutral_prep
+s>=11750 mb=0
+s>=12100 mb=1 mark=neutral_done
+s>=12200 lever=0.8
+s>=19000 lever=0 brake=service:0.6 mark=service
+v<=110 brake=running mark=release
+s>=21500 lever=-0.6 mark=ebrake
+v<=80 lever=0.5
+s>=24000 sand=1 horn=low
+s>=24300 sand=0 horn=off
+s>=33000 lever=0 brake=service:1.0 mark=stop_brake
+v<=30 brake=service:0.5
+stop mark=stopped loco=1 brake=running end

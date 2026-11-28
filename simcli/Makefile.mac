@@ -1,0 +1,75 @@
+# Rata simcli + core tests, Mac clang. make -f Makefile.mac [all|test|clean]
+# Core files also get -Wdouble-promotion (no hidden double math in the sim) and -ffp-contract=off (no FMA:
+# results must match the VC6/x87 build bit for bit, see core/rt_math.h).
+CXX      = clang++
+CXXFLAGS = -std=c++98 -Wall -Wextra -pedantic -O2 -ffp-contract=off
+HOSTFLAGS = $(CXXFLAGS) -Wno-deprecated-declarations
+COREFLAGS = $(CXXFLAGS) -Wdouble-promotion -Wconversion -Wno-sign-conversion
+CORE     = rt_arena rt_path rt_stock rt_train rt_sim
+CORE    += rt_signal rt_jkv          # T3
+CORE    += rt_service rt_vigil rt_score rt_autopilot   # T4
+CORE    += rt_aid                                   # T13
+T1CORE   = rt_pathload rt_svc
+T1OBJ    = $(addprefix $(OBJ)/,$(addsuffix .o,$(T1CORE)))
+OBJ      = obj
+COREOBJ  = $(addprefix $(OBJ)/,$(addsuffix .o,$(CORE)))
+HDRS     = $(wildcard ../core/*.h) ../core/tests/test_paths.h
+
+all: simcli rt_tests
+
+$(OBJ):
+	mkdir -p $(OBJ)
+
+$(OBJ)/%.o: ../core/%.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(COREFLAGS) -c $< -o $@
+
+# T1's loader (owned by T1): its own warning set, not the T2 float rules
+$(OBJ)/rt_pathload.o: ../core/rt_pathload.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+$(OBJ)/rt_svc.o: ../core/rt_svc.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ)/test_paths.o: ../core/tests/test_paths.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+
+$(OBJ)/test_main.o: ../core/tests/test_main.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+
+$(OBJ)/test_signal.o: ../core/tests/test_signal.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+T3TEST   = $(OBJ)/test_signal.o $(T1OBJ)    # T3 tests (+ the loaders for the real-path smoke run)
+$(OBJ)/test_service.o: ../core/tests/test_service.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+T4TEST   = $(OBJ)/test_service.o             # T4 tests
+$(OBJ)/test_aid.o: ../core/tests/test_aid.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+T13TEST  = $(OBJ)/test_aid.o                 # T13 tests
+$(OBJ)/test_t16.o: ../core/tests/test_t16.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+T16TEST  = $(OBJ)/test_t16.o                 # T16 tests
+$(OBJ)/test_t19.o: ../core/tests/test_t19.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+T19TEST  = $(OBJ)/test_t19.o                 # T19 tests
+
+$(OBJ)/simcli.o: simcli.cpp $(HDRS) | $(OBJ)
+	$(CXX) $(HOSTFLAGS) -c $< -o $@
+
+simcli: $(OBJ)/simcli.o $(OBJ)/test_paths.o $(COREOBJ) $(T1OBJ)
+	$(CXX) -o $@ $^
+
+rt_tests: $(OBJ)/test_main.o $(OBJ)/test_paths.o $(COREOBJ) $(T3TEST) $(T4TEST) $(T13TEST) $(T16TEST) $(T19TEST)
+	$(CXX) -o $@ $^
+
+# unit + physics tests, then the two scripted replay hashes (must equal the VC6 build's, docs/PHYSICS.md 6)
+test: rt_tests simcli
+	./rt_tests ../data/stock
+	./simcli -path test:mixed -consist ../data/stock/ic_sr2_7ed.txt -script scripts/replay.txt -hash
+	./simcli -path test:crest -rail wet -consist ../data/stock/ic_sr2_7ed.txt -script scripts/replay2.txt -hash
+	./simcli -path ../data/services/ic93_20261124.rrp -consist ../data/stock/ic_sr2_7ed.txt -script scripts/sig_ic93.txt -hash   # T3
+	./simcli -svc ../data/services/ic93_20261124.svc -autopilot -hash    # T4: full service runs
+	./simcli -svc ../data/services/ic183_20261124.svc -autopilot -hash
+	./simcli -svc ../data/services/ic142_20261124.svc -autopilot -hash
+	./simcli -svc ../data/services/k9065_20261124.svc -autopilot -hash    # T16: Sm5 commuter
+
+clean:
+	rm -rf $(OBJ) simcli rt_tests

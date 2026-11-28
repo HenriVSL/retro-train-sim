@@ -1,0 +1,10 @@
+# Helsinki-Riihimaki InterCity: Sr2 + 7 double-deck coaches (6 Ed + 1 Edfs). [E] typical, real
+# compositions vary (6-10 coaches, sometimes an Edo cab car at the end for push-pull).
+# ~465 t, ~207 m.
+name = IC Sr2 + 6 Ed + Edfs
+class = loco             # Infra "vet" speed limits (loco-hauled passenger)
+load = 0.4               # passengers: 40 % of seats
+vehicle = sr2
+vehicle = ed 3
+vehicle = edfs
+vehicle = ed 3

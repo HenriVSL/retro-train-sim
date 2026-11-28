@@ -1,0 +1,7 @@
+# Cold start (run with simcli -cold): raise the pantograph, close the main breaker, charge, release, drive off.
+t=0 panto=1 mb=0 loco=1
+t=6 mb=1 mark=mb_on
+t=40 loco=0 brake=release mark=release
+t=50 brake=running lever=0.5 mark=go
+v>=60 lever=0 mark=v60
+t=200 end

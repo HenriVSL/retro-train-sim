@@ -1,0 +1,84 @@
+| mesh | tris per LOD | LOD max dist (m) | radius m | class |
+|---|---|---|---|---|
+| sr2_lo.msh | 174 / 60 / 20 | 120 / 400 / inf | 18.93 | rs_lo |
+| sr2_hi.msh | 3676 / 952 / 174 / 60 | 60 / 250 / 800 / inf | 19.07 | rs_hi |
+| ed_lo.msh | 100 / 60 / 20 | 120 / 400 / inf | 26.35 | rs_lo |
+| ed_hi.msh | 2204 / 720 / 100 / 60 | 60 / 250 / 800 / inf | 26.54 | rs_hi |
+| edo_lo.msh | 112 / 68 / 20 | 120 / 400 / inf | 27.33 | rs_lo |
+| edo_hi.msh | 2686 / 852 / 112 / 68 | 60 / 250 / 800 / inf | 27.45 | rs_hi |
+| sm5_end_lo.msh | 126 / 72 / 20 | 120 / 400 / inf | 20.08 | rs_lo |
+| sm5_end_hi.msh | 1932 / 672 / 126 / 72 | 60 / 250 / 800 / inf | 19.9 | rs_hi |
+| sm5_mid_lo.msh | 94 / 52 / 20 | 120 / 400 / inf | 18.13 | rs_lo |
+| sm5_mid_hi.msh | 600 / 288 / 94 / 52 | 60 / 250 / 800 / inf | 18.19 | rs_hi |
+| sm5_midp_lo.msh | 116 / 52 / 20 | 120 / 400 / inf | 18.13 | rs_lo |
+| sm5_midp_hi.msh | 1160 / 324 / 116 / 52 | 60 / 250 / 800 / inf | 18.19 | rs_hi |
+| sm4_lo.msh | 112 / 68 / 20 | 120 / 400 / inf | 27.12 | rs_lo |
+| sm4_hi.msh | 2184 / 822 / 112 / 68 | 60 / 250 / 800 / inf | 27.29 | rs_hi |
+| sm4p_lo.msh | 144 / 68 / 20 | 120 / 400 / inf | 27.12 | rs_lo |
+| sm4p_hi.msh | 2730 / 858 / 144 / 68 | 60 / 250 / 800 / inf | 27.29 | rs_hi |
+| sm3_end_lo.msh | 100 / 60 / 20 | 120 / 400 / inf | 27.27 | rs_lo |
+| sm3_end_hi.msh | 2468 / 738 / 100 / 60 | 60 / 250 / 800 / inf | 27.03 | rs_hi |
+| sm3_mid_lo.msh | 52 / 28 / 20 | 120 / 400 / inf | 26.08 | rs_lo |
+| sm3_mid_hi.msh | 1452 / 466 / 52 / 28 | 60 / 250 / 800 / inf | 26.37 | rs_hi |
+| sm3_midp_lo.msh | 84 / 28 / 20 | 120 / 400 / inf | 26.08 | rs_lo |
+| sm3_midp_hi.msh | 2034 / 502 / 84 / 28 | 60 / 250 / 800 / inf | 26.37 | rs_hi |
+| sm5_bogie_lo.msh | 8 | inf | 2.34 | obj_lo |
+| sm5_bogie_hi.msh | 522 / 284 / 8 | 60 / 250 / inf | 2.34 | obj_hi |
+| sr3_lo.msh | 150 / 44 / 20 | 120 / 400 / inf | 18.94 | rs_lo |
+| sr3_hi.msh | 3394 / 840 / 150 / 44 | 60 / 250 / 800 / inf | 19.12 | rs_hi |
+| dr16_lo.msh | 100 / 44 / 20 | 120 / 400 / inf | 17.18 | rs_lo |
+| dr16_hi.msh | 2794 / 798 / 100 / 44 | 60 / 250 / 800 / inf | 17.67 | rs_hi |
+| wagon_box_lo.msh | 52 / 28 / 20 | 120 / 400 / inf | 17.54 | rs_lo |
+| wagon_box_hi.msh | 1866 / 516 / 52 / 28 | 60 / 250 / 800 / inf | 17.67 | rs_hi |
+| wagon_tank_lo.msh | 106 / 44 / 20 | 120 / 400 / inf | 14.17 | rs_lo |
+| wagon_tank_hi.msh | 2546 / 754 / 106 / 44 | 60 / 250 / 800 / inf | 14.59 | rs_hi |
+| wagon_log_lo.msh | 84 / 52 / 20 | 120 / 400 / inf | 19.1 | rs_lo |
+| wagon_log_hi.msh | 2104 / 724 / 84 / 52 | 60 / 250 / 800 / inf | 19.66 | rs_hi |
+| wagon_open_lo.msh | 36 / 28 / 20 | 120 / 400 / inf | 13.88 | rs_lo |
+| wagon_open_hi.msh | 1798 / 438 / 36 / 28 | 60 / 250 / 800 / inf | 14.09 | rs_hi |
+| sighead_main_lo.msh | 12 | inf | 1.44 | obj_lo |
+| sighead_main_hi.msh | 256 | inf | 1.41 | obj_hi |
+| sighead_dist_lo.msh | 12 | inf | 1.07 | obj_lo |
+| sighead_dist_hi.msh | 194 | inf | 1.03 | obj_hi |
+| sighead_comb_lo.msh | 12 | inf | 2.27 | obj_lo |
+| sighead_comb_hi.msh | 380 | inf | 2.25 | obj_hi |
+| sig_mast_lo.msh | 8 | inf | 5.05 | obj_lo |
+| sig_mast_hi.msh | 84 / 10 | 200 / inf | 5.8 | obj_hi |
+| sig_gantry_lo.msh | 22 | inf | 10.55 | obj_lo |
+| sig_gantry_hi.msh | 160 / 18 | 250 / inf | 11.46 | obj_hi |
+| cat_mast_lo.msh | 10 / 4 | 150 / inf | 9.04 | obj_lo |
+| cat_mast_hi.msh | 178 / 10 | 250 / inf | 9.04 | obj_hi |
+| cat_portal_lo.msh | 36 | inf | 14.91 | obj_lo |
+| cat_portal_hi.msh | 280 / 18 | 300 / inf | 14.91 | obj_hi |
+| lc_post_lo.msh | 32 | inf | 4.0 | obj_lo |
+| lc_post_hi.msh | 226 / 22 | 150 / inf | 4.0 | obj_hi |
+| lc_boom_lo.msh | 22 | inf | 6.0 | obj_lo |
+| lc_boom_hi.msh | 130 / 6 | 150 / inf | 6.0 | obj_hi |
+| lc_sign_lo.msh | 12 | inf | 3.01 | obj_lo |
+| lc_sign_hi.msh | 54 | inf | 3.01 | obj_hi |
+| bridge_girder_lo.msh | 18 | inf | 20.21 | obj_lo |
+| bridge_girder_hi.msh | 320 / 14 | 300 / inf | 20.32 | obj_hi |
+| bridge_truss_lo.msh | 8 | inf | 20.82 | obj_lo |
+| bridge_truss_hi.msh | 398 / 4 | 300 / inf | 20.85 | obj_hi |
+| tunnel_portal_lo.msh | 59 | inf | 14.37 | obj_lo |
+| tunnel_portal_hi.msh | 171 | inf | 17.25 | obj_hi |
+| station_lo.msh | 19 | inf | 13.92 | obj_lo |
+| station_hi.msh | 229 / 14 | 300 / inf | 14.01 | obj_hi |
+| house_red_lo.msh | 14 | inf | 7.78 | obj_lo |
+| house_red_hi.msh | 116 / 14 | 250 / inf | 7.85 | obj_hi |
+| house_yellow_lo.msh | 14 | inf | 7.78 | obj_lo |
+| house_yellow_hi.msh | 116 / 14 | 250 / inf | 7.85 | obj_hi |
+| block_lo.msh | 10 | inf | 26.31 | obj_lo |
+| block_hi.msh | 350 / 10 | 400 / inf | 26.55 | obj_hi |
+| hall_lo.msh | 14 | inf | 24.11 | obj_lo |
+| hall_hi.msh | 104 / 14 | 400 / inf | 24.23 | obj_hi |
+| platform_canopy_lo.msh | 28 | inf | 13.82 | obj_lo |
+| platform_canopy_hi.msh | 212 / 12 | 250 / inf | 13.82 | obj_hi |
+| shelter_lo.msh | 24 | inf | 3.66 | obj_lo |
+| shelter_hi.msh | 98 | inf | 3.66 | obj_hi |
+| tree_spruce_lo.msh | 4 | inf | 16.49 | tree_lo |
+| tree_spruce_hi.msh | 136 / 4 | 120 / inf | 16.49 | tree_hi |
+| tree_pine_lo.msh | 4 | inf | 18.55 | tree_lo |
+| tree_pine_hi.msh | 294 / 4 | 120 / inf | 18.55 | tree_hi |
+| tree_birch_lo.msh | 4 | inf | 14.43 | tree_lo |
+| tree_birch_hi.msh | 348 / 4 | 120 / inf | 14.43 | tree_hi |

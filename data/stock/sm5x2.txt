@@ -1,0 +1,5 @@
+# Sm5 commuter EMU, two units in multiple (150.4 m). [E] load 40 %.
+name = Sm5 x2
+class = emu
+load = 0.4
+vehicle = sm5 2

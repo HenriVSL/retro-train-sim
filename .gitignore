@@ -1,0 +1,25 @@
+# Rata - what stays out of git
+# build output (VC6 / Mac)
+obj/
+engine/obj/
+*.obj
+*.lib
+*.pdb
+*.ilk
+*.exe
+*.res
+simcli/simcli
+simcli/rt_tests
+*.o
+# runtime output
+rata.log
+rata_bench*.txt
+rata_bench*.log
+shots/
+# raw API cache (re-fetchable with tools/infra_fetch.py; large)
+tools/cache/
+# local release staging
+dist/out/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,53 @@
+service HL 9128: Kerava -> Helsinki, lead Sm5, consist sm5 (max 160 km/h)
+consist: HL 9128, 1 vehicles, 141.6 t, 75.2 m, vmax 160 km/h, brake weight 134 %
+path: k9128_20261124.rrp (28.8 km), rail 0
+end: t=2064.97 s, s=28771.8 m, odo=28513.4 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 137.50 km/h, min BP 5.00 bar, MR 7.93..10.00 bar, events 415
+service: clock 11:06:24, result 1, delay 2.0 s, score 3370, penalties 0
+
+REPORT CARD  HL 9128  Kerava -> Helsinki  (2026-11-24)
+Result: service complete
+Departure 10:32:00, arrival 11:06:02 (timetable 11:06:00), running time 34:02
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Savio              10:34:12   10:34:33   +21.2 s    +0.00 m     10:34:51    150  50   40    240
+      comfort: max decel 0.72 m/s2, jerk 0.74 m/s3, at standstill 0.31 m/s2
+  Korso              10:37:00   10:37:15   +15.1 s    +0.00 m     10:37:38    150  50   40    240
+      comfort: max decel 0.71 m/s2, jerk 0.63 m/s3, at standstill 0.31 m/s2
+  Rekola             10:39:12   10:39:35   +23.6 s    +0.00 m     10:39:53    150  50   40    240
+      comfort: max decel 0.72 m/s2, jerk 0.63 m/s3, at standstill 0.30 m/s2
+  Koivukylä          10:40:54   10:41:13   +19.5 s    +0.00 m     10:41:31    150  50   50    250
+      comfort: max decel 0.72 m/s2, jerk 0.39 m/s3, at standstill 0.31 m/s2
+  Hiekkaharju        10:43:36   10:44:10   +34.4 s    +0.00 m     10:44:33    150  30   50    230
+      comfort: max decel 0.71 m/s2, jerk 0.46 m/s3, at standstill 0.30 m/s2
+  Tikkurila          10:45:36   10:45:55   +19.1 s    +0.00 m     10:46:18    150  50   40    240
+      comfort: max decel 0.62 m/s2, jerk 0.83 m/s3, at standstill 0.30 m/s2
+  Puistola           10:47:42   10:48:17   +35.4 s    +0.00 m     10:48:35    150  30   50    230
+      comfort: max decel 0.72 m/s2, jerk 0.46 m/s3, at standstill 0.31 m/s2
+  Tapanila           10:49:36   10:50:10   +34.2 s    +0.00 m     10:50:33    150  30   40    220
+      comfort: max decel 0.72 m/s2, jerk 0.74 m/s3, at standstill 0.31 m/s2
+  Malmi              10:51:36   10:52:12   +36.4 s    +0.00 m     10:52:35    150  30   40    220
+      comfort: max decel 0.72 m/s2, jerk 0.53 m/s3, at standstill 0.31 m/s2
+  Pukinmäki          10:53:36   10:54:08   +32.1 s    +0.00 m     10:54:26    150  30   40    220
+      comfort: max decel 0.72 m/s2, jerk 0.60 m/s3, at standstill 0.30 m/s2
+  Oulunkylä          10:56:06   10:56:22   +16.2 s    +0.00 m     10:56:45    150  50   40    240
+      comfort: max decel 0.72 m/s2, jerk 0.74 m/s3, at standstill 0.31 m/s2
+  Käpylä             10:58:06   10:58:15   +9.3 s     +0.00 m     10:58:38    150  50   40    240
+      comfort: max decel 0.72 m/s2, jerk 0.69 m/s3, at standstill 0.31 m/s2
+  Pasila             11:01:06   11:01:03   -2.1 s     +0.00 m     11:01:30    150  60   50    260
+      comfort: max decel 0.71 m/s2, jerk 0.43 m/s3, at standstill 0.30 m/s2
+  Helsinki           11:06:00   11:06:02   +2.0 s     +0.02 m     --:--:--    150  60   30    240
+      comfort: max decel 0.75 m/s2, jerk 0.98 m/s3, at standstill 0.32 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 4/4 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +20
+
+Energy: used 85.5 kWh = 82 % of the reference 104.2 kWh -> +40
+  used = 309.0 kWh traction at the wheels - 80 % of 279.3 kWh fed back by the electric brake; coasted 3.2 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 3370 - penalties 0 = 3370 of 3700 (91 %)  Grade A
+
+hash 7c9633ee

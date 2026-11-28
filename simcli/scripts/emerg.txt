@@ -1,0 +1,3 @@
+# Emergency stop. Run with -v0 200 (or 160) on test:level: distance and time in the marks.
+t=0 mark=brake brake=emergency
+stop mark=stopped end

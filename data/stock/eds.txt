@@ -1,0 +1,26 @@
+# VR Eds: InterCity double-deck 2nd class coach with a children's play area / family section (83+2 seats).
+# Tags: [S] document, [S2] Wikipedia/secondary, [E] estimate/tuned. Added by T4 (2026-11-25).
+# Length 26.4 m from the rail API compositions (wagon length 2640 cm) [S]. Mass not found (ROLLING_STOCK G2).
+name = Eds
+type = coach
+mass_t = 52              # [E] between Ed (51) and Edfs (53)
+payload_t = 7            # [E] 85 seats x 80 kg
+length_m = 26.4          # [S] rail API compositions
+axles = 4
+vmax_kmh = 200           # [E]
+seats = 85               # [S2] 83+2
+double_deck = 1
+
+davis_a_n_t = 15         # [E] as ed.txt
+davis_b_n_t_ms = 0.3     # [E]
+cda_head_m2 = 3.5        # [E]
+cda_tail_m2 = 0.6        # [E]
+k_rot = 0.04             # [E]
+
+brake_type = R           # [E]
+brake_kn = 50            # [E] as ed.txt
+bc_max_bar = 3.8         # [E]
+bc_service_bar = 2.6     # [E]
+bc_contact_bar = 0.3     # [E]
+brake_weight_t = 83      # [E] ~150 % of mass
+ar_l = 150               # [E]

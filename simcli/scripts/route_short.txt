@@ -1,0 +1,6 @@
+# Short run on a baked route (.rrp): 6 km at ~120 km/h, then a full service stop.
+# simcli -path ../data/services/ic142_20261124.rrp -consist ../data/stock/ic_sr2_7ed.txt -script scripts/route_short.txt
+t=0 lever=0.6
+v>=80 lever=0.2
+d>=6000 lever=0 brake=full mark=brake
+stop mark=stop end

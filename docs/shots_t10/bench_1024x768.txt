@@ -1,0 +1,19 @@
+bench: rata build="Nov 25 2026 21:26:10" svc=ic93_20261124.svc secs=40 accel=1 skip=100
+bench: sim s_end_km=1.32 v_end=57.0 steps=8520 clock=32542
+bench: pace presents=2153 misses=452 worst_blanks=10 divisor=2 refresh=120.03
+bench: scene draw=1800 fog=250..1750 trees=1 res=1024x768 ui_k=1.280
+bench: frames=2152 secs=40.00 fps_avg=53.80 fps_min1s=45.63
+bench: frame_ms avg=18.59 p50=16.75 p95=25.00 p99=25.00 worst=83.31
+bench: hist_periods period_us=8331 1=0 2=1700 3=439 4=5 5=0 6=1 7=1 8+=6
+bench: hist_ms 15-19=1700 20-24=435 25-29=4 30-34=5 45-49=1 55-59=1 65-69=4 70-74=1 80-84=1
+bench: section name=sim avg_ms=0.281 worst_ms=55.598
+bench: section name=scene avg_ms=9.511 worst_ms=78.374
+bench: section name=panel avg_ms=0.760 worst_ms=57.368
+bench: section name=overlay avg_ms=0.052 worst_ms=0.129
+bench: section name=present avg_ms=7.809 worst_ms=22.587
+bench: count name=scene_tris per_frame=1421.9 max=1480
+bench: section name=r_xform avg_ms=3.448 worst_ms=56.068
+bench: section name=r_submit avg_ms=1.949 worst_ms=53.301
+bench: section name=r_clear avg_ms=0.015 worst_ms=0.056
+bench: count name=r_clipped per_frame=172.7 max=204
+bench: section name=snd avg_ms=0.128 worst_ms=0.379

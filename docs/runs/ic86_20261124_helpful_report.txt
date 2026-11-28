@@ -1,0 +1,32 @@
+service IC 86: Riihimäki -> Helsinki, lead Edo, consist edo ced erd eds ed sr2 (max 160 km/h)
+consist: IC 86, 6 vehicles, 363.0 t, 152.0 m, vmax 160 km/h, brake weight 149 %
+path: ic86_20261124.rrp (71.5 km), rail 0
+end: t=3202.67 s, s=71513.8 m, odo=71051.5 m, v=0.00 km/h, lines fired 0/0 (end)
+max speed 126.08 km/h, min BP 4.00 bar, MR 7.98..10.00 bar, events 389
+service: clock 17:59:22, result 1, delay -1.3 s, score 938, penalties 0
+
+REPORT CARD  IC 86  Riihimäki -> Helsinki  (2026-11-24)
+Result: service complete
+Departure 17:06:00, arrival 17:58:58 (timetable 17:59:00), running time 52:58
+
+Stops                arr sched  arr actual   delta  mark error  dep actual   acc time comf  total
+  Tikkurila          17:42:00   17:41:53   -6.2 s     -0.04 m     17:43:00    150  50   50    250
+      comfort: max decel 0.28 m/s2, jerk 0.21 m/s3, at standstill 0.09 m/s2
+  Pasila             17:52:00   17:51:58   -1.7 s     -0.04 m     17:53:00    150  60   50    260
+      comfort: max decel 0.28 m/s2, jerk 0.20 m/s3, at standstill 0.09 m/s2
+  Helsinki           17:59:00   17:58:58   -1.3 s     -0.03 m     --:--:--    150  60   50    260
+      comfort: max decel 0.41 m/s2, jerk 0.21 m/s3, at standstill 0.09 m/s2
+Arrival time points peak at on time: within 5 s 60, late <= 180 s / early <= 120 s at least 10, beyond 0 (arriving early earns nothing)
+Timing points: 25/26 on time (+-30 s: 5 each; <= 60 s: 3; late <= 120 / early <= 90 s: 1) +128
+  Helsinki Louhenpuisto17:50:54 17:50:21   -32.1 s    early                   +3
+
+Energy: used 205.6 kWh = 98 % of the reference 208.7 kWh -> +40
+  used = 374.9 kWh traction at the wheels - 80 % of 211.5 kWh fed back by the electric brake; coasted 33.7 % of the running time
+  reference = each section between stops at the timetable's average speed; save energy by coasting where the timetable allows and braking electrically
+  points: <= 120 % = 40, <= 135 % = 30, <= 155 % = 20, <= 185 % = 10
+
+Penalties: 0 (-0)
+
+Score: bonus 938 - penalties 0 = 938 of 950 (98 %)  Grade S
+
+hash fd8b4fac
