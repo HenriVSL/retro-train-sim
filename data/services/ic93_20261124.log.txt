@@ -49,7 +49,9 @@ train IC 93 HKI->RI: 30 timetable points, composition Sr2 + Ed Eds ERd CEd Edo (
   stop TKL  Tikkurila  track 2   at s= 15922.3 (platform 15600..16045 L) arr 33240 dep 33360 C
   stop RI   Riihimäki  track 4   at s= 71310.8 (platform 71005..71417 R) arr 35400 dep None C
   repeater balise groups (T9): 19 generated
-  ghost trains: 14 (IC165, IC23, R9641, IC63, R9645, Z9823, V10143, IC43, R9649, SAA60274, R9651, Z9827, T3495, S143)
+  ghost tracks (T21): our tracks at stations passed without a platform: KE 3, KYT 63, HY 3
+  ghost trains: 14 (IC165, IC23, IC63, R9645, Z9823, R9649, V10143, IC43, SAA60274, R9651, Z9827, T3495, S143, R9655)
+  ghost junctions (T21): 1 ghosts join / leave at a junction: SAA 60274 leaves at PSL s=3074 -> 3632
   speed segments 24, max per class {'EMU': 200, 'LOCO': 200, 'VEN': 80, 'F160': 120, 'F200': 120, 'F225': 100, 'F250': 100, 'TS9': 180}
   grade segments 517, curve segments 1353
   vtrk: 718 candidate edges -> 261 chains

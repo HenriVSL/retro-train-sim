@@ -443,8 +443,12 @@ T15 services keep their bake):
   commercial track 3). Found by the autopilot run: HV 10145 (a stock transfer to Kouvola) waits on Henna track 4 for S 9 to
   overtake; with no platform of ours at Henna it was kept on our track and held S 9 for 12.5 min (Lahti +738 s). Now it
   leaves our path at Sipila; S 9 arrives -13 s.
-- The older services would also gain from both rules (IC 142 / 80 / 86 meet Lahti-line trains joining at Kytomaa); not
-  applied because it changes their hashes: decide with the main session.
+- **T24 (2026-11-28): both rules now apply to every service** (`routebake.py` defaults `ghost_junctions` / `ghost_loops` to
+  True for all). `.rrp` byte-identical for all 15; `.svc` changed only for the six IC services of the Riihimaki line
+  (ghost counts before -> after: IC 93 14 -> 14, IC 183 10 -> 10, IC 142 12 -> 12, IC 151 15 -> 16, IC 80 19 -> 18, IC 86
+  15 -> 14; the Lahti-line trains joining at Kytomaa now enter at the switch and the Kerava platform-track rule cuts R
+  trains, so enter / exit times moved). K, S and IC 5 / 8 `.svc` unchanged (K logs only gain an empty "ghost tracks" line).
+  Autopilot scores unchanged, hashes changed (docs/PHYSICS.md section 6, T24 row).
 
 **Traffic.** Parked places `LH` (other Lahti platform tracks: `sm4x2`, an IC set, `sm4`; max 2) and `LHY` (Lahti yard
 tracks LH 7xx: freight + Sm4; max 3) added to `rb_traffic.Traffic.PLACES` (no effect on the Riihimaki paths). Counts:

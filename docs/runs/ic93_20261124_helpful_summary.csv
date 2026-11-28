@@ -1,4 +1,4 @@
-# IC 93 2026-11-24, grade S, score 942 of 950 (99 %), penalties 0 (0 points), hash 3b2ce50f
+# IC 93 2026-11-24, grade S, score 942 of 950 (99 %), penalties 0 (0 points), hash 688c0bb2
 kind,stop,code,sched_arr,actual_arr,arr_delta_s,stop_error_m,sched_dep,actual_dep,pts_acc,pts_time,pts_comfort,pts_total,max_decel,max_jerk,final_decel
 stop,Pasila,PSL,09:05:00,09:05:03,3.4,-0.04,09:06:00,09:06:00,150,60,50,260,0.281,0.210,0.103
 pass,Helsinki Louhenpuisto,LOP,09:06:53,09:07:05,12.6,,,,,,,,,,

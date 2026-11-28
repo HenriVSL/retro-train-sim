@@ -48,7 +48,8 @@ train IC 80 RI->HKI: 30 timetable points, composition Sr2 + Edo CEd ERd Eds Ed E
   stop PSL  Pasila     track 5   at s= 68412.8 (platform 68098..68528 L) arr 31920 dep 31980 C
   stop HKI  Helsinki   track 10  at s= 71514.0 (platform 71133..71524 L) arr 32340 dep None C
   repeater balise groups (T9): 9 generated
-  ghost trains: 19 (R9630, IC166, R9632, R9634, T55764, IC40, R9636, Z9812, TYO79925, IC104, R9638, Z9816, IC42, R9640, S140, S2, S30, IC62, R9642)
+  ghost tracks (T21): our tracks at stations passed without a platform: HY 2, KYT 62/81, KE 2
+  ghost trains: 18 (IC166, R9628, T55764, IC40, R9630, R9632, Z9812, TYO79925, IC104, R9634, R9636, IC42, Z9816, S140, S2, R9638, S30, IC62)
   speed segments 27, max per class {'EMU': 200, 'LOCO': 200, 'VEN': 80, 'F160': 120, 'F200': 120, 'F225': 100, 'F250': 100, 'TS9': 180}
   grade segments 543, curve segments 1275
   vtrk: 709 candidate edges -> 253 chains

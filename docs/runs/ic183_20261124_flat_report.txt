@@ -2,7 +2,7 @@ service IC 183: Helsinki -> Riihimäki, lead Sr2, consist sr2 ed ed ed eds erd c
 consist: IC 183, 8 vehicles, 472.2 t, 204.8 m, vmax 160 km/h, brake weight 149 %
 path: ic183_20261124.rrp (71.7 km), rail 0
 end: t=2439.73 s, s=71361.9 m, odo=71146.9 m, v=0.00 km/h, lines fired 0/0 (end)
-max speed 157.04 km/h, min BP 3.50 bar, MR 7.54..10.00 bar, events 402
+max speed 157.04 km/h, min BP 3.50 bar, MR 7.54..10.00 bar, events 398
 service: clock 20:40:39, result 1, delay -584.2 s, score 764, penalties 0
 
 REPORT CARD  IC 183  Helsinki -> Riihimäki  (2026-11-24)
@@ -49,4 +49,4 @@ Penalties: 0 (-0)
 
 Score: bonus 764 - penalties 0 = 764 of 950 (80 %)  Grade B
 
-hash a0615b9e
+hash 857d08a7

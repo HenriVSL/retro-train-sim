@@ -1,4 +1,4 @@
-# IC 86 2026-11-24, grade S, score 938 of 950 (98 %), penalties 0 (0 points), hash 3e6bc64d
+# IC 86 2026-11-24, grade S, score 938 of 950 (98 %), penalties 0 (0 points), hash 8d99b04f
 kind,stop,code,sched_arr,actual_arr,arr_delta_s,stop_error_m,sched_dep,actual_dep,pts_acc,pts_time,pts_comfort,pts_total,max_decel,max_jerk,final_decel
 pass,Riihimäki Arolampi,ARP,17:10:00,17:09:38,-21.9,,,,,,,,,,
 pass,Hyvinkää Paavola,PVL,17:12:48,17:12:39,-8.4,,,,,,,,,,

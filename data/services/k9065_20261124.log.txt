@@ -59,6 +59,7 @@ train HL 9065 HKI->KE: 19 timetable points, composition Sm5 Sm5 (2 units, max 16
   stop SAV  Savio      track 3   at s= 25898.6 (platform 25688..25959 R) arr 27714 dep 27738 C
   stop KE   Kerava     track 5   at s= 28628.4 (platform 28424..28683 R) arr 27900 dep None C
   repeater balise groups (T9): 33 generated
+  ghost tracks (T21): our tracks at stations passed without a platform: 
   ghost trains: 12 (K9041, K9045, K9049, K9053, K9057, K9061, K9069, K9073, K9077, K9081, K9085, K9089)
   speed segments 14, max per class {'EMU': 140, 'LOCO': 140, 'VEN': 80, 'F160': 120, 'F200': 120, 'F225': 100, 'F250': 100, 'TS9': 0}
   grade segments 251, curve segments 713

@@ -2,7 +2,7 @@ service IC 86: Riihimäki -> Helsinki, lead Edo, consist edo ced erd eds ed sr2 
 consist: IC 86, 6 vehicles, 363.0 t, 152.0 m, vmax 160 km/h, brake weight 149 %
 path: ic86_20261124.rrp (71.5 km), rail 0
 end: t=3204.25 s, s=71513.8 m, odo=71051.5 m, v=0.00 km/h, lines fired 0/0 (end)
-max speed 126.08 km/h, min BP 4.00 bar, MR 7.98..10.00 bar, events 391
+max speed 126.08 km/h, min BP 4.00 bar, MR 7.98..10.00 bar, events 390
 service: clock 17:59:24, result 1, delay 0.3 s, score 938, penalties 0
 
 REPORT CARD  IC 86  Riihimäki -> Helsinki  (2026-11-24)
@@ -29,4 +29,4 @@ Penalties: 0 (-0)
 
 Score: bonus 938 - penalties 0 = 938 of 950 (98 %)  Grade S
 
-hash 3e6bc64d
+hash 8d99b04f

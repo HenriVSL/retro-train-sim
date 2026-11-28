@@ -56,6 +56,10 @@ SERVICES = [
     dict(id="ic8_20261124", train=8, date="2026-11-24", frm="LH", to="HKI", consist="ic_sr2_5ed", lead="Edo",
          corridor="hki_lh", ghost_junctions=True, ghost_loops=True),
 ]
+# T24 (2026-11-28): the T21 ghost rules (junction clamp, passing-loop comparison) apply to every service.
+for _s in SERVICES:
+    _s.setdefault("ghost_junctions", True)
+    _s.setdefault("ghost_loops", True)
 # T21: Infra tile sets per route (infra_fetch.py CORRIDORS). A service's `corridor` (default hki_ri) picks the set; the
 # hki_ri services load only the hki_ri tiles, so the Lahti tiles never change their bake.
 CORRIDOR_SETS = {"hki_ri": ("hki_ri",), "hki_lh": ("hki_ri", "ke_lh")}

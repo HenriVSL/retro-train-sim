@@ -439,3 +439,5 @@ if the data has it, else derived by a documented rule) used when the consist til
   `ART_LAMP_SM3_*` (appended; older sheets/header lines unchanged). Docs + photo sources: ART_NOTES "Sm3 desk";
   previews `art/preview/mockup_sm3.png`, `panel_sm3.png`, `sm3.png`.
 - [ ] **T23 Front end** (after wave 1): Sm3 cab, tilt camera roll in curves, multi-route service list, Help page.
+- [x] 1.0 published 2026-11-28: https://github.com/HenriVSL/retro-train-sim (release v1.0, installer + zip). TODO before 1.1 release: merge branch release-1.0 into main (README, licences, defaults, credits).
+- [x] **T24 Data**: T21 ghost rules (junction clamp, passing loops) enabled for all 15 services (`routebake.py` defaults). `.rrp` identical; `.svc` ghost lists changed for ic93/183/142/151/80/86 only (counts 14/10/12/15/19/15 -> 14/10/12/16/18/14), autopilot scores unchanged, new hashes in PHYSICS section 6 and docs/runs. `rt_tests` 454 passed, 0 failed (2026-11-28).

@@ -58,6 +58,7 @@ train HL 9128 KE->HKI: 19 timetable points, composition Sm5 (1 unit, max 160 km/
   stop PSL  Pasila     track 1   at s= 25833.2 (platform 25629..25963 R) arr 39666 dep 39690 C
   stop HKI  Helsinki   track 2   at s= 28771.8 (platform 28498..28782 R) arr 39960 dep None C
   repeater balise groups (T9): 35 generated
+  ghost tracks (T21): our tracks at stations passed without a platform: 
   ghost trains: 11 (K9110, K9114, K9118, K9120, K9124, K9130, K9134, K9138, K9140, K9144, K9148)
   speed segments 19, max per class {'EMU': 140, 'LOCO': 140, 'VEN': 80, 'F160': 120, 'F200': 120, 'F225': 100, 'F250': 100, 'TS9': 0}
   grade segments 255, curve segments 1027

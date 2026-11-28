@@ -2,7 +2,7 @@ service IC 93: Helsinki -> Riihimäki, lead Sr2, consist sr2 ed eds erd ced edo 
 consist: IC 93, 6 vehicles, 363.0 t, 152.0 m, vmax 160 km/h, brake weight 149 %
 path: ic93_20261124.rrp (71.6 km), rail 0
 end: t=2429.50 s, s=71310.8 m, odo=71148.8 m, v=0.00 km/h, lines fired 0/0 (end)
-max speed 157.01 km/h, min BP 3.50 bar, MR 7.70..10.00 bar, events 396
+max speed 157.01 km/h, min BP 3.50 bar, MR 7.70..10.00 bar, events 392
 service: clock 09:40:29, result 1, delay -594.5 s, score 747, penalties 0
 
 REPORT CARD  IC 93  Helsinki -> Riihimäki  (2026-11-24)
@@ -50,4 +50,4 @@ Penalties: 0 (-0)
 
 Score: bonus 747 - penalties 0 = 747 of 950 (78 %)  Grade B
 
-hash ed6a66c1
+hash 7f96b441

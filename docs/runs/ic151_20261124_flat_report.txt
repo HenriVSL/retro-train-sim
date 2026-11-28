@@ -2,7 +2,7 @@ service IC 151: Helsinki -> Riihimäki, lead Sr2, consist sr2 ed eds erd ced edo
 consist: IC 151, 6 vehicles, 363.0 t, 152.0 m, vmax 160 km/h, brake weight 149 %
 path: ic151_20261124.rrp (71.6 km), rail 0
 end: t=2847.08 s, s=71310.2 m, odo=71148.2 m, v=0.00 km/h, lines fired 0/0 (end)
-max speed 157.01 km/h, min BP 3.50 bar, MR 7.63..10.00 bar, events 471
+max speed 157.01 km/h, min BP 3.50 bar, MR 7.63..10.00 bar, events 470
 service: clock 15:47:27, result 1, delay -176.9 s, score 727, penalties 0
 
 REPORT CARD  IC 151  Helsinki -> Riihimäki  (2026-11-24)
@@ -50,4 +50,4 @@ Penalties: 0 (-0)
 
 Score: bonus 727 - penalties 0 = 727 of 950 (76 %)  Grade B
 
-hash 3c2f6e4a
+hash abd728ce
