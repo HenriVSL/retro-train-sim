@@ -393,3 +393,28 @@ real desk has it), keys A/Z = controller, K/M also step the brake side.
   Kerava–Lahti oikorata (Pendolinos pass Riihimäki without stopping: baker needs through-running paths).
 - **1.2 Freight (Dr16):** heavy trains (1000–2000 t), G/P brakes (20–40 s build-up), diesel-electric traction, axle-load
   speed classes (already in the data), wagon types, freight scoring (yard on time, no stops).
+
+## 1.0 release + 1.1 Pendolino (started 2026-11-28; user: "Release 1.0 now", "start 1.1")
+
+Git: repo initialised 2026-11-28, baseline commit tagged `v1.0-rc1`. **1.0 packaging happens in a separate worktree**
+`Shared/dev/rata_rel` (= `M:\dev\rata_rel`) checked out at the tag, so 1.1 work in `dev/rata` can't leak into it.
+
+- [~] **T18 Release 1.0** (worktree rata_rel): README, LICENSE (MIT code; data CC BY 4.0 Fintraffic attribution),
+  credits/version 1.0, rata.ini shipped defaults (800x600 low; quality high suggested in README for strong PCs),
+  Setup98 installer + portable zip (`dev/setup98/AGENTS.md`), smoke test of the installed game on VM A, release
+  notes. Publishing (GitHub repo + release) is done by the main session only after the user's OK.
+
+### 1.1: Pendolino (Sm3) + Kerava–Lahti oikorata
+**Contracts:** routes become several (`data/services/` gets Lahti services; the service list groups by line);
+Sm3 = fixed unit, 6 cars 158.9 m, 328 t, 4.0 MW, 220 km/h, EP brake, tilting (JKV KR% 50); control mode
+`RT_CTRL_DUAL` (separate traction and brake handles: A/Z traction notches, K/M brake steps, Backspace emergency) unless
+the real desk research (A7) says combined; tilting trains get a tilt speed class (`RT_SPD_TILT`, filled by the baker
+if the data has it, else derived by a documented rule) used when the consist tilts and KR% = 50.
+
+- [~] **T21 Data**: fetch + bake Helsinki–Kerava–Lahti (oikorata, line km incl. the Kerava junction), real Pendolino
+  services HKI→LH and LH→HKI (2–3 each way, 2026-11-24 or a recent weekday), 1–2 Sr2 IC services on the same line for
+  variety, VTRK/LANE/traffic like the other routes, plots; check the raw Infra speed classes for tilting-train limits.
+- [~] **T22 Core**: Sm3 stock + tilting speed class/rule (research Finnish practice), dual control mode, JKV KR%
+  tilting supervision, autopilot for Sm3 at 220 km/h, tests, runs.
+- [~] **A7 Art**: Sm3 Pendolino cab desk (x1 + x2) from real photos.
+- [ ] **T23 Front end** (after wave 1): Sm3 cab, tilt camera roll in curves, multi-route service list, Help page.
