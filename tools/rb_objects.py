@@ -46,15 +46,24 @@ OSM_STATE_BITS = {"FI:Po0": rrp.ASP_SEIS, "FI:Po1": rrp.ASP_AJA, "FI:Po2": rrp.A
                   "FI:Eo0": rrp.ASP_ODOTA_SEIS, "FI:Eo1": rrp.ASP_ODOTA_AJA, "FI:Eo2": rrp.ASP_ODOTA_AJA35}
 
 
-def load_osm(cache):
-    """ref -> list of (x, y, main_bits or None, distant_bits or None). Lookup only, never shipped."""
-    fn = os.path.join(cache, "osm", "signals_hki_ri.json")
+def load_osm(cache, corridors=("hki_ri",)):
+    """ref -> list of (x, y, main_bits or None, distant_bits or None). Lookup only, never shipped.
+    T21: one Overpass file per corridor (osm/signals_<corridor>.json), merged in corridor order."""
     out = {}
-    if not os.path.exists(fn):
-        return out
-    with open(fn, "rb") as f:
-        d = json.loads(f.read().decode("utf-8"))
-    for e in d.get("elements", []):
+    elems = []
+    for c in corridors:
+        fn = os.path.join(cache, "osm", "signals_%s.json" % c)
+        if not os.path.exists(fn):
+            continue
+        with open(fn, "rb") as f:
+            d = json.loads(f.read().decode("utf-8"))
+        elems.extend(d.get("elements", []))
+    seen = set()
+    for e in elems:
+        if e.get("id") is not None:
+            if e["id"] in seen:
+                continue            # a node in both corridor boxes
+            seen.add(e["id"])
         tg = e.get("tags", {})
         ref = tg.get("ref")
         if not ref or "lat" not in e:
@@ -118,7 +127,7 @@ class ObjBuilder(object):
                 yield eid, el, p, p.s_of(d), left * p.dir
 
     def signals(self):
-        osm = load_osm(rb_infra.CACHE)
+        osm = load_osm(rb_infra.CACHE, self.inf.corridors)
         unknown = {}
         nosm = 0
         n_dir_unknown = 0
@@ -821,6 +830,25 @@ def ghost_trains(sb, log, window_min=30):
         num = (o["plat"].get("kaupallinenNumero") or "").strip()
         if num:
             ours_tracks.setdefault(sb.stations[st]["code"], set()).add(num)
+    loops = []
+    if sb.svc.get("ghost_loops"):
+        # T21: at a station where we have no platform (a pass), our own track there gives the comparison: Infra station
+        # track "HNN 303" = commercial track "3" (the last two digits). Play-run finding: HV 10145 waits on Henna
+        # track 4 to be overtaken by S 9, but with no platform of ours at HNN the ghost was kept on our track 3 and
+        # held S 9 for 12 minutes.
+        for x in sb.stations:
+            code = x["code"]
+            if code in ours_tracks:
+                continue
+            nums = set()
+            for p in sb.pieces:
+                parts = p.track.name.split(" ")
+                if len(parts) == 2 and parts[0].upper() == code.upper() and parts[1].isdigit() and len(parts[1]) == 3:
+                    nums.add(str(int(parts[1]) % 100))
+            if nums:
+                ours_tracks[code] = nums
+                loops.append("%s %s" % (code, "/".join(sorted(nums))))
+        log("  ghost tracks (T21): our tracks at stations passed without a platform: %s" % ", ".join(loops))
     st_s = dict((x["code"], x["s"]) for x in sb.stations)
     t_start = sb.stations[0]["tt"]["dep"]
     t_end = sb.stations[-1]["tt"]["arr"]
@@ -832,6 +860,7 @@ def ghost_trains(sb, log, window_min=30):
     our_line = sb.train.get("commuterLineID") or ""
     our_city = sb.train.get("trainCategory") == "Commuter" and our_line not in ("R", "D", "T", "Z", "M", "Y")
     out = []
+    jlog = []
     for tr in sb.day:
         if tr["trainNumber"] == sb.svc["train"] or tr.get("cancelled"):
             continue
@@ -889,10 +918,56 @@ def ghost_trains(sb, log, window_min=30):
             continue
         kind = line or tr.get("trainType", "")
         ln = ghost_len(sb, tr)
+        if sb.svc.get("ghost_junctions"):
+            best = ghost_junction_clamp(sb, tr, best, st_s, ln, jlog)
         out.append(dict(train=str(tr["trainNumber"]), kind=kind, len_m=ln, pts=best, cat=cat))
     out.sort(key=lambda g: min(t for q in g["pts"] for t in (q["arr"], q["dep"]) if t is not None))
     log("  ghost trains: %d (%s)" % (len(out), ", ".join("%s%s" % (g["kind"], g["train"]) for g in out[:40])))
+    if jlog:
+        log("  ghost junctions (T21): %d ghosts join / leave at a junction: %s" % (len(jlog), "; ".join(jlog)))
     return out
+
+
+GHOST_JUNCTION_WIN = 1500.0   # m around the station reference to look for the junction switch (T21)
+
+
+def ghost_junction_clamp(sb, tr, best, st_s, ln, jlog):
+    """T21: a ghost that comes onto our path from another line (its previous timetable point is not on our path) used
+    to appear at the junction station's reference position, e.g. Riihimaki trains at Kytomaa 288 m before the switch
+    where the Lahti line meets the main line, so it occupied our Lahti-line track. Its first point is moved to the
+    junction: the diverging switch of our path nearest to the station (within GHOST_JUNCTION_WIN) plus the ghost's
+    length (front placed so that its rear is at the switch; times unchanged). Likewise a ghost that leaves our path for
+    another line ends at that switch instead of the station reference. Not at our first / last station (trains
+    coming from beyond our path ends). Services opt in with ghost_junctions=True (the T15 services keep their bake)."""
+    codes = []
+    for r in tr["timeTableRows"]:
+        if not codes or codes[-1] != r["stationShortCode"]:
+            codes.append(r["stationShortCode"])
+    first_code, last_code = sb.stations[0]["code"], sb.stations[-1]["code"]
+    sw = [o["s"] for o in sb.ob.objs if o["type"] == T["SWITCH"] and o["flags"] & rrp.F_DIVERGING]
+
+    def junction(s_ref):
+        c = [x for x in sw if abs(x - s_ref) <= GHOST_JUNCTION_WIN]
+        return min(c, key=lambda x: abs(x - s_ref)) if c else None
+    best = [dict(q) for q in best]
+    q0, q1 = best[0], best[-1]
+    i0 = codes.index(q0["code"]) if q0["code"] in codes else 0
+    i1 = codes.index(q1["code"]) if q1["code"] in codes else len(codes) - 1
+    if q0["code"] != first_code and i0 > 0 and codes[i0 - 1] not in st_s:
+        j = junction(q0["s"])
+        if j is not None:
+            ns = min(j + ln, best[1]["s"] - 1.0)
+            if ns > q0["s"]:
+                jlog.append("%s %s enters at %s s=%.0f -> %.0f (switch %.0f)" % (
+                    tr.get("trainType", ""), tr["trainNumber"], q0["code"], q0["s"], ns, j))
+                q0["s"] = ns
+    if q1["code"] != last_code and i1 + 1 < len(codes) and codes[i1 + 1] not in st_s:
+        j = junction(q1["s"])
+        if j is not None and j > best[-2]["s"] + 1.0 and abs(j - q1["s"]) > 1.0:
+            jlog.append("%s %s leaves at %s s=%.0f -> %.0f" % (tr.get("trainType", ""), tr["trainNumber"], q1["code"],
+                                                               q1["s"], j))
+            q1["s"] = j
+    return best
 
 
 def ghost_len(sb, tr):
@@ -1003,8 +1078,9 @@ def write_svc(sb, log, hms, tr=None):
     L.append("train %s" % sb.svc["train"])
     L.append("date %s" % sb.date)
     L.append("kind %s" % sb.train["trainType"])
-    if sb.train.get("commuterLineID"):
-        L.append("line %s" % sb.train["commuterLineID"])          # T15: commuter line letter (K)
+    if sb.svc.get("line") or sb.train.get("commuterLineID"):
+        # T15: commuter line letter (K); T21: a service may name its line (Pendolino `line S`) for the service list
+        L.append("line %s" % (sb.svc.get("line") or sb.train["commuterLineID"]))
     L.append("consist %s" % sb.svc["consist"])
     L.append("lead %s" % sb.svc.get("lead", ""))
     L.append("composition %s" % sb.comp_text)
@@ -1110,11 +1186,15 @@ def main(argv, Baker, ServiceBake, SERVICES, log, logf):
     want = argv[1:]
     if not os.path.isdir(routebake.OUT):
         os.makedirs(routebake.OUT)
-    bk = Baker()
+    bakers = {}                       # T21: one track model per corridor set (routebake.CORRIDOR_SETS)
     rc = 0
     for svc in SERVICES:
         if want and svc["id"] not in want:
             continue
+        ck = svc.get("corridor", "hki_ri")
+        if ck not in bakers:
+            bakers[ck] = Baker(ck)
+        bk = bakers[ck]
         logf[0] = open(os.path.join(routebake.OUT, svc["id"] + ".log.txt"), "w")
         try:
             log("== bake %s" % svc["id"])

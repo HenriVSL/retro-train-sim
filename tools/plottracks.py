@@ -43,7 +43,10 @@ LAT_X = 5.0               # lateral exaggeration of the straightened view
 LAT_RANGE = 70.0
 
 STRETCHES = [("hki", "HKI", 0.0, 2600.0), ("psl", "PSL", -1200.0, 1200.0), ("tkl", "TKL", -1300.0, 1300.0),
-             ("ke", "KE", -1500.0, 1500.0), ("ri", "RI", -1300.0, 1300.0)]
+             ("ke", "KE", -1500.0, 1500.0), ("ri", "RI", -1300.0, 1300.0),
+             # T21: the Lahti line junction (Kytomaa; only for paths that reach Lahti, KYT is a timing point of the
+             # Riihimaki services too) and Lahti station
+             ("kyt", "KYT", -1500.0, 1500.0), ("lh", "LH", -1300.0, 1300.0)]
 SIGS = set(rrp.OBJ[n] for n in ("SIG_MAIN", "SIG_COMBINED", "SIG_BLOCK", "SIG_DISTANT", "SIG_SHUNT"))
 
 
@@ -224,7 +227,10 @@ def main(argv):
         sid = os.path.basename(fn)[:-4]
         name = [l.split("=", 1)[1].strip() for l in p.get("meta", "").splitlines() if l.startswith("name")]
         name = name[0] if name else sid
+        codes = set(p["strings"][x[1]] for x in p["station"])
         for tag, code, a, b in STRETCHES:
+            if tag == "kyt" and "LH" not in codes:
+                continue
             img = plot_stretch(p, name, tag, code, a, b)
             if img is None:
                 continue

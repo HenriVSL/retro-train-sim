@@ -8,6 +8,7 @@ tracks), `tools/rrp.py` (file I/O), `tools/plotroute.py`, `plotgeom.py`, `plottr
 ```sh
 cd ~/Documents/86box/Shared/dev/rata
 python3 -I tools/infra_fetch.py all 2026-11-24      # only downloads what is missing in tools/cache
+python3 -I tools/infra_fetch.py infra ke_lh         # T21: Kerava - Lahti tiles (+ `osm ke_lh`)
 python3 -I tools/routebake.py                       # all services -> data/services/*.rrp/.svc/.log.txt
 /usr/bin/python3 -I tools/plotroute.py              # docs/plots/*.png (Pillow lives in the 3.9 user site)
 /usr/bin/python3 -I tools/plotgeom.py               # docs/plots/*_geom.png: source vs smoothed geometry (T9)
@@ -382,4 +383,86 @@ end facing it: `edo+ed+ed+ed+ed+ed+sr2`, `sm4x2`, `sm5x2`, `edo+ed+ed+ed+ed+sr2`
 parallel), Riihimaki yard RILA/RIT (freight: `dr16+wagon_logx12`, `sr3+wagon_tankx14`, `sr3+wagon_boxx10`,
 `dr16+wagon_openx8`; centred in the longest parallel stretch). The list per place is rotated by the train number,
 everything else is fixed: deterministic. Counts: 8 per IC service (HKI 3, PSL 1, RI 4), 3 per K service (HKI).
+
+## Helsinki - Lahti over the oikorata (T21, 2026-11-28)
+**Data.** New corridor `ke_lh` in `infra_fetch.py` (Kerava - Kytomaa - Haarajoki - Korvensuo - Mantsala - Sipila - Henna -
+Hakosilta - Lahti + the Lahti throat; rail API station positions, 4 km tiles, 1.5 km buffer): 44 tiles, 37 new (7 shared
+with hki_ri around Kerava), same pinned Infra revision 16606 / time instant (still served on 2026-11-28), plus
+`rautatieliikennepaikat` / `liikennepaikanosat` for its bbox and an Overpass signal lookup `osm/signals_ke_lh.json`.
+The Kerava - Lahti direct line is Infra line **007** (Kytomaa junction to Lahti; line 006 = the old Riihimaki - Lahti
+line, only at Lahti). Rail API: the cached 2026-11-24 day (Pendolinos ran HKI - LH that day).
+**Corridor sets** (`routebake.CORRIDOR_SETS`): a service's `corridor` picks the tiles: `hki_ri` (the 9 T15 services, only
+their 41 tiles: `rb_infra.load_layer` now reads the tile list from `tiles_<corridor>.json` instead of every tile in the
+cache) or `hki_lh` = hki_ri + ke_lh (812 tracks, 5789 elements, 1614 graph edges). One `Baker` per set. The 9 older
+services re-bake **byte-identically** (checked: all `.rrp` / `.svc` equal after every tool change of T21).
+
+**Services** (all 2026-11-24, consist names = T22's stock files; Pendolinos `line S`):
+| id | train | run (local) | consist | length | path |
+|---|---|---|---|---|---|
+| `s9_20261124` | S 9 (HKI-JNS) | HKI 16:14 tr 8 - PSL tr 4 - TKL tr 3 - LH 17:06 tr 1 | Sm3 Sm3 (`sm3x2`) | 320 m | 104.557 km |
+| `s115_20261124` | S 115 (HKI-IMR) | HKI 21:14 tr 7 - PSL tr 4 - TKL tr 3 - LH 22:06 tr 1 | Sm3 (`sm3x1`) | 160 m | 104.559 km |
+| `s64_20261124` | S 64 (KAJ-HKI) | LH 11:50 tr 4 - TKL tr 1 - PSL tr 6 - HKI 12:44 tr 11 | Sm3 (`sm3x1`) | 160 m | 104.514 km |
+| `s72_20261124` | S 72 (KUO-HKI) | LH 19:50 tr 4 - TKL tr 1 - PSL tr 5 - HKI 20:44 tr 7 | Sm3 (`sm3x1`) | 160 m | 104.516 km |
+| `ic5_20261124` | IC 5 (HKI-JNS) | HKI 13:14 tr 9 - PSL tr 4 - TKL tr 3 - LH 14:06 tr 1 | Sr2 + Ed Ed Edfs ERd CEd Edo (`ic_sr2_6ed`) | 178 m | 104.557 km |
+| `ic8_20261124` | IC 8 (JNS-HKI) | LH 15:50 tr 4 - TKL tr 1 - PSL tr 6 - HKI 16:44 tr 9 | Sr2 + Edo CEd ERd Edfs Ed, push-pull (`ic_sr2_5ed`, lead Edo) | 152 m | 104.515 km |
+- Every long-distance train on HKI - LH that day stops only at Pasila, Tikkurila and Lahti and passes Kerava without a
+  commercial track (no waypoint there): the graph search goes TKL - Kerava - Kytomaa junction (KYT V691 northbound /
+  V658 southbound, 160 km/h diverging, ~290 m past the KYT reference) - line 007 - Lahti. Northbound the path ends at the
+  end of the Lahti track 1 edge (next switch, 118 m past the stop mark); southbound it starts at the switch behind Lahti
+  track 4 (the train fits behind its mark: 339 m). S 9's two units (320 m) stop at mark "4" at Pasila, Tikkurila and
+  Lahti (platforms 404-451 m); the 160 m units and IC 5/8 at mark "2". Other Pendolino days/runs: S 61 (05:54), S 2/4
+  (morning, southbound) are in the same data if more services are wanted.
+- **Speeds** (km/h, EMU / LOCO): Kerava - Kytomaa 200 / 170, the junction 140, 210 / 160, then 220 / 180 from line 007
+  km 34.5, **220 / 220 from Haarajoki to Hakosilta** (km 39 - 93 of the path), 200 / 160 - 150, 150 / 110 and 100 into
+  Lahti. Max per class: EMU 220, LOCO 220, VEN 80, F160/F200 120, F225/F250 100, no TS9 on the path.
+- Heights 3.4 - 108.1 m (Lahti ~103 m); gradients -10.9..+12.8 permille northbound; southbound the known source spike
+  -30.1 permille (0.9 m chord near Savio, the same as IC 80/86/142) and +17.0. Vertical curves move heights by up to
+  0.55-0.75 m (long gradients on line 007; 0.13-0.17 m on the Riihimaki paths). The Lahti end (northbound, 366 m) is
+  filled from the neighbouring tracks (T15 rule, 1.0 m from flat). VTRK: 242 tracks, 220-224 km main, 30-33 side, 11-12
+  yard; the Kytomaa flyover keeps its level (lane |dz| up to 8.8 m, lane up to 60 m off at the junction).
+- Objects per path ~820-840: 62-64 signals matched in OSM, 3-7 T-101, 5-6 T-102 (3-4 JKV-only), 6-9 generated repeaters,
+  13 stop marks, 4 platforms; `.rrp` 656-674 KB.
+
+**Tilting trains (Pendolino, KR% 50).** Checked the raw `nopeusrajoitukset` of all 236 ke_lh tracks and 1232 hki_ri
+track entries: the only keys are `moo vet ven 160 200 225 245 250` and the train-specific codes `PT07` (heavy trains,
+40 km/h at Lahti / Jokela) and `PT09` (TS9 double-deck). **There is no tilting-train class or PT code**: Infra 0.8 does not
+publish tilt speeds (the real KR% curve speeds live in Fintraffic's line speed diagrams, not in the open data). So the
+baker adds **no `RT_SPD_TILT`** and `rt_path.h` is unchanged; T22 derives tilt speeds by rule from the EMU class and the
+curvature (CURV). Note: on line 007 the EMU class already allows 220 km/h (the Pendolino line speed), and EMU > LOCO in
+places (220 / 180 at km 34.5-39, 200 / 160-150 before Lahti).
+
+**Ghost rules for the new services** (svc options `ghost_junctions`, `ghost_loops`, set on the T21 services only so the
+T15 services keep their bake):
+- *Junctions:* a ghost that joins our path from another line (its previous timetable point is not one of our stations)
+  appeared at the junction station's reference, e.g. the Riihimaki trains at Kytomaa 288 m before the switch where they
+  meet the Lahti line, i.e. on our line-007 track. Now its first point is the nearest diverging switch of our path within
+  1.5 km of that station + its length (rear at the switch); a ghost leaving for another line ends at that switch (31.40 km
+  instead of 31.11 km northbound). 2-5 ghosts per service (IC, S, R, T Riihimaki trains at KYT; one W at Pasila; fewer
+  than before the loop rule below, which now cuts the R trains at their Kerava platform track).
+- *Passing loops:* at stations we pass without a platform, our own Infra track gives the comparison ("HNN 303" =
+  commercial track 3). Found by the autopilot run: HV 10145 (a stock transfer to Kouvola) waits on Henna track 4 for S 9 to
+  overtake; with no platform of ours at Henna it was kept on our track and held S 9 for 12.5 min (Lahti +738 s). Now it
+  leaves our path at Sipila; S 9 arrives -13 s.
+- The older services would also gain from both rules (IC 142 / 80 / 86 meet Lahti-line trains joining at Kytomaa); not
+  applied because it changes their hashes: decide with the main session.
+
+**Traffic.** Parked places `LH` (other Lahti platform tracks: `sm4x2`, an IC set, `sm4`; max 2) and `LHY` (Lahti yard
+tracks LH 7xx: freight + Sm4; max 3) added to `rb_traffic.Traffic.PLACES` (no effect on the Riihimaki paths). Counts:
+| service | ghosts (junction-clamped) | oncoming | parked | lane |
+|---|---|---|---|---|
+| S 9 | 17 (5) | 8 (Z, IC, R) | 9 (HKI 3, PSL 1, LH 2, LHY 3) | 5211 samples, 104.2 km, left |
+| S 115 | 9 (2) | 7 (Z, IC, R, S 88) | 9 | 5216, 104.3 km |
+| S 64 | 13 (4) | 7 | 7 (HKI 3, LH 1, LHY 3) | 5218, 104.4 km |
+| S 72 | 16 (4) | 9 (incl. S 53) | 8 | 5216, 104.3 km |
+| IC 5 | 13 (4) | 9 | 9 | 5212, 104.2 km |
+| IC 8 | 14 (5) | 12 (incl. S 9, S 59) | 7 | 5218, 104.4 km |
+The lane = the path of the nearest opposite S / IC train (S services: S 72 / S 9 / S 64...). Riihimaki-line trains
+joining at Kytomaa appear on the lane at the KYT reference (T15 behaviour, drawing only).
+
+**Autopilot** (Mac simcli, dry, realistic JKV; Sm3 runs use T22's work-in-progress `sm3` stock):
+IC 5 A 844 (PSL +2.7, TKL +2.8, LH +142.7 s: the composition caps the IC at 160 km/h while the timetable is the
+Pendolino's 52 min; the real IC 5 arrived 14:08:25, the autopilot 14:08:22), IC 8 A 877 (late 30-150 s mid-route for
+the same reason, HKI -1.1 s); S 9 A 863 (LH -12.6 s), S 115 A 843, S 64 A 845, S 72 A 845, all 0 penalties, stops within
+0.04 m. HELPFUL JKV: same scores. Plots: `docs/plots/<id>.png`, `_overview`, `_geom`, `_traffic`,
+`_tracks_{hki,psl,tkl,ke,kyt,lh}.png` (KYT/LH views new in `plottracks.py`; KYT only for paths that reach Lahti).
 

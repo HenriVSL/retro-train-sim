@@ -671,6 +671,10 @@ class Traffic(object):
         ("TKL", ("TKL ",), False, ["sm4x2"], 1),
         ("RI", ("RILA", "RIT"), False, ["dr16+wagon_logx12", "sr3+wagon_tankx14", "sr3+wagon_boxx10",
                                         "dr16+wagon_openx8"], 4),
+        # T21: Lahti (only the Lahti-line services come within 60 m of these): commuter / IC sets on the other platform
+        # tracks, freight and stabled stock on the yard tracks around the station
+        ("LH", ("LH 702", "LH 703", "LH 704", "LH 701"), True, ["sm4x2", "edo+ed+ed+ed+ed+sr2", "sm4"], 2),
+        ("LHY", ("LH 7",), False, ["sr3+wagon_boxx10", "dr16+wagon_tankx12", "sm4x2", "dr16+wagon_logx10"], 3),
     ]
     PARK_MIN_LAT = 4.0       # m from our centreline (never next to us on our own track)
     PARK_LANE_GAP = 3.5      # m from the lane centreline

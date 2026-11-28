@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)          # our own modules only (tools/); cache holds J
 import rb_infra                    # noqa: E402
 
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(ROOT, "data", "services")
+OUT = os.environ.get("RATA_BAKE_OUT") or os.path.join(ROOT, "data", "services")   # env: bake elsewhere (checks)
 CACHE = rb_infra.CACHE
 
 SERVICES = [
@@ -39,7 +39,26 @@ SERVICES = [
          commuter=True),
     dict(id="k9289_20261124", train=9289, date="2026-11-24", frm="HKI", to="KE", consist="sm5x2", lead="Sm5",
          commuter=True),
+    # T21 (1.1, 2026-11-28): Helsinki - Lahti over the Kerava - Lahti oikorata (corridor hki_lh = the hki_ri tiles + the
+    # ke_lh tiles). Pendolinos (trainType S, Sm3 fixed units, consist sm3x1 / sm3x2 = T22's files; `line S` so the
+    # service list can group them) stop at Pasila, Tikkurila and Lahti and pass Kerava; the path ends at the end of the
+    # Lahti platform track's edge (northbound) / Helsinki buffer (southbound). Plus one IC each way (Sr2 + Ed).
+    dict(id="s9_20261124", train=9, date="2026-11-24", frm="HKI", to="LH", consist="sm3x2", lead="Sm3",
+         corridor="hki_lh", line="S", ghost_junctions=True, ghost_loops=True),
+    dict(id="s115_20261124", train=115, date="2026-11-24", frm="HKI", to="LH", consist="sm3x1", lead="Sm3",
+         corridor="hki_lh", line="S", ghost_junctions=True, ghost_loops=True),
+    dict(id="s64_20261124", train=64, date="2026-11-24", frm="LH", to="HKI", consist="sm3x1", lead="Sm3",
+         corridor="hki_lh", line="S", ghost_junctions=True, ghost_loops=True),
+    dict(id="s72_20261124", train=72, date="2026-11-24", frm="LH", to="HKI", consist="sm3x1", lead="Sm3",
+         corridor="hki_lh", line="S", ghost_junctions=True, ghost_loops=True),
+    dict(id="ic5_20261124", train=5, date="2026-11-24", frm="HKI", to="LH", consist="ic_sr2_6ed", lead="Sr2",
+         corridor="hki_lh", ghost_junctions=True, ghost_loops=True),
+    dict(id="ic8_20261124", train=8, date="2026-11-24", frm="LH", to="HKI", consist="ic_sr2_5ed", lead="Edo",
+         corridor="hki_lh", ghost_junctions=True, ghost_loops=True),
 ]
+# T21: Infra tile sets per route (infra_fetch.py CORRIDORS). A service's `corridor` (default hki_ri) picks the set; the
+# hki_ri services load only the hki_ri tiles, so the Lahti tiles never change their bake.
+CORRIDOR_SETS = {"hki_ri": ("hki_ri",), "hki_lh": ("hki_ri", "ke_lh")}
 EMU_TYPES = ("Sm1", "Sm2", "Sm3", "Sm4", "Sm5", "Sm6", "Sm7")
 HEIGHT_GAP_MIN = 200.0     # m: a path end without Infra height points longer than this is filled (T15)
 HEIGHT_FILL_STEP = 50.0    # m between filled points
@@ -128,8 +147,9 @@ class Piece(object):
 
 
 class Baker(object):
-    def __init__(self):
-        self.inf = rb_infra.Infra(log=log)
+    def __init__(self, corridor="hki_ri"):
+        self.corridor = corridor
+        self.inf = rb_infra.Infra(log=log, corridors=CORRIDOR_SETS[corridor])
         self.g = rb_infra.Graph(self.inf, log=log)
         self.track_elems = {}
         for eid, e in self.inf.elements.items():

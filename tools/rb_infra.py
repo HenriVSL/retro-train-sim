@@ -26,11 +26,25 @@ def _valid(v):
     return a <= TIME < b
 
 
-def load_layer(layer, corridor="hki_ri"):
-    """Merge all cached tiles of a layer; one valid version per object id."""
+def corridor_tile_tags(corridor):
+    """tile tags ("392_6696") of a fetched corridor, from infra_fetch's tiles_<corridor>.json."""
+    fn = os.path.join(CACHE, "infra", REVISION, "tiles_%s.json" % corridor)
+    with open(fn, "rb") as f:
+        d = json.loads(f.read().decode("utf-8"))
+    return set("%d_%d" % (t[0] // 1000, t[1] // 1000) for t in d["tiles"])
+
+
+def load_layer(layer, corridors=("hki_ri",)):
+    """Merge the cached tiles of a layer for the given corridors (T21: only their tiles, not every tile in the
+    cache, so a new corridor never changes an older corridor's bake); one valid version per object id."""
     base = os.path.join(CACHE, "infra", REVISION)
-    files = sorted(glob.glob(os.path.join(base, "tiles", layer + "_*.json")))
-    files += sorted(glob.glob(os.path.join(base, "%s_%s.json" % (layer, corridor))))
+    tags = set()
+    for c in corridors:
+        tags |= corridor_tile_tags(c)
+    files = sorted(fn for fn in (os.path.join(base, "tiles", "%s_%s.json" % (layer, t)) for t in tags)
+                   if os.path.exists(fn))          # corridor-wide layers have no tiles
+    for c in corridors:
+        files += sorted(glob.glob(os.path.join(base, "%s_%s.json" % (layer, c))))
     out = {}
     for fn in files:
         with open(fn, "rb") as f:
@@ -287,17 +301,19 @@ def _lis(pts, sign):
 class Infra(object):
     """All cached layers + derived track model."""
 
-    def __init__(self, log=None):
+    def __init__(self, log=None, corridors=("hki_ri",)):
         self.log = log or (lambda s: None)
-        self.raw_tracks = load_layer("raiteet")
-        self.elements = dict((k, v) for k, v in load_layer("elementit").items() if v.get("kaytossa", True))
-        self.platforms = load_layer("laiturit")
-        self.crossings = load_layer("tasoristeykset")
-        self.tunnels = load_layer("tunnelit")
-        self.bridges = load_layer("sillat")
-        self.kmposts = load_layer("kilometrimerkit")
-        self.stations = load_layer("rautatieliikennepaikat")
-        self.station_parts = load_layer("liikennepaikanosat")
+        self.corridors = tuple(corridors)
+        c = self.corridors
+        self.raw_tracks = load_layer("raiteet", c)
+        self.elements = dict((k, v) for k, v in load_layer("elementit", c).items() if v.get("kaytossa", True))
+        self.platforms = load_layer("laiturit", c)
+        self.crossings = load_layer("tasoristeykset", c)
+        self.tunnels = load_layer("tunnelit", c)
+        self.bridges = load_layer("sillat", c)
+        self.kmposts = load_layer("kilometrimerkit", c)
+        self.stations = load_layer("rautatieliikennepaikat", c)
+        self.station_parts = load_layer("liikennepaikanosat", c)
         self.tracks = {}
         for k, o in self.raw_tracks.items():
             if o.get("geometria"):

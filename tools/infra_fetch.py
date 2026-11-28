@@ -8,10 +8,10 @@ Sources (all CC BY 4.0, "Source: Fintraffic / digitraffic.fi, license CC 4.0 BY"
     aspect-state tags to set aspect bits; no OSM geometry or tags are shipped in data files.
 
 Usage (run from anywhere; Python 3.9+, stdlib only; always run with -I):
-  python3 -I tools/infra_fetch.py infra            # Infra-API tiles for the corridor
+  python3 -I tools/infra_fetch.py infra [CORR]     # Infra-API tiles for a corridor (default hki_ri; ke_lh = T21)
   python3 -I tools/infra_fetch.py rail DATE        # rail API: whole-day trains list for DATE
   python3 -I tools/infra_fetch.py comp DATE [N...] # compositions of trains N... (or the whole day) on DATE
-  python3 -I tools/infra_fetch.py osm              # Overpass signal lookup for the corridor
+  python3 -I tools/infra_fetch.py osm [CORR]       # Overpass signal lookup for a corridor (default hki_ri)
   python3 -I tools/infra_fetch.py all DATE N...    # everything
 
 Everything lands in tools/cache/ and is never re-downloaded when the file exists (delete to refresh).
@@ -61,6 +61,18 @@ CORRIDORS = {
             (395660, 6697938), (395947, 6700308), (395610, 6703461), (395045, 6705688), (393703, 6707245),
             (392903, 6708720), (388715, 6714694), (385354, 6720224), (382793, 6723626), (381914, 6725761),
             (380910, 6731031), (379614, 6734223), (379018, 6735435), (378600, 6737000),
+        ],
+    },
+    # T21 (2026-11-28): Kerava - Lahti oikorata (line 006 via the Kytomaa junction), rail API station positions
+    # (KE KYT HAA KSU MLA SIP HNN HLT LH) plus points past Lahti for the yard throat. Services on the Lahti line
+    # load hki_ri + ke_lh (routebake CORRIDOR_SETS); the hki_ri services keep loading hki_ri only.
+    "ke_lh": {
+        "tile_m": 4000,
+        "buffer_m": 1500,
+        "points": [
+            (395659, 6697937), (395947, 6700307), (397481, 6708133), (402375, 6717629), (407452, 6724689),
+            (413794, 6731648), (418059, 6741353), (419409, 6755350), (423500, 6759500), (427334, 6760910),
+            (429500, 6761500),
         ],
     },
 }
@@ -291,15 +303,16 @@ def main(argv):
         log(__doc__)
         return 1
     cmd = argv[1]
+    corr = argv[2] if cmd in ("infra", "osm") and len(argv) > 2 else "hki_ri"
     if cmd in ("infra", "all"):
-        fetch_infra()
+        fetch_infra(corr)
     if cmd in ("rail", "all"):
         fetch_rail_meta()
         fetch_rail_day(argv[2])
     if cmd in ("comp", "all"):
         fetch_compositions(argv[2], argv[3:])
     if cmd in ("osm", "all"):
-        fetch_osm()
+        fetch_osm(corr)
     write_sources()
     return 0
 

@@ -54,7 +54,7 @@ FB = font(16)
 
 def source_line(svc):
     routebake.log = lambda m: None
-    bk = routebake.Baker()
+    bk = routebake.Baker(svc.get("corridor", "hki_ri"))
     sb = routebake.ServiceBake(bk, svc)
     sb.load_train()
     sb.resolve_path()

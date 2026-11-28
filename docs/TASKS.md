@@ -411,9 +411,19 @@ Sm3 = fixed unit, 6 cars 158.9 m, 328 t, 4.0 MW, 220 km/h, EP brake, tilting (JK
 the real desk research (A7) says combined; tilting trains get a tilt speed class (`RT_SPD_TILT`, filled by the baker
 if the data has it, else derived by a documented rule) used when the consist tilts and KR% = 50.
 
-- [~] **T21 Data**: fetch + bake Helsinki–Kerava–Lahti (oikorata, line km incl. the Kerava junction), real Pendolino
+- [x] **T21 Data**: fetch + bake Helsinki–Kerava–Lahti (oikorata, line km incl. the Kerava junction), real Pendolino
   services HKI→LH and LH→HKI (2–3 each way, 2026-11-24 or a recent weekday), 1–2 Sr2 IC services on the same line for
   variety, VTRK/LANE/traffic like the other routes, plots; check the raw Infra speed classes for tilting-train limits.
+  - done 2026-11-28: corridor `ke_lh` (37 new Infra tiles, line 007 Kerava/Kytomaa - Lahti, same revision 16606) baked as
+    corridor set `hki_lh` (the 9 older services load only their tiles and re-bake byte-identically). 6 services of
+    2026-11-24: Pendolinos S 9 (`sm3x2`, 320 m) + S 115 HKI 16:14 / 21:14 -> LH, S 64 + S 72 LH 11:50 / 19:50 -> HKI
+    (`sm3x1`, `line S`), IC 5 HKI -> LH, IC 8 LH -> HKI (push-pull); stops PSL, TKL, LH (Kerava passed), 104.5-104.6 km,
+    max EMU/LOCO 220. **No tilting-train class in the Infra data** (keys moo vet ven 160-250 PT07 PT09 only): no
+    `RT_SPD_TILT`, rt_path.h unchanged, T22 derives tilt speeds by rule. New ghost rules for these services (junction
+    entry at the switch, passing-loop tracks: HV 10145 at Henna held S 9 12 min before). Lahti parked places. 7-12
+    oncoming, 7-9 parked, 9-17 ghosts. test_pathload all ok (15 services), rt_tests 375 ok; autopilot IC 5 A (+143 s at
+    Lahti = the real arrival: 160 km/h IC vs the 52 min timetable), IC 8 A, S 9/115/64/72 A on time (T22's WIP sm3).
+    Docs BAKE_NOTES "Helsinki - Lahti (T21)", FORMAT 1.3/2; plots incl. `_tracks_kyt/_lh`. No C++ changed (no VC6 run).
 - [~] **T22 Core**: Sm3 stock + tilting speed class/rule (research Finnish practice), dual control mode, JKV KR%
   tilting supervision, autopilot for Sm3 at 220 km/h, tests, runs.
 - [x] **A7 Art**: Sm3 Pendolino cab desk (x1 + x2) from real photos. Done 2026-11-28: **real desk = separate controls**

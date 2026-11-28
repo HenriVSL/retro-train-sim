@@ -54,7 +54,9 @@ is not returned). Error codes: `RtLoadErr` in `core/rt_pathload.h`, text via `rt
 - **Coordinates:** `s` in mm from the path start (the start platform track's end or the switch behind it) to
   `length_mm` (the end of the destination platform track: buffer stop at Helsinki, next switch elsewhere).
   `s` comes from the Infra geometry (polyline length), never from ratakm.
-- **SPED** (`kmh[class]`, 0 = no data for that class): class order = `RtSpeedClass`:
+- **SPED** (`kmh[class]`, 0 = no data for that class; T21: the Infra data has **no tilting-train class** and no PT code
+  for tilting trains on the Lahti line or the main line, so there is no `RT_SPD_TILT`: tilt speeds are derived by rule in
+  the core, BAKE_NOTES "Tilting trains (T21)"): class order = `RtSpeedClass`:
   `EMU` = Infra `moo`, `LOCO` = `vet`, `VEN` = `ven` (Russian broad-gauge wagons / eastern traffic, 80 km/h),
   `F160/F200/F225/F250` = Infra axle-load classes `160/200/225/250` (kN; freight), `TS9` = Infra train-specific
   code `PT09` (JKV TS9, double-deck stock such as Ed/Edo; 0 = no TS9 limit, use LOCO). Infra class `245` and
@@ -240,7 +242,7 @@ id ic93_20261124
 train 93
 date 2026-11-24                  # date of the source timetable
 kind IC                          # rail API trainType ("HL" for commuter trains)
-line K                           # T15, commuter trains only: commuterLineID (RtService.line)
+line K                           # T15: commuter trains: commuterLineID (RtService.line); T21: Pendolinos `line S`
 consist ic_sr2_5ed               # consist file in data/stock (without .txt)
 lead Sr2                         # vehicle at the front in the path direction (Edo = cab car, push-pull); RtService.lead
 composition Sr2 + Ed Eds ERd CEd Edo (5 coaches, max 160 km/h)   # rest of line, from the compositions API
@@ -263,6 +265,13 @@ gp S ARR DEP STOPS               # NPT of these follow each ghost line
   `"Sm5 Sm5 (2 units, max 160 km/h)"` (no `+`: one stock file per unit, front to back; `rt_composition_parse` gives
   `sm5 sm5`). `lead Sm5`.
 - Commuter services (K line): `stop` `s_stop` = the formation mark for the unit count (1.4 `FORMATION`, BAKE_NOTES).
+- `line` (T21): the commuter line letter for commuter trains; long-distance services may name a line for the service list
+  (the Pendolino services write `line S`, the rail API has no line id for long-distance trains); absent for the IC
+  services. The route of a service = its first and last `stop` codes (HKI-RI, HKI-KE, HKI-LH and back). Note for the
+  front end: `win98/game.cpp` (1.0) treats any non-empty `line` as a commuter service (T23 to change).
+- Pendolino services (T21): `consist sm3x1` / `sm3x2`, `lead Sm3`, `composition Sm3 Sm3 (2 units, max 220 km/h)` (one name
+  per unit, like the Sm5), `length_m` = the compositions API length (160 m per unit; the stock unit is 158.9 m), stops at
+  the T-272 length marks (not formation marks: they are long-distance trains).
 - `ghost`: another train of the same date running the same direction over a stretch of our path, whose times
   overlap our run +-30 min. `KIND` = commuter line letter or trainType. `LEN_M` from compositions, else an
   estimate (commuter 160, long-distance 200, cargo 500). `ENTER_S`/`EXIT_S` = first/last of its points on our
