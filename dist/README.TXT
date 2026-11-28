@@ -19,7 +19,7 @@ SYSTEM REQUIREMENTS
 - Windows 98 or 98 SE, DirectX 6.1 or later
 - A Direct3D 3D card with 16 MB or more (3dfx Voodoo3 class or better),
   16-bit 800 x 600 display
-- Pentium II or faster, 64 MB RAM (128 MB recommended), about 75 MB disk
+- Pentium II or faster, 128 MB RAM, about 75 MB of disk space
 - A sound card (optional)
 
 Quality "low" (the default) runs at 50-60 fps on a Pentium II 233 with a

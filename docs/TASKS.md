@@ -359,9 +359,14 @@ real desk has it), keys A/Z = controller, K/M also step the brake side.
     unchanged, K hashes new (PHYSICS 6, runs/README). VC6 not checked (VM A held by T17). Docs: SIGNALS_JKV 1/3/6/7/8,
     SERVICE 2/7, BAKE_NOTES, runs/README. **T17: send door commands for one step; show the departure time while
     `st.at_stop`; word exit-signal holds by `sim_signal_why`.**
-- [ ] **T18 Release 1.0**: README (EN, data attribution, how to play), LICENSE (MIT for code; data CC BY 4.0
+- [x] **T18 Release 1.0**: README (EN, data attribution, how to play), LICENSE (MIT for code; data CC BY 4.0
   Fintraffic), Setup98 installer + zip (`dev/setup98/AGENTS.md`), GitHub repo + release v1.0 (main session, after the
-  user's OK on the final build).
+  user's OK on the final build). **Done 2026-11-28 in the worktree `rata_rel` (branch `release-1.0`, tag `v1.0`):**
+  README.md, LICENSE, DATA_LICENSE, CHANGELOG.md, docs/img, shipped rata.ini (800x600 fullscreen low), play.bat
+  without the M:\dev\rata fallback; `dist/package.sh` -> `dist/out/rata-1.0-setup.exe` + `rata-1.0.zip`
+  (manifest `dist/rata-setup.ini`, Id `RataTrainSim`). Clean VC6 build /W3 0 warnings, Mac tests 375/375, VC6 = Mac
+  hashes (IC 93, K 9065). Smoke test VM A: silent install (239 files MD5 = release folder), IC 93 autopilot from
+  C:\Program Files\Rata, plain uninstall (keeps rata.log + shots only), zip build via play.bat. Not published.
 - [x] **A5 Better train models** (art/models/, data/mesh + data/tex m_*): user (T40, 1400x1050, high): "models for
   other trains could be a bit higher quality". Done 2026-11-28: hi rolling stock rebuilt - real nose shapes (Sm5
   Flirt, Sm3 Pendolino, Sr2 Lok 2000, Edo, Sm4, Sr3, Dr16) with a 3D nose livery painted into front + side

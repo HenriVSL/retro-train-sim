@@ -76,7 +76,7 @@ The InterCity runs are 71.6 km (about 50 minutes), the commuter runs 28.8 km wit
 - Windows 98 or 98 SE (developed and tested on 98 SE)
 - DirectX 6.1 or later
 - A Direct3D 3D card with 16 MB or more (3dfx Voodoo3 class or better) and a 16-bit 800 x 600 display
-- A Pentium II or faster with 64 MB RAM (128 MB recommended); about 75 MB of disk space
+- A Pentium II or faster with 128 MB RAM; about 75 MB of disk space
 - A sound card (optional)
 
 It runs at 50-60 fps at 800x600 with quality **low** on a Pentium II 233 with a Voodoo3 (40 fps in the big
