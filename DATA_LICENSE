@@ -26,8 +26,8 @@ Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 You may share and adapt this data, also commercially, as long as you give the
 attribution above, link to the licence and say that it was modified.
 
-OpenStreetMap was used only as a lookup for which aspects some signals can
-show (the bits replace rule defaults); no OpenStreetMap data (geometry, tags,
-names) is included in Rata.
+Signal aspect capabilities of some signals were looked up from OpenStreetMap,
+© OpenStreetMap contributors (ODbL).
+ODbL: https://opendatacommons.org/licenses/odbl/
 
 Rata is not affiliated with or endorsed by Fintraffic.

@@ -12,6 +12,7 @@ doors on the right side, leave on time, obey the signals and the JKV train
 protection, and get a report card at the end.
 
 Quick start: see PLAY.TXT. In the game, F1 in the main menu opens the Help.
+Home page and source code: https://github.com/HenriVSL/retro-train-sim
 
 
 SYSTEM REQUIREMENTS
@@ -77,8 +78,8 @@ of 24.11.2026 from the Digitraffic rail API. The data was modified: smoothed,
 combined with generated objects and baked into the game's route files.
 Licence: Creative Commons Attribution 4.0 International,
 https://creativecommons.org/licenses/by/4.0/ (see DATA_LICENSE.TXT).
-OpenStreetMap was only used as a lookup for signal aspect sets; no
-OpenStreetMap data is included.
+Signal aspect capabilities of some signals were looked up from
+OpenStreetMap, © OpenStreetMap contributors (ODbL).
 
 Rata is not affiliated with or endorsed by Fintraffic, VR, HSL or Stadler.
 

@@ -24,7 +24,9 @@ time, and get a report card at the end.
 | ![Chase camera in Helsinki](docs/img/chase_helsinki.png) | |
 | Chase camera leaving Helsinki, other trains in the station | |
 
-**Download:** `rata-1.0-setup.exe` (installer) or `rata-1.0.zip` (portable) from the releases page.
+**Download:** [`rata-1.0-setup.exe`](https://github.com/HenriVSL/retro-train-sim/releases/download/v1.0/rata-1.0-setup.exe) (installer) or
+[`rata-1.0.zip`](https://github.com/HenriVSL/retro-train-sim/releases/download/v1.0/rata-1.0.zip) (portable), version 1.0, from the
+[release page](https://github.com/HenriVSL/retro-train-sim/releases/tag/v1.0).
 
 ## Features
 
@@ -215,8 +217,7 @@ modified:** smoothed, combined with generated objects and baked into the game's 
 Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/); see
 [DATA_LICENSE](DATA_LICENSE).
 
-OpenStreetMap was used only as a lookup for which aspects some signals can show; no OpenStreetMap data is included
-in the game or this repository.
+Signal aspect capabilities of some signals were looked up from OpenStreetMap, © OpenStreetMap contributors (ODbL).
 
 Rata is not affiliated with or endorsed by Fintraffic, VR, HSL or Stadler. The cabs are modelled on the real VR Sr2
 and HSL Sm5 desks from photos; all art and sound in the game were made for Rata.
