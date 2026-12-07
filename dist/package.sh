@@ -1,5 +1,5 @@
 #!/bin/zsh
-# package.sh - Rata release packaging on the Mac (T18). Run after a clean VC6 build of this tree in the VM:
+# package.sh - Rata release packaging on the Mac (T18, T26). Run after a clean VC6 build of this tree in the VM:
 #   ~/Documents/86box/samba/w98 build <tree>          (e.g. rata_rel: rata.exe + simcli; /W3, no warnings)
 # Then: dist/package.sh   (from anywhere)
 # Makes, all under dist/out/ (gitignored):
@@ -59,7 +59,7 @@ for n in ('README.TXT', 'PLAY.TXT', 'LICENSE.TXT', 'DATA_LICENSE.TXT', 'CHANGELO
         sys.exit('package: %s must have CRLF line endings (LF %d, CRLF %d)' % (n, lf, crlf))
 ini = open(os.path.join(rel, 'rata.ini'), 'rb').read().decode('latin-1')
 for want in ('width=800\r\n', 'height=600\r\n', 'fullscreen=1\r\n', 'quality=low\r\n', 'jkv_mode=helpful\r\n',
-             'aids=1\r\n', 'aid_cue=0\r\n'):
+             'aids=1\r\n', 'aid_cue=0\r\n', 'panel=0\r\n', 'tilt=2\r\n'):
     if want not in ini:
         sys.exit('package: rata.ini is not the shipped default (missing %r)' % want.strip())
 for bad in ('last_service', 'last_filter'):

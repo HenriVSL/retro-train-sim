@@ -1,4 +1,4 @@
-RATA 1.0 - HOW TO PLAY
+RATA 1.1 - HOW TO PLAY
 ======================
 
 Start rata.exe (or play.bat, or the Start menu shortcut). Choose
@@ -23,10 +23,23 @@ brake lets go by itself). One controller: A up = traction, Z down = brake,
 K / M = brake side only, X = 0. Stop at the stop mark for your train length
 (1 or 2 units, "merkki 1 / 2 yks" on the screen).
 
+SM3 PENDOLINO
+Two handles. When LAHTO is lit, the signal is green and it is time, press A
+(the holding brake lets go by itself). A / Z = power handle, 8 notches (Z
+only takes power off, it never brakes). M / K = brake handle, 7 EP steps (M
+also takes power off), 2 = brake off. From 200 km/h full service needs
+1.7 km: brake early, 3-4 steps (M M M) for a big slow-down. In curves follow
+the RED LED, not the signs: the JKV gives the tilting speeds while the green
+KALL. lamp is lit.
+
+STANDING AT A STATION
+The banner at the bottom of the view says what to do next: drive on to the
+stop mark, open the doors (side), the departure time, wait for green, go.
+
 KEYS (change them in Settings > Keys)
-A / Z        power lever / controller up / down
+A / Z        power lever / controller / Sm3 power handle up / down
 X            lever to 0
-K / M        train brake less / more
+K / M        train brake less / more (Sm3: brake handle steps)
 1 / 2 / 3    brake valve RELEASE / RUNNING / LAP (Sr2)
 Backspace    emergency brake
 G / B        loco brake apply / release (Sr2)

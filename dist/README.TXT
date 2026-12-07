@@ -1,9 +1,11 @@
-RATA 1.0 - Finnish train driver simulator for Windows 98
+RATA 1.1 - Finnish train driver simulator for Windows 98
 =========================================================
 
-Drive real trains on the real Helsinki - Riihimaki main line, on a real day's
-timetable: InterCity trains with a VR Sr2 electric locomotive, and Helsinki -
-Kerava commuter trains with an Sm5 electric unit. Track, gradients, curves,
+Drive real trains on real Finnish main lines, on a real day's timetable:
+InterCity trains with a VR Sr2 electric locomotive to Riihimaki and Lahti,
+Helsinki - Kerava commuter trains with an Sm5 electric unit, and the Sm3
+Pendolino tilting train at 220 km/h over the Kerava - Lahti oikorata (new in
+1.1, see CHANGELOG.TXT). Track, gradients, curves,
 speed limits, signals, balises, stations and platforms come from Fintraffic's
 open railway data; the other trains you meet really ran on 24 November 2026.
 
@@ -31,15 +33,17 @@ higher resolution (up to 1600 x 1200).
 
 INSTALL AND UNINSTALL
 ---------------------
-Setup (rata-1.0-setup.exe) installs into C:\Program Files\Rata with a Start
-menu folder and an optional desktop shortcut. Running a newer setup upgrades
-in place and keeps your rata.ini (settings and keys). Uninstall from the Start
-menu or Control Panel > Add/Remove Programs; it asks before deleting your
-settings and logs. Silent install: rata-1.0-setup.exe /S
+Setup (rata-1.1-setup.exe) installs into C:\Program Files\Rata with a Start
+menu folder and an optional desktop shortcut. Running it over Rata 1.0 (or
+any newer setup over an older one) upgrades in place and keeps your rata.ini
+(settings and keys; settings new in 1.1 start at their defaults). Uninstall
+from the Start menu or Control Panel > Add/Remove Programs; it asks before
+deleting your settings and logs. Silent install: rata-1.1-setup.exe /S
 (/D=C:\Games\Rata as the last switch picks another folder).
 
-The portable zip (rata-1.0.zip) needs no install: unzip it anywhere and run
-rata.exe or play.bat in the Rata folder. To remove it, delete the folder.
+The portable zip (rata-1.1.zip) needs no install: unzip it anywhere and run
+rata.exe or play.bat in the Rata folder. To remove it, delete the folder. To
+keep your 1.0 settings, copy your old rata.ini into the new folder.
 
 Rata writes only into its own folder: rata.ini (settings), rata.log and
 screenshots (F12) in shots\.
@@ -56,15 +60,23 @@ IC 183   Helsinki 20:00 - Riihimaki 20:50    Sr2 + 7 coaches
 K 9065   Helsinki 07:11 - Kerava 07:45       Sm5 x 2, 14 stops
 K 9128   Kerava 10:32 - Helsinki 11:06       Sm5 x 1, 14 stops
 K 9289   Helsinki 18:01 - Kerava 18:35       Sm5 x 2, 14 stops
+S 64     Lahti 11:50 - Helsinki 12:44        Sm3 Pendolino
+S 9      Helsinki 16:14 - Lahti 17:06        Sm3 Pendolino x 2 (320 m)
+S 72     Lahti 19:50 - Helsinki 20:44        Sm3 Pendolino
+S 115    Helsinki 21:14 - Lahti 22:06        Sm3 Pendolino
+IC 5     Helsinki 13:14 - Lahti 14:06        Sr2 + 6 coaches
+IC 8     Lahti 15:50 - Helsinki 16:44        Sr2 + 5 coaches, push-pull
 
 Push-pull: you drive the Edo cab car at the front, with the Sr2 controls.
+Riihimaki 71.6 km, Kerava 28.8 km, Lahti 104.5 km (stops Pasila, Tikkurila;
+the Pendolino runs at up to 220 km/h on the oikorata, the InterCity at 160).
 
 
 COMMAND LINE (rata.exe or play.bat)
 -----------------------------------
 -window       windowed instead of fullscreen
 -svc ic93     skip the menus and drive IC 93 (also ic80 ic142 ic151 ic86
-              ic183 k9065 k9128 k9289)
+              ic183 k9065 k9128 k9289 s64 s9 s72 s115 ic5 ic8_)
 -nosound      no sound
 
 
@@ -81,7 +93,8 @@ https://creativecommons.org/licenses/by/4.0/ (see DATA_LICENSE.TXT).
 Signal aspect capabilities of some signals were looked up from
 OpenStreetMap, © OpenStreetMap contributors (ODbL).
 
-Rata is not affiliated with or endorsed by Fintraffic, VR, HSL or Stadler.
+Rata is not affiliated with or endorsed by Fintraffic, VR, HSL, Stadler or
+Alstom.
 
 
 CREDITS AND LICENCE

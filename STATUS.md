@@ -33,3 +33,7 @@ First route (user, 2026-11-25): **Helsinki–Riihimäki**.
 - **1.0 release packaged 2026-11-28 (T18)** in the worktree `rata_rel` (branch `release-1.0`, tag `v1.0`, local only):
   `dist/package.sh` -> `dist/out/rata-1.0-setup.exe` + `rata-1.0.zip`; smoke-tested on VM A. Publishing (GitHub repo +
   release) waits for the user's OK.
+- **1.1 release packaged 2026-12-07 (T26)** in the worktree `rata_rel` (branch `release-1.1`, tag `v1.1`, local only):
+  merged `release-1.0` (README, licences, packaging, defaults), version 1.1, CHANGELOG + README for the Pendolino /
+  Lahti route; `dist/package.sh` -> `dist/out/rata-1.1-setup.exe` + `rata-1.1.zip`; smoke-tested on VM A (upgrade
+  over a 1.0 install keeps rata.ini). Publishing waits for the user's OK; then merge release-1.1 back into main.
