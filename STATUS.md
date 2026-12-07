@@ -30,3 +30,6 @@ First route (user, 2026-11-25): **Helsinki–Riihimäki**.
 - **M3 wave 2 done 2026-11-28**: T17 (Sm5 cab, service list, settings + key rebinding, report card, credits), T19 (exit-
   signal hold explained, phantom ghost fixed, dispatcher >= 8 km, Sm5 aid, door command pulses, at_stop), A5 (hi train
   models, 512 textures on high: main.cpp maxTexSize). Copied to the T40 C:\TRAIN. Play-test 4b running; next T18 release.
+- **1.0 release packaged 2026-11-28 (T18)** in the worktree `rata_rel` (branch `release-1.0`, tag `v1.0`, local only):
+  `dist/package.sh` -> `dist/out/rata-1.0-setup.exe` + `rata-1.0.zip`; smoke-tested on VM A. Publishing (GitHub repo +
+  release) waits for the user's OK.

@@ -570,7 +570,7 @@ void credits_draw(void)
         { 3, 0xFFC8D0D8, "timetables, train compositions and the other trains of 24.11.2026 from the Digitraffic rail API." },
         { 3, 0xFFC8D0D8, "The data was modified: smoothed, combined and baked into the game's route files." },
         { 3, 0xFFC8D0D8, "Licence: Creative Commons Attribution 4.0 International, creativecommons.org/licenses/by/4.0/" },
-        { 3, 0xFFC8D0D8, "OpenStreetMap was only used as a lookup for signal aspect sets: no OpenStreetMap data is included." },
+        { 3, 0xFFC8D0D8, "Signal aspect capabilities of some signals were looked up from OpenStreetMap, \xA9 OpenStreetMap contributors (ODbL)." },
         { 0, 0, "" },
         { 1, 0xFFFFD040, "Made in the retro workshop" },
         { 3, 0xFFC8D0D8, "Engine: the workshop's own Direct3D 6 engine (from its earlier games), built with Visual C++ 6.0 on Windows 98." },

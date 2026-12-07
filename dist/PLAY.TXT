@@ -1,0 +1,48 @@
+RATA 1.0 - HOW TO PLAY
+======================
+
+Start rata.exe (or play.bat, or the Start menu shortcut). Choose
+"Drive a service", pick a train, press Enter twice. F1 in the main menu opens
+the Help; "Getting started" is all you need for a first run.
+
+SR2 INTERCITY
+1. Wait for the green LAHTO lamp and "Exit signal is green".
+2. Release the train brake: 2 (RUNNING).
+3. Power up: tap A (+10 % each). Z takes power off; below 0 = electric brake.
+4. Stay under the RED LED on the speedometer (what the JKV allows now).
+   A YELLOW LED = a lower speed ahead; the JKV unit says why and how far.
+5. TURVA lamp / VIGILANCE message: press Space.
+6. Slow down with Z and the train brake (M more, K less). Start early.
+7. Stop at 0 m on the info display (top left), open the doors on the
+   platform side: Q left, E right. The conductor closes them.
+8. LAHTO lit and the exit signal green: 2 (release) and go on time.
+
+SM5 COMMUTER
+When LAHTO is lit, the signal is green and it is time, press A (the holding
+brake lets go by itself). One controller: A up = traction, Z down = brake,
+K / M = brake side only, X = 0. Stop at the stop mark for your train length
+(1 or 2 units, "merkki 1 / 2 yks" on the screen).
+
+KEYS (change them in Settings > Keys)
+A / Z        power lever / controller up / down
+X            lever to 0
+K / M        train brake less / more
+1 / 2 / 3    brake valve RELEASE / RUNNING / LAP (Sr2)
+Backspace    emergency brake
+G / B        loco brake apply / release (Sr2)
+Space, V     vigilance
+J            JKV acknowledge (hold, stopped)
+L            ask permission to pass a red signal (stopped, within 600 m)
+Q / E / W    doors left / right / close
+H / N        horn high / low
+P / O        pantograph / main breaker
+F / R        reverser forward / back
+S            sander (hold)
+T            time x1 / x2 / x4
+F9           autopilot on / off
+F2           camera: cab / chase / side / trackside
+F1           key list in the cab
+Esc          pause menu (help, restart, report card, menu, exit)
+F11 / F12    fps / screenshot (shots\)
+
+Never pass a red signal without permission: the run ends.
